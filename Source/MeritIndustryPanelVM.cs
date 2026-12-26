@@ -46,7 +46,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 表头第三行：**当前头人的增益总效果**（2026-09-16 维护者要求加在「等级 / 产业槽位」之下）。
+        /// 表头第三行：**当前头人的增益总效果**（ 维护者要求加在「等级 / 产业槽位」之下）。
         /// 平民头人每人 +10% 产出，这里显示人数与合计（例：平民头人 3 人 · 产出 +30%）。
         ///
         /// ⚠️ 做成**只读计算属性**：该值只在驻留头人变动时改变，而面板每次打开都会重建 VM，
@@ -115,7 +115,7 @@ namespace MeritMod.Core
 
                     bool locked = r2 != null && ind.RequiredLevel > r2.Level;
                     string itemName = MeritIndustryData.GetItemDisplayName(ind.ItemId);
-                    // 2026-09-16 维护者要求「右侧产出和花费分两行写」⇒ 产出进 detail(OutputText)、造价单独给 CostText
+                    //  维护者要求「右侧产出和花费分两行写」⇒ 产出进 detail(OutputText)、造价单独给 CostText
                     string detail = locked
                         ? string.Format("需要 {0} 级荣军院才能建", ind.RequiredLevel)
                         : string.Format("产出 {0} x{1}/天", itemName, ind.BaseYield);
@@ -233,7 +233,7 @@ namespace MeritMod.Core
             Key = key ?? "";
             NameText = string.IsNullOrEmpty(name) ? "?" : name;
             // detail = 产出说明、costText = 花费说明
-            // （2026-09-16 维护者要求「右侧产出和花费分两行写」，故拆成两个绑定；
+            // （ 维护者要求「右侧产出和花费分两行写」，故拆成两个绑定；
             //   DetailText 保留为产出，兼容其它引用）
             DetailText = detail;
             OutputText = detail;
@@ -258,7 +258,7 @@ namespace MeritMod.Core
         [DataSourceProperty]
         public string DetailText { get; private set; }
 
-        /// <summary>右侧第一行：产出（2026-09-16 起与花费分行显示）</summary>
+        /// <summary>右侧第一行：产出（ 起与花费分行显示）</summary>
         [DataSourceProperty]
         public string OutputText { get; private set; }
 

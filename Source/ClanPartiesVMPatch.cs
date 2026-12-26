@@ -13,7 +13,7 @@ namespace MeritMod.Core
     /// 1) RefreshPartiesList Postfix：把 LeaderHero 为侍从的部队项从原生 Parties 移到独立 SquireParties（复用同一item，保留原生选中/改首领/定位回调）；
     /// 2) ClanPartyItemVM.RefreshValues Postfix：用我方状态文本覆盖位置（跟随玩家部队 / 在XXX待命），不再显示“XXX附近”。
     ///
-    /// ⚠️ 2026-10-03：附庸家族已从本页签**迁出**为顶层标签页（`ClanVassalPrefabExtensions` +
+    /// ⚠️ ：附庸家族已从本页签**迁出**为顶层标签页（`ClanVassalPrefabExtensions` +
     ///   `ClanVassalsVM` + `ClanScreenVassalTabPatch`），本文件里原先的 `RefreshVassalList` 已随之删除。
     /// </summary>
     public static class ClanPartiesVMPatch

@@ -9,7 +9,7 @@ using TaleWorlds.Core;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 荣军院练兵（2026-09-16，维护者定案）：贵族头人给【荣军院驻军】和【荣军院护民队】带练兵。
+    /// 荣军院练兵（，维护者定案）：贵族头人给【荣军院驻军】和【荣军院护民队】带练兵。
     ///
     /// 【口径（维护者拍板）】
     ///   · 每名贵族头人每天提供 **500** 点士兵经验 ⇒ 该部队当日经验池 = 贵族头人数 × 500
@@ -35,7 +35,7 @@ namespace MeritMod.Core
     /// </summary>
     internal static class MeritHallTroopTraining
     {
-        /// <summary>每名贵族头人每天提供的士兵经验（维护者 2026-09-16 定为 500）</summary>
+        /// <summary>每名贵族头人每天提供的士兵经验（维护者  定为 500）</summary>
         public const int XpPerNobleDaily = 500;
 
         /// <summary>单次 tick 升级人数上限（防异常数据卡帧）</summary>
@@ -80,7 +80,7 @@ namespace MeritMod.Core
         /// <summary>给一支部队分配经验并自动升级，返回本次升级人数</summary>
         /// <summary>
 /// 给一支部队加练兵经验并自动升级（**唯一出口**）。
-/// ⚠️ 2026-10-03 由 `private` 改为 `internal`：**骑士领驻军要用同一套**（`GarrisonLocalRecruitService`），
+/// ⚠️  由 `private` 改为 `internal`：**骑士领驻军要用同一套**（`GarrisonLocalRecruitService`），
 ///   避免把"加经验 + 按 UpgradeTargets 升级 + 档案跟着走"这套逻辑再抄一份（同一概念两处实现 = 口径分裂）。
 /// </summary>
 internal static int TrainParty(MobileParty p, string loc, int pool, Settlement s)

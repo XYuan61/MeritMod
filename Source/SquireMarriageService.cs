@@ -11,7 +11,7 @@ using TaleWorlds.Library;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【侍从婚配服务】—— 2026-10-04 维护者要求：「给侍从一个『安排婚姻』的功能，
+    /// 【侍从婚配服务】——  维护者要求：「给侍从一个『安排婚姻』的功能，
     /// 让只有一个人的附庸家族能繁衍下去」，适用范围 = **所有侍从状态**
     /// （分封前还在玩家家族的侍从 + 分封后已是附庸家族领袖的骑士）。
     ///
@@ -174,7 +174,7 @@ namespace MeritMod.Core
         // ════════════════════════════════════════════════════════════════
 
         /// <summary>
-        /// 彩礼单价：**人物等级 × 本值**（2026-10-04 维护者定：外族亲事要缴彩礼 = 人物等级 × **1000**）。
+        /// 彩礼单价：**人物等级 × 本值**（ 维护者定：外族亲事要缴彩礼 = 人物等级 × **1000**）。
         /// ⚠️ 维护者先给的系数是 ×10，随后更正为 **×1000** ⇒ 只改这一处即可：
         ///   面板行内金额、右栏金额、点「完成」的预检提示、`Marry` 的扣款日志**全部读这个常量**，
         ///   没有任何硬编码数字（这正是"判据/数值唯一出口"要买到的效果）。
@@ -196,7 +196,7 @@ namespace MeritMod.Core
         /// ⚠️ `Hero.Level` 是 public **字段**（反编译核实 `Hero.cs:79` `public int Level;`），不是属性。
         /// </summary>
         /// <summary>
-        /// **家族等级修正系数**（维护者 2026-10-04 定）：**下标 = 家族等级，0 = 未分封/无等级**。
+        /// **家族等级修正系数**（维护者  定）：**下标 = 家族等级，0 = 未分封/无等级**。
         /// `1.0 / 1.1 / 1.2 / 1.3 / 1.5 / 2.0` —— 我方家族越显赫，娶亲越贵。
         /// ⚠️ 长度固定 6（0~5 级）；越界一律夹到两端，绝不抛。
         /// </summary>
@@ -234,7 +234,7 @@ namespace MeritMod.Core
                 int level = candidate.Level;
                 if (level < 1) level = 1;   // 防御：等级异常时也别算出 0 或负数
 
-                // ⭐ 2026-10-04 维护者要求：再乘一个**家族等级修正**（1.0/1.1/1.2/1.3/1.5/2.0）
+                // ⭐  维护者要求：再乘一个**家族等级修正**（1.0/1.1/1.2/1.3/1.5/2.0）
                 float mult = GetDowryRankMultiplier(ourHero);
                 int amount = (int)((float)level * DowryPerLevel * mult);
                 return amount < 0 ? 0 : amount;
@@ -319,7 +319,7 @@ namespace MeritMod.Core
                     anchor != null && anchor.Name != null ? anchor.Name.ToString() : "无（目标不在任何定居点）",
                     nativeRejected);
 
-                // ⭐ 2026-10-04 新增：**把候选名单原样列出来**（给量具）。
+                // ⭐  新增：**把候选名单原样列出来**（给量具）。
                 //   起因：维护者报"候选里出了好多同一个人名"，而旧日志只打了**数量**、没打**名字**
                 //   ⇒ "到底是不是同一个人"当时只能靠反编译推断。有了这一行，下次一眼可核对。
                 if (result.Count > 0)
@@ -359,7 +359,7 @@ namespace MeritMod.Core
                     return false;
                 }
 
-                // ⚠️ 2026-10-04 兜底：本功能是"给侍从 / 附庸领袖安排亲事"，**玩家本人不是当事人**
+                // ⚠️  兜底：本功能是"给侍从 / 附庸领袖安排亲事"，**玩家本人不是当事人**
                 //    （玩家自己的婚事走原生那条路）。一旦玩家混进来，后面的"配偶安置"会去动玩家
                 //    （`StayingInSettlement` / 队伍归属）⇒ 状态自相矛盾，是必错的。
                 if (hero == Hero.MainHero || spouse == Hero.MainHero)
@@ -405,7 +405,7 @@ namespace MeritMod.Core
                     return false;
                 }
 
-                // ⭐⭐ 彩礼（2026-10-04 维护者要求）：**家族外的人要缴彩礼**，金额 = **人物等级 × 10**。
+                // ⭐⭐ 彩礼（ 维护者要求）：**家族外的人要缴彩礼**，金额 = **人物等级 × 10**。
                 //    ⚠️ 判据的唯一出口是 `GetDowry`（面板显示 / 面板预检 / 这里扣款 三处共用），不许各写一套。
                 //    ⚠️ 扣款放在**原生终审通过之后、过场与 `MarriageAction.Apply` 之前** ——
                 //       终审已经把"根本结不成"的组合挡掉了，此时扣款不会白扣；
@@ -466,7 +466,7 @@ namespace MeritMod.Core
                 {
                     Hero groom = hero.IsFemale ? spouse : hero;
                     Hero bride = hero.IsFemale ? hero : spouse;
-                    // ⚠️ 不再有任何"开关 / 跳过"分支：**照原生默认播**（维护者 2026-10-04 定案）。
+                    // ⚠️ 不再有任何"开关 / 跳过"分支：**照原生默认播**（维护者  定案）。
                     //   历史：第五十九轮曾因实测崩溃而临时默认关掉，第六十轮查明真因并修好 ——
                     //   崩的原因是**旧场景（大地图对话 tableau）没退干净就加载 `scn_cutscene_wedding`**，
                     //   与过场本身无关；判据已由 `MeritScreenHelper.IsClearForCutscene()`（段 2 那里）保证。
@@ -517,7 +517,7 @@ namespace MeritMod.Core
                     }
                 }
 
-                // ⭐⭐⭐ 2026-10-04 维护者定案：**婚后归属由我们指定，不交给原生的性别规则** ——
+                // ⭐⭐⭐  维护者定案：**婚后归属由我们指定，不交给原生的性别规则** ——
                 //   · **侍从（未分封，还在玩家家族）** ⇒ 双方**都归玩家家族**（无论男女）；
                 //   · **已分封的骑士（自己是族长）** ⇒ 配偶进**他自己的家族**（骑士领所在那个家族）。
                 // ⚠️ 原生 `GetClanAfterMarriage` 只按「玩家 / 族长 / 男方」三条判，**根本不看我们的设计**
@@ -542,19 +542,24 @@ namespace MeritMod.Core
                     HeroName(spouse), spouseClanAfterNative,
                     ClanName(targetClan)));
 
-                // ⭐⭐⭐ 2026-10-04 维护者定案：**配偶的身份跟随我方**（侍从结婚 ⇒ 对象也是侍从）。
-                //   ⚠️ 必须排在归属纠正**之后**：身份链（`HeroIdentitySwapService`）会读写 `StringId`，
-                //     而归属纠正只管 `Clan`，两者互不干扰；先归属后身份，读回自证时才是一致的状态。
+                // ⭐⭐⭐  维护者定案：**配偶的身份跟随我方**（侍从结婚 ⇒ 对象也是侍从）。
+                //   已受封骑士的 Lord 配偶专用转换会暂时把 Clan 落回玩家家族（原生身份步骤），
+                //   所以身份转换后必须再次按冻结的 targetClan 纠正归属；普通侍从/同伴路径保持原顺序。
                 ApplyIdentityToSpouse(spouse, hero);
+                if (HeroIdentitySwapService.IsOurLord(hero))
+                {
+                    try { EnsureClanAfterMarriage(spouse, targetClan); }
+                    catch (Exception rex) { MeritModSubModule.LogError("婚配：Lord 配偶身份转换后归属复核异常", rex); }
+                }
 
-                // ⭐⭐⭐ 2026-10-04 维护者定的机制：**成婚后立刻安置配偶**（清状态 → 进骑士领 / 进玩家队伍）。
+                // ⭐⭐⭐  维护者定的机制：**成婚后立刻安置配偶**（清状态 → 进骑士领 / 进玩家队伍）。
                 //   ⚠️ 必须在 `MarriageAction.Apply` **之后** —— 那一步才会把她变成 fugitive 并解散她的部队，
                 //     我们要清理的正是它留下的烂摊子（详见 `MarriageSpouseService` 类注释）。
                 //   ⚠️ 它自己 try-catch：安置失败**不该**把已经完成的成婚报成失败。
                 try { MarriageSpouseService.PlaceSpouseAfterMarriage(spouse, hero); }
                 catch (Exception pex) { MeritModSubModule.LogError("婚配：安置配偶异常（成婚本身已完成）", pex); }
 
-                // ⭐⭐⭐ 2026-10-04 维护者实测报"她脱离我的队伍"后补上：**我方自己也会被原生波及**
+                // ⭐⭐⭐  维护者实测报"她脱离我的队伍"后补上：**我方自己也会被原生波及**
                 //   （被从当前队伍摘出 + 变 fugitive）⇒ 必须一并收拾，否则她卡在"无队无住处 + 状态异常"。
                 try { MarriageSpouseService.SettleOurHeroAfterMarriage(hero, heroPartyBefore, heroLeadingOwnParty); }
                 catch (Exception hex) { MeritModSubModule.LogError("婚配：重整我方异常（成婚本身已完成）", hex); }
@@ -838,7 +843,7 @@ namespace MeritMod.Core
             reason = null;
             if (candidate == null) { reason = "候选人为空"; return false; }
             if (candidate == hero) { reason = "不能介绍给自己"; return false; }
-            // ⚠️ 2026-10-04 补：**玩家本人绝不能进候选**（维护者报"老兵娶我"时暴露的洞）。
+            // ⚠️  补：**玩家本人绝不能进候选**（维护者报"老兵娶我"时暴露的洞）。
             //    漏掉这条时，玩家（若单身且异性）会被当成普通领主收进来 ⇒ 点到就变成"侍从娶玩家"，
             //    而后续的配偶安置会去动**玩家**（设 `StayingInSettlement` / 队伍归属）⇒ 必出乱子。
             if (candidate == Hero.MainHero) { reason = "是你自己（玩家不由本功能安排亲事）"; return false; }
@@ -851,7 +856,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// ⭐ **配偶的身份跟随我方**（维护者 2026-10-04 定案）：
+        /// ⭐ **配偶的身份跟随我方**（维护者  定案）：
         /// 我方是**侍从** ⇒ 配偶也转成侍从；我方是**我们的领主**（骑士）⇒ 配偶也是领主；同伴 ⇒ 同伴。
         ///
         /// ⚠️ 走 `HeroIdentitySwapService.TrySwap`（**第三十四轮已验收**的那条链：
@@ -880,7 +885,9 @@ namespace MeritMod.Core
                 }
 
                 string detail;
-                bool ok = HeroIdentitySwapService.TrySwap(spouse, target, out detail);
+                bool ok = HeroIdentitySwapService.IsOurLord(ourHero)
+                    ? HeroIdentitySwapService.TrySwapMarriageSpouseToLord(spouse, out detail)
+                    : HeroIdentitySwapService.TrySwap(spouse, target, out detail);
 
                 // ⭐ 成功与失败都走 `LogInfo`（永远可见）：身份是"这个人归哪套体系"，
                 //   出问题时必须能在默认设置下查到（`MeritDebug.Log` 受调试总开关门控）。
@@ -930,7 +937,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 「这个人本身能不能被安排婚姻」—— 维护者说的**适用所有侍从状态**（分封前 / 后）在这里落地。
-        /// ⚠️⚠️ **本方法同时是「对话入口可不可见」的唯一出口**（2026-10-04 提为 public）：
+        /// ⚠️⚠️ **本方法同时是「对话入口可不可见」的唯一出口**（ 提为 public）：
         ///   `SquireMarriageDialogHelper.CanOfferMarriage` 直接调它来决定「我想给你安排一门亲事。」
         ///   要不要出现 —— 维护者点名的**「已婚侍从没有这个选项」**就是 `Spouse != null` 这一条落的。
         ///   收在这里的理由：入口可见性、候选池、成婚前复核**必须共用同一套判据**，

@@ -74,8 +74,8 @@ namespace MeritMod.Core
             public Vec2 LastPushed;
             public bool HasPushed;
             public float LastPushTime;
-            // ⚠️ 2026-10-04：这里原本有个 `Placed` 字段（供"首次 tick 补做一次瞬移"用），
-            //   ⚠️⚠️ 那套归位瞬移已在 **2026-09-15 随 `b574a3c` 整体撤销**（撤销理由见上方 `RegisterFormation`：
+            // ⚠️ ：这里原本有个 `Placed` 字段（供"首次 tick 补做一次瞬移"用），
+            //   ⚠️⚠️ 那套归位瞬移已在 ** 随 `b574a3c` 整体撤销**（撤销理由见上方 `RegisterFormation`：
             //   `TeleportToPosition` 不做地形/碰撞校验，落点在墙里/树下会让 Agent 卡住、寻路反复重算 = **持续卡顿**）
             //   ⇒ 逻辑删了、字段却留了下来，成了"声明了但从没读写"的死字段（每版都报 `CS0649`）。
             //   **已删除该字段**；开局聚拢仍由 `4e17859` 的"落后超过 3m 就跑着归位"负责 —— **别再把瞬移加回来**。
@@ -190,7 +190,7 @@ namespace MeritMod.Core
 
                 float tidiness = GetTidiness();
 
-                // ⚠️ 这里**曾经**做过"出生即 TeleportToPosition 到队长身边"，已于 2026-09-15 撤销：
+                // ⚠️ 这里**曾经**做过"出生即 TeleportToPosition 到队长身边"，已于  撤销：
                 //   `TeleportToPosition` 不做地形/碰撞校验，落点若在墙里/树下/地形下方，
                 //   Agent 会卡住并让寻路反复重算 ⇒ **持续卡顿**，视觉上还表现为"没移到队长旁边"。
                 //   ⇒ 开局分散改由 `4e17859` 的"落后超过 3m 就跑着归位"解决（几秒内自然聚拢）。
@@ -359,7 +359,7 @@ namespace MeritMod.Core
                     m.HasPushed = true;
                     m.LastPushTime = now;
 
-                    // ⚠️ "首次 tick 归位瞬移"已于 2026-09-15 撤销 —— 同样是 `TeleportToPosition`，
+                    // ⚠️ "首次 tick 归位瞬移"已于  撤销 —— 同样是 `TeleportToPosition`，
                     //   同样不做地形校验，会造成卡顿（见 RegisterFormation 里的说明）。开局聚拢交给"落后就跑"。
                     Agent.AIScriptedFrameFlags flags = gap > CatchUpDistance
                         ? Agent.AIScriptedFrameFlags.None        // 落后：跑着追
@@ -449,7 +449,7 @@ namespace MeritMod.Core
                     //     · `AddOutdoorWandererBehaviors` → `WalkingBehavior.SetIndoorWandering(false)`
                     //                                       **+ `ChangeLocationBehavior`**
                     //   `ChangeLocationBehavior` 才是"在村子里换地点走动"的那个行为；
-                    //   少了它，NPC 就会像站桩一样杵在原地不动（维护者 2026-09-15 指出的"站桩 NPC"）。
+                    //   少了它，NPC 就会像站桩一样杵在原地不动（维护者  指出的"站桩 NPC"）。
                     SandBoxManager.Instance.AgentBehaviorManager.AddOutdoorWandererBehaviors,
                     PatrolSpawnTag,
                     false,

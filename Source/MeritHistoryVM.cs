@@ -1,5 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
+using Bannerlord.UIExtenderEx.Attributes;
 using MeritMod.Core;
 using TaleWorlds.Core;
 using TaleWorlds.Core.ViewModelCollection.ImageIdentifiers;
@@ -15,6 +17,9 @@ namespace MeritMod.UI
         private string _veteranName;
         private string _veteranInfo;
         private bool _isVisible;
+        private bool _isHistoryTab = true;
+        private bool _isBackgroundTab;
+        private string _backgroundText = "";
         private MBBindingList<HistoryItemVM> _historyList;
         private CharacterImageIdentifierVM _portrait;
         private string _totalKillsText;
@@ -56,6 +61,33 @@ namespace MeritMod.UI
         }
 
         [DataSourceProperty]
+        public bool IsHistoryTab
+        {
+            get => _isHistoryTab;
+            set { _isHistoryTab = value; OnPropertyChanged(); }
+        }
+
+        [DataSourceProperty]
+        public bool IsBackgroundTab
+        {
+            get => _isBackgroundTab;
+            set { _isBackgroundTab = value; OnPropertyChanged(); }
+        }
+
+        [DataSourceProperty]
+        public string BackgroundText
+        {
+            get => _backgroundText;
+            set { _backgroundText = value; OnPropertyChanged(); }
+        }
+
+        [DataSourceMethod]
+        public void ExecuteTabHistory() { IsHistoryTab = true; IsBackgroundTab = false; }
+
+        [DataSourceMethod]
+        public void ExecuteTabBackground() { IsHistoryTab = false; IsBackgroundTab = true; }
+
+        [DataSourceProperty]
         public MBBindingList<HistoryItemVM> HistoryList
         {
             get => _historyList;
@@ -77,7 +109,7 @@ namespace MeritMod.UI
         }
 
         /// <summary>
-        /// 【受伤累计】2026-10-22 维护者要求：统计行「总击杀」后面紧跟一个「受伤 N」。
+        /// 【受伤累计】维护者要求：统计行「总击杀」后面紧跟一个「受伤 N」。
         /// ⚠️ 口径 = `VeteranRecord.WoundCount`（累计被 `MarkWounded` 的次数，含"本来就只是打晕"的那些），
         ///   与 `SoldierSurvivalRules.WoundPenaltyFor` 判生死时读的是**同一个字段** ⇒ 面板显示的就是真实生效的那个数。
         /// </summary>
@@ -110,7 +142,7 @@ namespace MeritMod.UI
         }
 
         /// <summary>
-        /// 【巨大战功】行——**一格一个**（2026-09-24 维护者要求：去掉括号，像其他行一样横排四大战功）。
+        /// 【巨大战功】行——**一格一个**（维护者要求：去掉括号，像其他行一样横排四大战功）。
         /// ⚠️ 上排原有的「斩将 X 员」格已按维护者要求去掉，斩将改在下面这一行里显示。
         /// </summary>
         [DataSourceProperty]
@@ -217,14 +249,14 @@ namespace MeritMod.UI
             // 统计
             var record = veteran.Record;
             TotalKillsText = string.Format("总击杀 {0}", record.TotalKills);
-            // 【受伤累计】2026-10-22 维护者要求：紧跟在「总击杀」后面
+            // 【受伤累计】维护者要求：紧跟在「总击杀」后面
             WoundCountText = string.Format("受伤 {0}", record.WoundCount);
             int battleCount = record.BattleCount;
             int promotionCount = record.History?.Count(h => h.EntryType == 1) ?? 0;
             BattleCountText = string.Format("参战 {0} 次", battleCount);
             PromotionCountText = string.Format("晋升 {0} 次", promotionCount);
             GreatFeatText = string.Format("斩将 {0} 员", record.TotalLordKills);
-            // 【巨大战功】横排分格（2026-09-24 维护者要求：去掉括号，像其他行一样排列四大战功）
+            // 【巨大战功】横排分格（维护者要求：去掉括号，像其他行一样排列四大战功）
             GreatMeritTotalText = string.Format("巨大战功 {0}", record.GreatMeritCount);
             LordKillText = string.Format("斩将 {0}", record.TotalLordKills);
             FirstOverWallText = string.Format("先登 {0}", record.FirstOverWallCount);
@@ -241,6 +273,20 @@ namespace MeritMod.UI
             CaptainKillsText = string.Format("带队击杀 {0}", record.CaptainKills);
             CaptainBattleCountText = string.Format("队长带队 {0} 次", record.CaptainBattleCount);
             MeritDebug.Log("履历面板", string.Format("统计设置: {0}, {1}, {2}, {3}, {4} | {5}", TotalKillsText, WoundCountText, BattleCountText, PromotionCountText, GreatFeatText, GreatMeritDetailText));
+
+            // 背景分页（0.7.0：背景提前到亲兵；档案里有就用，旧档/非亲兵给占位）
+            try
+            {
+                if (record.IsRetainer)
+                {
+                    string bg = MeritMod.Retainer.RetainerBackgroundService.Ensure(record);
+                    BackgroundText = string.IsNullOrEmpty(bg) ? "（背景生成失败，可在晋升时重试）" : bg;
+                }
+                else BackgroundText = "（该士兵尚未编为亲兵；编为亲兵时会生成背景故事）";
+            }
+            catch (Exception ex) { BackgroundText = "（背景读取异常：" + ex.Message + "）"; }
+            IsHistoryTab = true;
+            IsBackgroundTab = false;
 
             HistoryList.Clear();
             // 履历按天数倒序（最近的在前）

@@ -67,7 +67,7 @@
                             </ButtonWidget>
                           </ItemTemplate>
                         </NavigatableListPanel>
-                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40" MarginTop="20" Brush.FontSize="16" Brush.TextHorizontalAlignment="Center" Text="部队里没有可晋升的老兵" IsVisible="@NoCandidates" Brush.FontColor="#999999FF" />
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40" MarginTop="20" Brush.FontSize="16" Brush.TextHorizontalAlignment="Center" Text="部队里没有可晋升的亲兵" IsVisible="@NoCandidates" Brush.FontColor="#999999FF" />
                       </Children>
                     </Widget>
                   </Children>

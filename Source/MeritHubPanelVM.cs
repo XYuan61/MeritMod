@@ -7,7 +7,7 @@ namespace MeritMod.UI
     /// <summary>
     /// 【军务台】总控面板（Hub）的 VM：只有 5 个"打开子面板"的命令 + 关闭。
     ///
-    /// ⚠️ 设计纪律（维护者 2026-10-14 定）：
+    /// ⚠️ 设计纪律（维护者 定）：
     /// · Hub **不持有任何业务数据**、**不做任何结算** —— 它只负责"把玩家送到该去的子面板"，
     ///   所有功能仍在原来那 5 个 Manager 里（4 旧 + `SquireCommandPanelManager`），
     ///   所以"Hub 里的功能"与"以前的按钮/对话"**必然是同一套实现**，不会长出第二份口径。
@@ -126,11 +126,18 @@ namespace MeritMod.UI
             OpenChild("战斗职位", () => MeritCombatRolePanelManager.Open());
         }
 
-        /// <summary>领地管理（荣军院 + 骑士领）—— 2026-10-15 新增的第六张卡</summary>
+        /// <summary>领地管理（荣军院 + 骑士领）—— 新增的第六张卡</summary>
         [DataSourceMethod]
         public void ExecuteOpenTerritory()
         {
             OpenChild("领地管理", () => TerritoryPanelManager.Open());
+        }
+
+        /// <summary>军械库（左玩家背包 / 右军械库；配装与小组后续）</summary>
+        [DataSourceMethod]
+        public void ExecuteOpenArmory()
+        {
+            OpenChild("军械库", () => MeritArmoryPanelManager.Open());
         }
 
         /// <summary>关闭军务台（连同还开着的子面板）</summary>

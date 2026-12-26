@@ -13,7 +13,7 @@ namespace MeritMod.Core
     ///   它每帧调用下面的 `HotkeyTick()`。不能用 `CampaignEvents.TickEvent`（死事件），
     ///   也不能挂 `CampaignEventDispatcher.Tick`（游戏暂停时不派发）—— 两次踩坑记录见补丁类注释。
     ///
-    /// 键位：**Alt+P**（2026-09-16 维护者确认此组合工作正常，临时的 Alt+H 已按要求去掉）。
+    /// 键位：**Alt+P**（ 维护者确认此组合工作正常，临时的 Alt+H 已按要求去掉）。
     ///   ⚠️ P 是原生「打开部队」键，且原生检测时**不看修饰键** ⇒ 按 Alt+P 时原生会**先**把部队界面打开；
     ///   本类检测到后请求关掉它、置 `_pendingOpen`，等下一帧界面真关了再打开藏兵洞。
     ///
@@ -66,7 +66,7 @@ namespace MeritMod.Core
                 if (MeritHideoutManager.IsOpening) return;
 
                 bool altDown = Input.IsKeyDown(InputKey.LeftAlt) || Input.IsKeyDown(InputKey.RightAlt);
-                // 键位：Alt+P（2026-09-16 维护者确认此组合工作正常，临时的 Alt+H 已按维护者要求去掉）
+                // 键位：Alt+P（ 维护者确认此组合工作正常，临时的 Alt+H 已按维护者要求去掉）
                 bool wantOpen = altDown && Input.IsKeyPressed(InputKey.P);
 
                 if (wantOpen)

@@ -7,7 +7,7 @@ using TaleWorlds.Core;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【英雄功勋档案】给「玩家 / 家族成员 / 同伴」建与士兵同一套的功勋档案（2026-09-24 维护者拍板）。
+    /// 【英雄功勋档案】给「玩家 / 家族成员 / 同伴」建与士兵同一套的功勋档案（ 维护者拍板）。
     ///
     /// ⚠️⚠️ 设计要点（都是拿项目里已有的机制接的，没有另造一套）：
     ///   ① **复用 `VeteranRecord`**（`Veterans` 列表，随存档 JSON 一起存）：
@@ -26,7 +26,7 @@ namespace MeritMod.Core
         /// <summary>英雄功勋档案的来源文本（同时用作判定"这是英雄档案"的日志依据）</summary>
         public const string OriginHeroArchive = "英雄功勋档案";
 
-        /// <summary>世界领主档案的来源文本（2026-10-17 需求 1：全部领主纳入战功机制）</summary>
+        /// <summary>世界领主档案的来源文本（ 需求 1：全部领主纳入战功机制）</summary>
         public const string OriginWorldLordArchive = "世界领主功勋档案";
 
         /// <summary>外来收编侍从（非士兵晋升）的来源文本</summary>
@@ -84,7 +84,7 @@ namespace MeritMod.Core
                 if (h == Hero.MainHero) return "玩家";
                 if (SquireManager.IsSquire(h)) return "侍从";
                 if (IsCompanion(h)) return "同伴";
-                // ⚠️ 2026-10-17 需求 1 扩展：以前这里只认自建前缀 `knight_`，世界领主（Occupation.Lord）
+                // ⚠️  需求 1 扩展：以前这里只认自建前缀 `knight_`，世界领主（Occupation.Lord）
                 //    会落到"家族"、说不通。`IsLord`（原生 Hero.cs:400）才是"是不是领主"的判据。
                 if (h.IsLord) return "领主";
                 if (!string.IsNullOrEmpty(h.StringId) && h.StringId.StartsWith(KnightPrefix, StringComparison.Ordinal))
@@ -186,7 +186,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 【建档主体】`EnsureRecord` / `EnsureVassalRecord` / `EnsureWorldLordRecord` / `EnsureSquireRecord` **共用** —— 一处判据：
         /// 以后改 `VeteranRecord` 字段只需改这里（否则多个入口会分裂）。
-        /// ⚠️ 2026-10-17：加了 `origin` 参数，只为让「世界领主档案」在来源文本上可区分（日志/面板排查用），
+        /// ⚠️ ：加了 `origin` 参数，只为让「世界领主档案」在来源文本上可区分（日志/面板排查用），
         ///    其余字段与旧口径逐字一致。
         /// ⚠️ `isSquire`（默认 false）—— 侍从收编档案不能置 IsHeroMeritArchive。
         /// </summary>
@@ -256,7 +256,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 【世界领主建档】（2026-10-17 需求 1，维护者原话：「把全部领主纳入战功机制」）
+        /// 【世界领主建档】（ 需求 1，维护者原话：「把全部领主纳入战功机制」）
         ///
         /// 判据 = `Hero.IsLord`（`Occupation.Lord`，反编译 `Hero.cs:400`）——**全世界所有王国的领主**都建档，
         /// 不区分敌我。建档后他们的战功由两类记录累积：

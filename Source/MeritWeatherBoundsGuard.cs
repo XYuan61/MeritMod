@@ -10,7 +10,7 @@ using TaleWorlds.Library;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 天气越界守卫（维护者授权新增；日期与真机记录见更新日志与内部交接记录）。
+    /// 天气越界守卫（维护者授权新增；日期与真机记录见 更新日志.md 与 内部交接记录）。
     ///
     /// 【为什么需要】反编译 v1.3 / v1.4 / v1.5 三版一致：`DefaultMapWeatherModel.GetNodePositionForWeather`
     ///   把 `xIndex = (int)(pos.x / 节点宽)`、`yIndex = (int)(pos.y / 节点高)` **直接当数组下标**，

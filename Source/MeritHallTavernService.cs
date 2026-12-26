@@ -13,7 +13,7 @@ namespace MeritMod.Core
     /// <summary>
     /// 荣军院酒馆·场景服务（模块2 第二步）
     ///
-    /// 【需求】维护者 2026-09-13：**不固定文化，按村庄文化来**；并且要有一个
+    /// 【需求】维护者 ：**不固定文化，按村庄文化来**；并且要有一个
     ///   **绕过 mod 直接获得原生文化**的方法（别的 mod 可能改写 `Settlement.Culture`）。
     ///
     /// 【原生文化怎么拿（关键）】不看 `Settlement.Culture`，而是**从村庄自己的场景名反解**：
@@ -205,7 +205,7 @@ namespace MeritMod.Core
             MeritHallTavernRole.Gambler,
         };
 
-        // ═══════════════ 岗位口径的唯一出口（2026-10-15 收口）═══════════════
+        // ═══════════════ 岗位口径的唯一出口（ 收口）═══════════════
         // 【为什么收口】岗位名原先在 `TavernPanelVM.RoleName` 与 `MeritHallMaidService.TavernRoleText`
         //   各写了一份（**同一概念两处判据 = 实际等于没判据**）。新增「驻留角色管理」还要第三处
         //   ⇒ 现在统一成下面两个公开出口，任何地方都不许再写第三份岗位名表。
@@ -298,12 +298,12 @@ namespace MeritMod.Core
         /// 摆放酒馆里的所有人（**必须在开 Mission 之前**调用）：
         ///   ① 玩家指派了岗位的驻留侍从 → 站到对应岗位位；
         ///   ② **老板 / 侍女（以及乐师）若无人担任 → 用原生文化模板 NPC 顶班**
-        ///      （维护者 2026-09-13：这两个作为预设，玩家没安排就默认放正常 NPC）；
+        ///      （维护者 ：这两个作为预设，玩家没安排就默认放正常 NPC）；
         ///   ③ 其余驻留侍从 → 随机岗：第一个补赌客位，其余当顾客。
         ///
         /// ⚠️ 要求 Mission 之前加人的原因：`MissionAgentHandler.SpawnLocationCharacters`
         ///   遍历的就是 `CampaignMission.Current.Location.GetCharacterList()`（MissionAgentHandler.cs:554）。
-        /// 【装备】侍从与顶班 NPC **都用民用装备**（`useCivilianEquipment: true`，维护者 2026-09-13 指定）。
+        /// 【装备】侍从与顶班 NPC **都用民用装备**（`useCivilianEquipment: true`，维护者  指定）。
         ///   注：原生日程对"无队英雄"自动生成时给的也是便装（HeroAgentSpawnCampaignBehavior.cs:203-213）。
         /// </summary>
         private static void AddStationedHeroes(Location loc, Settlement hall)
@@ -408,7 +408,7 @@ namespace MeritMod.Core
                     true,                                             // fixedLocation：钉在自己的岗位上
                     LocationCharacter.CharacterRelations.Friendly,
                     null,                                             // actionSetCode：null 由原生按性别/文化生成
-                    true);                                            // useCivilianEquipment=true ⇒ **民用装备**（维护者 2026-09-13 指定）
+                    true);                                            // useCivilianEquipment=true ⇒ **民用装备**（维护者  指定）
                 loc.AddCharacter(lc);
                 return true;
             }

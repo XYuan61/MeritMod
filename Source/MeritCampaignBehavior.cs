@@ -28,7 +28,7 @@ namespace MeritMod.Core
 
             // 玩家战斗结束
             CampaignEvents.OnPlayerBattleEndEvent.AddNonSerializedListener(this, OnPlayerBattleEnd);
-            // ⭐ 2026-10-21（坐镇受伤根因）：战斗**开始**瞬间拍我方伤员快照。
+            // ⭐ （坐镇受伤根因）：战斗**开始**瞬间拍我方伤员快照。
             //   派发点 = `MapEvent.Initialize` 末尾，早于一切战伤与坐镇模拟
             //   ⇒ 这是"战前"唯一可靠的时点（放 `BeginBattle` 里在坐镇路径上会晚到 8 秒）。
             CampaignEvents.MapEventStarted.AddNonSerializedListener(this, OnMapEventStarted);
@@ -66,7 +66,7 @@ namespace MeritMod.Core
             CampaignEvents.OnNewGameCreatedEvent.AddNonSerializedListener(this, OnNewGame);
             CampaignEvents.OnGameLoadedEvent.AddNonSerializedListener(this, OnGameLoaded);
 
-            // ⭐ 2026-10-04 维护者要求：**玩家一转阵营，附庸立刻跟着转**。
+            // ⭐  维护者要求：**玩家一转阵营，附庸立刻跟着转**。
             //   否则有"敌对真空期"：玩家进了新王国、附庸还挂旧王国 ⇒ 若新旧王国交战，
             //   附庸当场变成敌人，而要等**次日**每日巡检才纠正（那一整天的仗就白打了）。
             //  ⚠️ 事件在 `ChangeKingdomAction.ApplyInternal` 的**末尾**派发（`ChangeKingdomAction.cs:161`）
@@ -77,7 +77,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// ⭐ 玩家家族换王国 ⇒ **立刻**把附庸一起带过去（维护者 2026-10-04）。
+        /// ⭐ 玩家家族换王国 ⇒ **立刻**把附庸一起带过去（维护者 ）。
         /// ⚠️ 第一句就是 `clan != Clan.PlayerClan ⇒ return` —— 我们纠偏附庸时会**再次**触发本事件，
         ///   但那时 clan 是附庸家族，会在这里被挡掉（这是防递归的关键）。
         /// </summary>
@@ -129,6 +129,9 @@ namespace MeritMod.Core
                 {
                     MeritDataManager.ClearAll();
                     WarbandManager.ClearForNewGame();
+                MeritMod.Retainer.RetainerPoolService.ClearAll();      // 制式亲兵团：装备池/禁用（静态）
+                MeritMod.Retainer.RetainerGroupService.ClearAll();     // 制式亲兵团：小组（静态）
+                MeritMod.Retainer.RetainerSchemeService.ClearAll();    // 制式亲兵团：方案库（静态）
                     // 优先读内嵌；任何异常或无数据都安全回退外部文件迁移
                     bool loaded = false;
                     try { loaded = LoadFromGameStore(dataStore); }
@@ -139,7 +142,7 @@ namespace MeritMod.Core
                     }
                     if (!loaded)
                     {
-                        // ⚠️⚠️ 2026-09-22 修「荣军院名称文本覆盖普通村庄」的核心补丁：
+                        // ⚠️⚠️  修「荣军院名称文本覆盖普通村庄」的核心补丁：
                         //   `LoadFromGameStore` 有 5 处提前 `return false`（旧档 Ver=0 / 内嵌载荷解码失败 /
                         //   长度不符 / SHA1 不匹配 / 反序列化异常），**全部早于** halls 的读取；
                         //   而这条路去的 `LoadFromExternalFile` **一行都不碰 `MeritHallManager`**
@@ -275,8 +278,8 @@ namespace MeritMod.Core
             List<string> hallMove = MeritHallManager.SaveMoveToStrings();
             ds.SyncData(MeritHallManager.SaveKeyMove, ref hallMove);
 
-            // 附庸家族 / 骑士领（2026-10-02 新功能）：同样走【独立键】+ 逐条 JSON（每条一个字符串），
-            // ⚠️ 逐条而非整表塞一个 JSON —— 原生存档器对**单个字符串**有 32767 字节上限（经验记录 §一）。
+            // 附庸家族 / 骑士领（ 新功能）：同样走【独立键】+ 逐条 JSON（每条一个字符串），
+            // ⚠️ 逐条而非整表塞一个 JSON —— 原生存档器对**单个字符串**有 32767 字节上限（内部经验记录 §一）。
             // 旧档没有这两个键 ⇒ SyncData 回填 null ⇒ 读侧按空列表处理，天然向后兼容（不动 Merit_Ver）。
             List<string> vassals = VassalClanManager.SaveVassalsToStrings();
             ds.SyncData(VassalClanManager.SaveKeyVassals, ref vassals);
@@ -306,6 +309,14 @@ namespace MeritMod.Core
             // 侍从战团（独立键；旧档缺键安全回填为空）
             List<string> warbands = WarbandManager.SaveToStrings();
             ds.SyncData(WarbandManager.SaveKey, ref warbands);
+
+            // 制式亲兵团：装备池 / 小组 / 方案（独立键；旧档无键 → 空，安全回填）
+            List<string> retainerPools = MeritMod.Retainer.RetainerPoolService.SaveToStrings();
+            ds.SyncData(MeritMod.Retainer.RetainerPoolService.SaveKey, ref retainerPools);
+            List<string> retainerSquads = MeritMod.Retainer.RetainerGroupService.SaveToStrings();
+            ds.SyncData(MeritMod.Retainer.RetainerGroupService.SaveKey, ref retainerSquads);
+            List<string> retainerSchemes = MeritMod.Retainer.RetainerSchemeService.SaveToStrings();
+            ds.SyncData(MeritMod.Retainer.RetainerSchemeService.SaveKey, ref retainerSchemes);
         }
 
         /// <summary>从游戏存档读取。true=读到内嵌数据；false=该存档无内嵌数据（旧档/新档），
@@ -423,7 +434,7 @@ namespace MeritMod.Core
             ds.SyncData(VillageAllegianceManager.SaveKey, ref allegiances);
             VillageAllegianceManager.LoadFromStrings(allegiances);
 
-            // ⭐ 2026-10-21：**读档体检挪走了** —— 原来在这里直接 ValidateAndHeal()，而 SyncData 是
+            // ⭐ ：**读档体检挪走了** —— 原来在这里直接 ValidateAndHeal()，而 SyncData 是
             //   在**读档过程当中**回调的（一边反序列化一边调）⇒ 那一刻 Clan.All 是否装完**没有保证**：
             //   没装完就会把活着的家族误判成「不存在」⇒ 记录作废 ⇒ 名额空出 ⇒ 当天又长一批新家族
             //   ⇒ 表现成「每次读档名字都不一样」。
@@ -448,6 +459,17 @@ namespace MeritMod.Core
             List<string> warbands = null;
             ds.SyncData(WarbandManager.SaveKey, ref warbands);
             WarbandManager.LoadFromStrings(warbands);
+
+            // 制式亲兵团：装备池 / 小组 / 方案（独立键；旧档无键 → null → 空列表）
+            List<string> retainerPools = null;
+            ds.SyncData(MeritMod.Retainer.RetainerPoolService.SaveKey, ref retainerPools);
+            MeritMod.Retainer.RetainerPoolService.LoadFromStrings(retainerPools);
+            List<string> retainerSquads = null;
+            ds.SyncData(MeritMod.Retainer.RetainerGroupService.SaveKey, ref retainerSquads);
+            MeritMod.Retainer.RetainerGroupService.LoadFromStrings(retainerSquads);
+            List<string> retainerSchemes = null;
+            ds.SyncData(MeritMod.Retainer.RetainerSchemeService.SaveKey, ref retainerSchemes);
+            MeritMod.Retainer.RetainerSchemeService.LoadFromStrings(retainerSchemes);
 
             MeritHallManager.SyncDisplayNames();
             if (MeritHallManager.Halls.Count > 0)
@@ -550,7 +572,7 @@ namespace MeritMod.Core
                 SquireManager.EnsureSquiresActive();
                 // 每日统一状态一致性自愈（封臣滞留主队/重复英雄/档案生死纠偏）
                 MeritStateSelfHealService.RunFullCheck("每日巡检");
-                // ⭐ 2026-10-18（计划书 T5 绝对忠诚）：把侍从与主家族的关系**每日纠回满值**。
+                // ⭐ （计划书 T5 绝对忠诚）：把侍从与主家族的关系**每日纠回满值**。
                 //    ⚠️ 只放每日 tick：原生事件仍会改关系，但每帧纠没意义（规范 §八 第 3 条）。
                 SquireLoyaltyService.DailyTick();
                 // 【侍从巡检补员】每个侍从队每天补一次（min(10, 缺口)，按偏好比例，扣侍从金库）
@@ -573,12 +595,12 @@ namespace MeritMod.Core
                 if (MeritModSettings.VassalSystemOn)
                 {
                     VassalEstateDailyService.DailyTick();
-                    // ⭐ 2026-10-24【村庄归附】每日分成（户数 × 系数 × 抽成）。
+                    // ⭐ 【村庄归附】每日分成（户数 × 系数 × 抽成）。
                     //   ⚠️ 与骑士领同一个「凭空口径」，同一纪律：**只能在这里给钱**（别处会被 UI 反复调用 ⇒ 重复给钱）。
                     VillageAllegianceManager.DailyTick();
-                try { VillageGarrisonService.DailyTick(); }          // 村庄扩展 V4：普通玩家村的 50 人驻军（2026-10-24 晚·九）
+                try { VillageGarrisonService.DailyTick(); }          // 村庄扩展 V4：普通玩家村的 50 人驻军（ 晚·九）
                 catch (Exception vgex) { MeritModSubModule.LogError("村庄驻军每日维护异常", vgex); }
-                    // ⭐ 2026-10-18（计划书 T6）：AI 领主的侍从附属家族**随天数渐现**（一天最多 1 家、全世界有上限）。
+                    // ⭐ （计划书 T6）：AI 领主的侍从附属家族**随天数渐现**（一天最多 1 家、全世界有上限）。
                     //    ⚠️ 与玩家侧完全隔离：登记时 `SuzerainClanId = AI 家族` ⇒ 玩家结算全部走 `PlayerVassals` 过滤。
                     MeritAiVassalService.DailyTick();
                 }
@@ -586,7 +608,7 @@ namespace MeritMod.Core
                 {
                     MeritDebug.Log(VassalClanManager.LogTag, "[附庸] 功能总开关已关闭，跳过骑士领日结算");
                 }
-                // ⭐ 2026-10-23（维护者要）【AI 附属家族现况探针】：这批 AI 家族按规范是「**AI 侧零逻辑**」，
+                // ⭐ （维护者要）【AI 附属家族现况探针】：这批 AI 家族按规范是「**AI 侧零逻辑**」，
                 //   生成之后不成长、不结算、决策全交原生 ⇒ 在我们眼里是**全黑的**（有没有部队、
                 //   在打谁、有没有被俘、家族还在不在，一条日志都没有）。
                 //   ⚠️ 故意放在 `VassalSystemOn` 开关**外面**：开关只停「新建 + 骑士领日结算」，
@@ -625,13 +647,13 @@ namespace MeritMod.Core
                 MeritHallGarrisonService.PayWagesDaily();
                 // 贵族头人给驻军 / 护民队带练兵（每人每天 500 经验，满了自动升级，档案跟着走）
                 MeritHallTroopTraining.DailyTick();
-                // ⭐ 2026-10-03：荣军院驻军**本地补员**（每 100 户每天 1 人；不碰头人池）
+                // ⭐ ：荣军院驻军**本地补员**（每 100 户每天 1 人；不碰头人池）
                 GarrisonLocalRecruitService.RecruitDailyForHalls();
-                // ⭐ 2026-10-15：**护民队本地补员**（与驻军分开调控；每座院自己一个开关，默认关）
+                // ⭐ ：**护民队本地补员**（与驻军分开调控；每座院自己一个开关，默认关）
                 GarrisonLocalRecruitService.RecruitDailyForEscorts();
                 // ⭐ **普通村护民队的自然生长**（维护者定案：护民队与驻军一样「放入 + 自然生长」）
                 GarrisonLocalRecruitService.RecruitDailyForPlainEscorts();
-                // ⚠️ 2026-09-27 停用：`MeritHallNobleVolunteerService.DailyTick()`（原「整池换成贵族基础兵」）。
+                // ⚠️  停用：`MeritHallNobleVolunteerService.DailyTick()`（原「整池换成贵族基础兵」）。
                 //    维护者改口径：池子刷新时按原生填「**他兵种树的一级兵**」，之后由头人增益驱动原生逐级升级
                 //    ⇒ 不再需要整池改写（那反而会打断原生节奏）。文件保留不删（静默归档），要回滚把本行恢复即可。
                 //    口径证据（每日每院一行）：驻留头人 / 贵族数 / 练兵倍率 / 各头人的入口兵。
@@ -697,7 +719,7 @@ namespace MeritMod.Core
                     MeritDebug.Log("战斗事件", "MapEventEnded玩家战斗兜底结算");
                     MeritDataManager.ProcessBattleEnd(mapEvent);
                     WarbandManager.RecordMapEventBattle(mapEvent);
-                    // ⚠️⚠️ 2026-10-21 修（实测：一场死 5 人，却关掉 10 条档案）：
+                    // ⚠️⚠️  修（实测：一场死 5 人，却关掉 10 条档案）：
                     //   战斗中被移除的兵会进 `RosterChangeTracker` 的挂起队列，而它们**已经**由上面的
                     //   `ProcessBattleEnd` → `ProcessDeaths` 按**阵亡**记过账。
                     //   旧代码在**结算之前**就 `FlushPendingLoss()`（按"任务消耗"遣散）⇒ 同一批减员被**算两次**。
@@ -1054,9 +1076,12 @@ namespace MeritMod.Core
                 //    就是英雄自己的 StringId，必踩此坑。
                 var trackedIds = new HashSet<string>();
                 foreach (var v in MeritDataManager.Veterans)
+                {
+                    string effectiveTroopId = MeritDataManager.GetEffectiveTroopId(v);
                     if (v.IsAlive && !v.IsPromoted && v.LocationId == MeritDataManager.PlayerPartyLocation
-                        && !IsHeroTroopId(v.TroopId))
-                        trackedIds.Add(v.TroopId);
+                        && !IsHeroTroopId(effectiveTroopId))
+                        trackedIds.Add(effectiveTroopId);
+                }
                 foreach (var b in MeritDataManager.Batches)
                     if (b.Count > 0 && b.LocationId == MeritDataManager.PlayerPartyLocation
                         && !IsHeroTroopId(b.TroopId))
@@ -1110,6 +1135,7 @@ namespace MeritMod.Core
             {
                 MeritModelChainProbe.ReportModelChains("新战役启动");
                 MeritDataManager.ClearAll();
+                try { MeritCombatRoleService.ClearRolesNotRetainer(); } catch { }   // 新档也清一次（防止静态残留）
                 RosterChangeTracker.ClearSession();
                 MeritTavernRoleService.ClearSession();  // 酒馆赌客：换档清掉当天的随机结果缓存
                 // SquireManager.Squires 是静态列表，新开战役必须显式清空，
@@ -1130,7 +1156,10 @@ namespace MeritMod.Core
                 // `MeritClanFinanceModel.CalculateClanIncome` 正是照它算酒馆收入的。
                 // ⚠️ 这几个类的 `Clear()` 内部都各自 try-catch + 打日志，单个失败不影响其余。
                 MeritHallManager.Clear();                        // 荣军院（本次问题根因）
-                WarbandManager.ClearForNewGame();                // 侍从战团（静态列表，键含旧档英雄 id）
+                WarbandManager.ClearForNewGame();
+                MeritMod.Retainer.RetainerPoolService.ClearAll();      // 制式亲兵团：装备池/禁用（静态）
+                MeritMod.Retainer.RetainerGroupService.ClearAll();     // 制式亲兵团：小组（静态）
+                MeritMod.Retainer.RetainerSchemeService.ClearAll();    // 制式亲兵团：方案库（静态）                // 侍从战团（静态列表，键含旧档英雄 id）
                 VassalClanManager.Clear();                       // 附庸家族 / 骑士领（静态列表，键含旧档家族/村 id）
                 MeritPigeonService.Clear();                      // 信鸽（在途记录，键含旧档英雄 id）
                 VillageAllegianceManager.Clear();                // 村庄归附（静态列表，键含旧档村 id）
@@ -1150,7 +1179,7 @@ namespace MeritMod.Core
                 VillageDomainManager.Arm();                      // 村庄主权判据层（新战役也要生效，否则要等读一次档）
                 VillageNameplateRefresh.RefreshAll("新游戏");     // ⭐ 号牌同轮对齐（VM 未建则记为待刷）
 
-                // 【世界领主】2026-10-17 需求 1：开局给全世界领主建档（新档领主此时已全部生成）
+                // 【世界领主】 需求 1：开局给全世界领主建档（新档领主此时已全部生成）
                 try { HeroMeritArchiveService.EnsureWorldLords(); }
                 catch (Exception wex) { MeritModSubModule.LogError("开局世界领主建档异常", wex); }
 
@@ -1180,11 +1209,14 @@ namespace MeritMod.Core
 
                 // 读档后全量对账，修正任何数据不一致
                 MeritDataManager.ReconcileOnLoad();
-                // ⭐ 2026-10-21：附庸家族读档体检（**必须在这里**做，不能在 SyncData 里 —— 那时 Clan.All 可能没装完）。
+                //  新机制：战斗职位只归亲兵团 ⇒ 读档时收回旧档里侍从/普通士兵/阵亡者的职位
+                try { MeritCombatRoleService.ClearRolesNotRetainer(); }
+                catch (Exception rce) { MeritModSubModule.LogError("读档清理非亲兵职位异常", rce); }
+                // ⭐ ：附庸家族读档体检（**必须在这里**做，不能在 SyncData 里 —— 那时 Clan.All 可能没装完）。
                 //   = 老的「家族/村庄不存在 ⇒ 记录作废」+ 新的「逐家人数体检」（领袖是否活着 / 成员几个 / 是否已灭 / 王国是谁）。
                 //   为什么查人：原生 KillCharacterAction:137 ⇒ DestroyClanAction.ApplyByClanLeaderDeath
                 //   会在领袖死亡时销毁整族（**完全不看有没有王国**），只查「家族在不在」区分不出这一支。
-                // ⭐ 2026-10-24：读档**当场**给 AI 附属家族补 Occupation + 重建 clan.Heroes 缓存。
+                // ⭐ ：读档**当场**给 AI 附属家族补 Occupation + 重建 clan.Heroes 缓存。
                 //   必须在 AuditAfterLoad 之前：原生重建缓存只在 `Hero.PreAfterLoad` 里按 `Occupation == Lord`
                 //   过滤一次，读档结束就不会再补 ⇒ 不在这里做，孩子要等下一次读档才能回百科。
                 MeritAiVassalService.HealAfterLoad();
@@ -1197,33 +1229,33 @@ namespace MeritMod.Core
                 // 带队总督：读档后补一次（只认始祖本人、只限自己封地）
                 VassalGovernorService.ReassertAll();
                 VillageAllegianceManager.AuditAfterLoad();
-                // ⭐ 2026-10-24 晚：**村庄主权判据层**在这里才正式生效（V1）。
+                // ⭐  晚：**村庄主权判据层**在这里才正式生效（V1）。
                 //   ⚠️ 必须在读档末尾（`Clan.All` / 记录 / 骑士领都装完）才 Arm：
                 //     载入期间原生会 `Town.PreAfterLoad → Clan.OnFortificationAdded → _villagesCache.Add`，
                 //     那一刻若判据层已生效，村会被塞进玩家家族缓存而原家族那份不会移除 ⇒ 同一村双份登记。
                 //   ⇒ 载入全程 `_armed=false`（补丁放行原生），这里 Arm 后进村/村民队/归属才按我方判定。
                 VillageDomainManager.Arm();
-                // ⭐ 2026-10-24 晚·十二：判据层生效之后，**全量重算一次大地图号牌**。
+                // ⭐  晚·十二：判据层生效之后，**全量重算一次大地图号牌**。
                 //   ⚠️ 读档时号牌视图常常还没创建 ⇒ 内部会记「待刷」，等 `SettlementNameplatesVM.Initialize`
                 //      的 Postfix 补刷；已经在图上的话当场刷（forceUpdate ⇒ 读档重挂的村庄旗也跟着更新）。
                 //   ⛔ 不调 `ChangeOwnerOfSettlementAction` 伪造事件（168 处监听，且对村无效）。
                 VillageNameplateRefresh.RefreshAll("读档完成");
                 // 村庄扩展 V4：读档后立刻补齐普通玩家村的驻军**部队**（不等过一天）
-                // ⚠️ 2026-10-25：这里**必须**走 `DailyTickOnLoad`（只建/撤/裁，不增长不练兵）——
+                // ⚠️ ：这里**必须**走 `DailyTickOnLoad`（只建/撤/裁，不增长不练兵）——
                 //   驻军成长改成"每天按头人数量涨"以后，读档再走 `DailyTick` 就是**反复读档刷兵**。
                 // ⭐ 关键顺序：先拍「读档瞬间」的部队快照，**再**做每日维护 —— 维护会新建驻军，
                 //   顺序反了新旧数字就混在一起，永远说不清"老部队到底在不在"。
                 try { VillageGarrisonService.SnapshotPartiesBeforeMaintain(); } catch (Exception vsp) { MeritModSubModule.LogError("村庄驻军读档瞬间快照异常", vsp); }
                 try { VillageGarrisonService.DailyTickOnLoad(); } catch (Exception vgex) { MeritModSubModule.LogError("村庄驻军读档维护异常", vgex); }
-                // ⭐ 2026-10-25：读档后把「老家是村的自定义部队」全量归类一次（**纯只读诊断**）——
+                // ⭐ ：读档后把「老家是村的自定义部队」全量归类一次（**纯只读诊断**）——
                 //   回答维护者报的「读档会新建驻军、以前士兵被丢掉」：孤儿队（兵在、但没人认）会在这一行现形。
                 try { VillageGarrisonService.DiagnoseOnLoad(); } catch (Exception vdg) { MeritModSubModule.LogError("村庄驻军读档诊断异常", vdg); }
-                // ⭐ 2026-10-23：AI 附属家族探针的**就绪行**（永久级，双写 rgl）。
+                // ⭐ ：AI 附属家族探针的**就绪行**（永久级，双写 rgl）。
                 //   `DailyTick` 只在战役日推进时才跑，一局全是战斗时它会完全静默
                 //   ⇒ 没有这条就分不清「还没过一天」和「探针没编进去 / 被门控吃掉」。
                 //   位置必须在 `AuditAfterLoad()` 之后：那时 `Clan.All` 才装完整。
                 MeritAiVassalProbe.LogReady();
-                // ⭐ 2026-10-21：档案来源体检 —— 现有多少条「途中收编」（维护者报的升级老 bug 的痕迹，用清单直接判案）
+                // ⭐ ：档案来源体检 —— 现有多少条「途中收编」（维护者报的升级老 bug 的痕迹，用清单直接判案）
                 MeritDataManager.AuditFallbackOrigins();
                 // 旧档自愈：清掉第一版模块H 在村庄上建的 GarrisonPartyComponent 部队。
                 // ⚠️ 那种部队 IsGarrison=true 但村庄没有 Town ⇒ 原生会裸访问 CurrentSettlement.Town
@@ -1241,11 +1273,11 @@ namespace MeritMod.Core
                 // 旧档兼容：侍从已达成等阶静默初始化为当前阶（不补历史履历），须在补建档案之后
                 MeritDataManager.InitializeAchievedRanksSilently();
 
-                // 【世界领主】2026-10-17 需求 1：读档后给全世界领主补档（幂等；每日巡检也会补）
+                // 【世界领主】 需求 1：读档后给全世界领主补档（幂等；每日巡检也会补）
                 try { HeroMeritArchiveService.EnsureWorldLords(); }
                 catch (Exception wex) { MeritModSubModule.LogError("读档世界领主建档异常", wex); }
 
-                // 【熟练度镜像】（2026-09-25 新增，勿回退）：`CharacterObject.DefaultCharacterSkills`
+                // 【熟练度镜像】（ 新增，勿回退）：`CharacterObject.DefaultCharacterSkills`
                 //   既与**兵种模板共用实例**、又不是可存档字段（读档会被指回模板）⇒
                 //   必须**每次读档**把我们英雄的真实熟练度重新镜像一遍，界面里显示的数字才会对。
                 try { HeroSkillMirror.SyncAllOurHeroes(); }

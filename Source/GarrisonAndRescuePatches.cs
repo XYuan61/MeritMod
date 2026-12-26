@@ -444,7 +444,7 @@ namespace MeritMod.Core
                     && LootPrisonersPatch.RescuableTroopIds.Contains(element.StringId);
                 if (LootPrisonersPatch.CurrentRescuerEnemyName != null && inRescueWhitelist)
                 {
-                    // 2026-10-21 维护者定：来源文本**不带时间**（时间另有 EnlistDay 字段）
+                    //  维护者定：来源文本**不带时间**（时间另有 EnlistDay 字段）
                     string origin = string.Format("从{0}手中拯救", LootPrisonersPatch.CurrentRescuerEnemyName);
                     MeritDataManager.AddTroops(element.StringId, numberToAdd,
                         MeritDataManager.PlayerPartyLocation, origin, day);

@@ -8,7 +8,7 @@ using TaleWorlds.Localization;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【村庄扩展 V4 · 普通村驻军的菜单入口】（2026-10-24 晚·十四 维护者点名后补）
+    /// 【村庄扩展 V4 · 普通村驻军的菜单入口】（ 晚·十四 维护者点名后补）
     ///
     /// 【维护者原话】「我的这个村庄为什么没有驻军的菜单栏位」
     ///   → 追问「荣军院骑士领的驻军应该和这个一样吧？为什么没有管理？等等我们之间口径有区别了」
@@ -66,7 +66,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 显示条件 + **动态文字**（原生 `MenuCallbackArgs.Text` 就是干这个的；
-        /// 与骑士领「管理骑士领驻军（k/上限）」完全同格式 —— 维护者 2026-10-24 选的）。
+        /// 与骑士领「管理骑士领驻军（k/上限）」完全同格式 —— 维护者  选的）。
         /// </summary>
         private bool GarrisonCondition(MenuCallbackArgs args)
         {

@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using MeritMod.Core;
 using TaleWorlds.CampaignSystem;
@@ -19,6 +20,8 @@ namespace MeritMod.UI
         private string _statusText;
         private bool _isAlive;
         private bool _isSelected;
+        private bool _isHeader;
+        private string _headerText;
 
         public VeteranRecord Record { get; }
         public CharacterObject Character { get; }
@@ -83,11 +86,28 @@ namespace MeritMod.UI
             set { _isSelected = value; OnPropertyChanged(); }
         }
 
+        /// <summary>分组标题行（亲兵按四兵种组/小组、士兵按兵种分组）；标题行不参与选中。</summary>
+        [DataSourceProperty]
+        public bool IsHeader => _isHeader;
+
+        [DataSourceProperty]
+        public bool IsNotHeader => !_isHeader;
+
+        [DataSourceProperty]
+        public string HeaderText => _headerText;
+
         [DataSourceProperty]
         public bool IsVeteran => Record != null && Record.IsVeteran;
 
         [DataSourceProperty]
         public bool IsNamed => Record != null && Record.IsNamed;
+
+        /// <summary>分组标题行（无档案）。</summary>
+        public VeteranItemVM(string headerText)
+        {
+            _isHeader = true;
+            _headerText = headerText ?? "";
+        }
 
         public VeteranItemVM(VeteranRecord record, CharacterObject character)
         {
@@ -112,13 +132,19 @@ namespace MeritMod.UI
 
         public virtual void ExecuteSelect()
         {
-            MeritPanelVM.Current?.SelectVeteran(this);
+            // 点击列表项选中（旧面板回退后由 MeritPanelVM 处理；标题行不响应）
+            try
+            {
+                if (IsHeader) return;
+                if (MeritPanelVM.Current != null) MeritPanelVM.Current.SelectVeteran(this);
+            }
+            catch (Exception ex) { MeritModSubModule.LogError("VeteranItemVM.ExecuteSelect异常", ex); }
         }
 
         /// <summary>
         /// 拼列表里显示的名字。**两条刷新路径（构造 + `RefreshFromRecord`）共用这一处**，
         /// 免得"授勋后列表不更新 / 两处格式不一致"。
-        /// 规则（2026-09-27 维护者定）：**持有职位且存活** ⇒ 名字前加【职位】前缀（撤销职位或本人阵亡后就不带）；
+        /// 规则（ 维护者定）：**持有职位且存活** ⇒ 名字前加【职位】前缀（撤销职位或本人阵亡后就不带）；
         ///   前缀后面接：侍从 ⇒ 英雄名（晋升时定下的「前缀 + 角色名」）；
         ///   其余 ⇒ 「称号 角色名（兵种）」（无职位时与原样完全一致）。
         /// </summary>
@@ -128,7 +154,7 @@ namespace MeritMod.UI
 
             // 战功职位前缀：只有**本人还活着**才带 —— 撤销职位（`TitleKindId` 变 null）或本人阵亡后都不再显示。
             // ⚠️ 已晋升的侍从**同样要带**：旧实现里"已晋升"分支直接 return 英雄名 ⇒ 晋升后【职位】凭空消失
-            //    （维护者 2026-09-27 报的那个冲突）。
+            //    （维护者  报的那个冲突）。
             string title = MeritCombatRoleData.GetName(Record.TitleKindId);
             string titlePrefix = (!string.IsNullOrEmpty(title) && Record.IsAlive)
                 ? string.Format("【{0}】", title)

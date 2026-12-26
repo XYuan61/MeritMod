@@ -10,7 +10,7 @@ namespace MeritMod.Core
     /// 荣军院**产业系统**（模块 B 深化）：每个产业固定产一样货，按荣军院等级解锁槽位。
     ///
     /// ⚠️ 物品 id 的来历：全部取自游戏里 `[产业诊断]` 打出来的**真实商品清单**
-    ///   （`DumpTradeGoods` 枚举 `ObjectManager` 里所有 `IsTradeGood` 的 `ItemObject`，2026-09-16 实测 41 种）。
+    ///   （`DumpTradeGoods` 枚举 `ObjectManager` 里所有 `IsTradeGood` 的 `ItemObject`， 实测 41 种）。
     ///   **绝不再凭记忆写 id** —— 上次升级物资就是因为猜 `hardwood`/`iron`/`tools` 的 id 而整个作废。
     ///   运行期用 `ObjectManager.GetObject<ItemObject>(id)` 解析，**查不到就跳过并记日志**（跨版本安全）。
     ///

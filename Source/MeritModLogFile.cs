@@ -6,7 +6,7 @@ using TaleWorlds.Library;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// MeritMod 日志文件出口 —— **本 mod 所有日志的唯一落盘处**（2026-10-11 维护者定案）。
+    /// MeritMod 日志文件出口 —— **本 mod 所有日志的唯一落盘处**（ 维护者定案）。
     ///
     /// 【落点】&lt;游戏目录&gt;\Modules\MeritMod\logs\MeritMod.log
     ///   由**本 dll 自身位置**上溯两级定位 mod 根目录；不用 `BasePath.Name`
@@ -122,7 +122,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 行首时间戳（**只加进本文件**，`Debug.Print` 那条 rgl 路径不加 —— 引擎自己已经加了 `[HH:mm:ss.fff]`）。
         ///
-        /// ⚠️ 2026-10-19 为什么补：玩家发来的 `MeritMod.log` **一行时间都没有** ⇒ 崩溃后只能说
+        /// ⚠️  为什么补：玩家发来的 `MeritMod.log` **一行时间都没有** ⇒ 崩溃后只能说
         ///   "日志停在哪一行"，**说不出"崩在最后一条日志之后多久"**，也没法跟 `rgl_log_*.txt` 对齐。
         ///   代价 ≈ 每次写日志多一次 `DateTime.Now.ToString` —— 调试级已经是"开开关才写"，
         ///   永久级本来就要写盘，这点开销可忽略。

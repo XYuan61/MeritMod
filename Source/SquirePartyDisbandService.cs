@@ -9,7 +9,7 @@ using TaleWorlds.Library;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【解散侍从部队】对话指令的实现（维护者 2026-09-17 拍板：口径 A「给兵界面 + 剩余就地遣散」+ 全套收尾）。
+    /// 【解散侍从部队】对话指令的实现（维护者  拍板：口径 A「给兵界面 + 剩余就地遣散」+ 全套收尾）。
     ///
     /// 与「召回部队」的区别：
     ///   · 召回（`ClanPartyItemSquireMixin.ExecuteRecallSquireParty` / 对话「跟我回去」）= 部队**保留**，
@@ -204,7 +204,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 收尾：中止他正在跑的募兵任务（临时资源/上限一并回收）+ 把带队模式复位成 Follow。
         /// ⚠️ 不把模式复位的话，他会带着一个**已经不存在的部队**去执行原任务
-        ///    （本项目踩过"模式与实际不符"的坑，见 内部交接记录 2.0-c）。
+        ///    （本项目踩过"模式与实际不符"的坑，见 `内部交接记录` 2.0-c）。
         /// </summary>
         private static void FinishJobs(Hero h)
         {

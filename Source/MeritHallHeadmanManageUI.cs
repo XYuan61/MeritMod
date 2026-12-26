@@ -30,17 +30,17 @@ namespace MeritMod.Core
     ///   ⚠️ "谁能进 / 谁在院里"一律调 `MeritHallStationService.CanStation` / `IsStationed`、
     ///     `MeritHallManager.GetStationedHeadmen`（占头人栏位的人）/ `GetStationedStaff`（全部驻留者），
     ///     **不自己重写判据**。
-    ///   ⚠️ 2026-10-15 维护者定案**彻底解耦**后：头人与"占不占头人栏位"由
+    ///   ⚠️  维护者定案**彻底解耦**后：头人与"占不占头人栏位"由
     ///     `MeritHallStationService.HasHeadmanSlot` 一处决定，**不再认侍女这个身份** ——
     ///     只当酒馆岗位的人（侍女等）天然不在 `GetStationedHeadmen` 里（⇒ 换身份列表自然没有她），
-    ///     但在 `GetStationedStaff` 里（⇒ **离开 / 召回列表保留她**，维护者 2026-09-27：
+    ///     但在 `GetStationedStaff` 里（⇒ **离开 / 召回列表保留她**，维护者 ：
     ///     「玩家也可以把她带在身边」）。
     /// </summary>
     internal static class MeritHallHeadmanManageUI
     {
         public const string LogTag = "荣军院";
 
-        // ══════════════════════ 第 0 层：驻留角色管理（2026-10-15 维护者定案）══════════════════════
+        // ══════════════════════ 第 0 层：驻留角色管理（ 维护者定案）══════════════════════
         //
         // 【维护者原话】「把侍从 mod 中的头人管理改为驻留角色管理，现有的头人管理为 2 级面板内容，
         //   同级加一个驻留管理。可以放入不占头人栏位的侍从。可以参与酒馆相关」
@@ -138,7 +138,7 @@ namespace MeritMod.Core
         // ══════════════════════ 第 1 层 A：驻留管理（岗位人员 · 不占头人栏位）══════════════════════
 
         /// <summary>
-        /// 【驻留管理】只当岗位的人：**派岗位 / 改派 / 召回**（维护者 2026-10-15 选定三项）。
+        /// 【驻留管理】只当岗位的人：**派岗位 / 改派 / 召回**（维护者  选定三项）。
         /// ⚠️ 这些人**不占头人栏位**（`IsStaffOnly = true`）、不进名流、不吃产业/军事加成，
         ///   他的收益走**酒馆**那条线（占一个岗位、在酒馆场景里当值）。
         /// </summary>
@@ -594,7 +594,7 @@ namespace MeritMod.Core
                 }
 
                 List<SquireInfo> headmen = MeritHallManager.GetStationedHeadmen(hall) ?? new List<SquireInfo>();
-                // ⭐ 2026-10-15 解耦后"头人"与"驻留者"是两回事 ⇒ 主菜单两个数字都要报，
+                // ⭐  解耦后"头人"与"驻留者"是两回事 ⇒ 主菜单两个数字都要报，
                 //   否则只当岗位的人（侍女）会显得"院里有 N 人却只显示 N-1"，玩家会以为丢了人。
                 List<SquireInfo> stationed = MeritHallManager.GetStationedStaff(hall) ?? new List<SquireInfo>();
                 int nobleSlots = MeritHallManager.GetNobleSlots(rec.Level);
@@ -810,7 +810,7 @@ namespace MeritMod.Core
                 foreach (SquireInfo info in headmen)
                 {
                     if (info == null) continue;
-                    // ⚠️ 2026-10-15 解耦后：`GetStationedHeadmen` 已经只返回**占头人栏位**的人，
+                    // ⚠️  解耦后：`GetStationedHeadmen` 已经只返回**占头人栏位**的人，
                     //    只当岗位的（侍女等）根本不在这一份里 ⇒ 这里不再需要认侍女的特判。
                     //    （防回归的兜底仍在唯一出口 `SetHeadmanIdentity` 里。）
 
@@ -879,8 +879,8 @@ namespace MeritMod.Core
             try
             {
                 var elements = new List<InquiryElement>();
-                // ⭐ 2026-10-15 解耦后：召回是"院里放人"，所以列**全部驻留者**
-                //   （只当岗位的侍女也在这一份里 —— 维护者 2026-09-27：「玩家也可以把她带在身边」）。
+                // ⭐  解耦后：召回是"院里放人"，所以列**全部驻留者**
+                //   （只当岗位的侍女也在这一份里 —— 维护者 ：「玩家也可以把她带在身边」）。
                 List<SquireInfo> stationed = MeritHallManager.GetStationedStaff(hall) ?? new List<SquireInfo>();
 
                 foreach (SquireInfo info in stationed)

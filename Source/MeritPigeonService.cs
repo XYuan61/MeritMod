@@ -359,7 +359,7 @@ namespace MeritMod.Core
                     ? string.Format("信鸽已经带到{0}了，回信就在这儿。要现在拆开看吗？", name)
                     : string.Format("信鸽飞了 {0} 天，把{1}的回信带回来了。要现在拆开看吗？", days, name);
 
-                // ⚠️⚠️ **暂停不能硬接管**（协作者审出）：`MBCommon.IsPaused` 是**布尔开关，不是计数**，
+                // ⚠️⚠️ **暂停不能硬接管**（维护者审出）：`MBCommon.IsPaused` 是**布尔开关，不是计数**，
                 //   而 `GauntletQueryManager.CloseQuery` 在「这个弹窗自己暂停过」时会**无条件** `UnPauseGameEngine()`
                 //   ⇒ 若弹窗出现时游戏已被别的系统暂停（场景通知 `GauntletSceneNotification` / 地图事件 `GauntletMapIncidentView`），
                 //     我们关窗会把**别人的暂停**解掉 —— 世界在过场还挂着的时候继续跑。
@@ -441,7 +441,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 【开对话前置检查 · 唯一出口】返回 `null` = 可以开；否则是一句能直接给玩家看的原因。
         ///
-        /// ⚠️⚠️ **判据按三档写，不要混成一锅**（协作者纠正过一次判据漂移：把"原生查不查"当成"安不安全"）：
+        /// ⚠️⚠️ **判据按三档写，不要混成一锅**（维护者纠正过一次判据漂移：把"原生查不查"当成"安不安全"）：
         ///
         /// ① **硬边界**（不满足会 NRE）—— 只有一条：
         ///    `ConversationManager.OpenMapConversation` 第一句就是

@@ -19,7 +19,7 @@ namespace MeritMod.Core
     ///
     /// <para>【这是干什么的】把原版 <c>MobilePartyAi</c> 的决策循环**搬一份过来**，
     /// 让侍从部队将来可以整支脱离原生 AI（`Harmony Prefix on MobilePartyAi.Tick`），
-    /// 在抄来的这套骨架上加我们自己的优先级链。归纳 ⇒ 内部资料 §B。</para>
+    /// 在抄来的这套骨架上加我们自己的优先级链。归纳 ⇒ `内部资料\侍从部队AI收编与指令合流_归纳.md` §B。</para>
     ///
     /// <para>【第一阶段纪律（务必先读）】
     ///   ① <b>本类没有任何调用点，也不准接</b> —— 现在它只是一个"可编译的原生副本"；
@@ -113,7 +113,7 @@ namespace MeritMod.Core
             return st;
         }
 
-        /// <summary>换档 / 退出战役时清空（静态缓存必须按 `Campaign.Current` 换档清理，见项目规范 §五）。</summary>
+        /// <summary>换档 / 退出战役时清空（静态缓存必须按 `Campaign.Current` 换档清理，见工作区规范 §五）。</summary>
         internal static void Clear()
         {
             _states.Clear();
@@ -274,7 +274,7 @@ namespace MeritMod.Core
             //
             // ⚠️ 为什么把整段 `DirectIndependentParty` 原样留在一个方法里、而不在这里摊开：
             //   摊开会把「三层混在一条 if 链里」的问题复制到本类，等于换个地方继续割裂。
-            //   下一步（拆四层）单独做，见 内部资料 §五。
+            //   下一步（拆四层）单独做，见 `内部资料\指令层梳理_三大类型.md` §五。
             //
             // ⚠️ 顺序铁律仍由 `DirectIndependentParty` 内部保证（龟缩/募兵避敌必须在自动募兵之前），
             //   别在这里提前插手。
@@ -1467,10 +1467,32 @@ namespace MeritMod.Core
             if (party.HasLandNavigationCapability)
             {
                 shortTermBehavior = AiBehavior.GoToPoint;
-                int[] invalidTerrainTypes = Campaign.Current.Models.PartyNavigationModel
-                    .GetInvalidTerrainTypesForNavigationType(MobileParty.NavigationType.All);
-                shortTermTargetPoint = Campaign.Current.MapSceneWrapper.GetNearestFaceCenterForPositionWithPath(
-                    party.CurrentNavigationFace, targetIsLand: true, Campaign.MapDiagonal / 2f, invalidTerrainTypes);
+                // ⚠️ 玩家崩溃（0.6.14 正式版日志）：同 SnapNavigable 栈的原生 AV
+                //    （GetNearestFaceCenterForPositionWithPath · Attempted to read or write protected memory）。
+                //    这里原本是照抄原生的**裸调用**（无面有效性闸门、无 try）：若 CurrentNavigationFace 无效
+                //    （FaceIndex=-1/越界）⇒ 原生 faces[faceIndex] ⇒ AV，托管 catch 也拦不住 ⇒ 直接闪退。
+                //    防护：面无效/异常时回退「原地 GoToPoint」，绝不把无效面传给原生。
+                shortTermTargetPoint = party.Position;
+                try
+                {
+                    if (party.CurrentNavigationFace.IsValid())
+                    {
+                        int[] invalidTerrainTypes = Campaign.Current.Models.PartyNavigationModel
+                            .GetInvalidTerrainTypesForNavigationType(MobileParty.NavigationType.All);
+                        if (invalidTerrainTypes == null) invalidTerrainTypes = new int[0];
+                        shortTermTargetPoint = Campaign.Current.MapSceneWrapper.GetNearestFaceCenterForPositionWithPath(
+                            party.CurrentNavigationFace, targetIsLand: true, Campaign.MapDiagonal / 2f, invalidTerrainTypes);
+                    }
+                    else
+                    {
+                        MeritDebug.LogPermanent("侍从航海", "[侍从队] 回岸寻路：CurrentNavigationFace 无效（FaceIndex 非法）⇒ 回退原地，不调用原生 GetNearestFaceCenterForPositionWithPath（防 AV）");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("侍从队：回岸寻路 GetNearestFaceCenterForPositionWithPath 异常", ex);
+                    shortTermTargetPoint = party.Position;
+                }
             }
             else
             {

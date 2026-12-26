@@ -6,7 +6,7 @@ using TaleWorlds.Library;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 附庸家族详情里「**成员头像网格**」的一个格子（2026-10-04 维护者要求：照搬**百科家族页**的成员展示）。
+    /// 附庸家族详情里「**成员头像网格**」的一个格子（ 维护者要求：照搬**百科家族页**的成员展示）。
     ///
     /// ⚠️ 原型是原生的 `EncyclopediaClanSubPageElement`（`SandBox\GUI\Prefabs\Encyclopedia\EncyclopediaSubPages\`）：
     ///   一个格子 = **头像 + 名字 + 悬停提示 + 可点击**，点位是 `NavigatableGridWidget` 的 7 列网格。
@@ -108,7 +108,7 @@ namespace MeritMod.Core
                 if (h.GovernorOf != null) return "总督";
                 if (h.StayingInSettlement != null)
                 {
-                    // ⚠️ 维护者 2026-10-04：「居 X」太简短 ⇒ 说全「**居住在 X**」
+                    // ⚠️ 维护者 ：「居 X」太简短 ⇒ 说全「**居住在 X**」
                     string s = "居住骑士领";
                     try { if (h.StayingInSettlement.Name != null) s = "居住在 " + h.StayingInSettlement.Name.ToString(); }
                     catch { }

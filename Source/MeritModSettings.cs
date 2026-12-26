@@ -28,7 +28,7 @@ namespace MeritMod
                 InformationManager.DisplayMessage(new InformationMessage(result));
             };
 
-            // 【打开名字库文件夹】2026-10-22（维护者：「没找到文件夹内的修改位置」）
+            // 【打开名字库文件夹】（维护者：「没找到文件夹内的修改位置」）
             //   一个按钮同时打开姓名库（custom.txt）与战功横幅库（banners.txt）所在的 names 目录。
             //   ⚠️ 路径含空格（Mount and Blade II Bannerlord）⇒ explorer 的参数**必须带引号**。
             //   ⚠️ 这里只负责"打开"，不创建/不修改文件（横幅库由 MeritBannerLibrary 在加载期生成）。
@@ -105,7 +105,7 @@ namespace MeritMod
                 }
             };
 
-            // 测试按钮（2026-10-05 维护者要求）：处死当前国王 ⇒ 原生**自己会发起选王**
+            // 测试按钮（ 维护者要求）：处死当前国王 ⇒ 原生**自己会发起选王**
             //   实证：`KillCharacterAction.cs:82` —— victim.Clan.Kingdom.AddDecision(new KingSelectionKingdomDecision(...))
             //   用法：验收「附庸家族不参与选王候选」时，点一下就能稳定触发一次选王。
             KillCurrentKingForTest = () =>
@@ -235,55 +235,41 @@ namespace MeritMod
 
         // ── 晋升设置 ──
 
-        // ⚠️ 2026-09-26 维护者拍板方案 A：**自由熟练度也改成按战功算** ⇒ 旧的
-        //    「每服役天数给自由熟练度」/「每击杀给自由熟练度」两个选项**已删除（静默归档）**，
-        //    它们只是不再被读取；玩家 JSON 里的残留键无害，不需要清理。
+        // 旧「每1战功给X点自由熟练度 / 每X战功给1属性点 / 每X战功给1专精点」三个 MCM 设置
+        // 已随亲兵系统（0.7.0）停用，并按维护者要求删除。
+        // 亲兵晋升改为按 8 项技能自动折算属性/专精点；旧 JSON 键由 MCM 忽略并在下次保存时清掉。
 
-        // ⭐⭐ 2026-10-02 维护者拍板：**自由熟练度改成 1:1**，并且**选项语义改成"乘法"** ——
-        //    标题「每1战功给X点自由熟练度」，X 默认 1（= 每 1 点战功给 1 点熟练度）。
-        //    ⚠️ **为什么必须是乘法**：标题写「每1战功给X点」，玩家读到的就是"X 越大给得越多"；
-        //      内部若还写成"战功 ÷ X"，玩家把 X 调大反而点数变少 —— **标题与行为反着走**。
-        //      ⇒ 公式 = `战功 × X`（见 `MeritPromotionReward.FreeProficiency`）；
-        //      ⚠️ X = 1 时与上一版（除法、默认 1）**完全等价**（战功 665 仍给 665 点）。
-        //    ⚠️ **属性点 / 专精点不动**：仍是「每X战功给1点」（除法、默认 100）——维护者明确只改熟练度这一个。
-        //
-        //    ⚠️⚠️ **属性名改过两次，两次都是为了"刷新老玩家默认值"，不是手滑、别再改回去**：
-        //     MCM 的 JSON **按属性名存值**（实测玩家存档里就是 `"MeritPerProficiencyPoint": 100`）
-        //     ⇒ **只改默认值、或只改显示名 = 旧值照旧被读回来，新默认值永远不生效**；改名后新键在 JSON 里
-        //     不存在 ⇒ 走 C# 里的新默认值。MCM 读档只按定义逐个取值、**多余键忽略且不报错**
-        //     （`BaseSettingsJsonConverter.cs:60-67`），写回时只写当前定义 ⇒ **旧键下次保存自动清掉**。
-        //      · 第 1 次：`MeritPerProficiencyPoint` → `MeritPerFreeProficiencyPoint`（让旧值 100 失效、默认 1）；
-        //      · 第 2 次：`MeritPerFreeProficiencyPoint` → `MeritFreeProficiencyPerMerit`（**语义从"除法阈值"变成"乘法系数"，
-        //        名字含义也变了** ⇒ 必须换名，否则「每5战功1点」的旧值会被当「每战功5点」读进来，点数暴涨 25 倍）。
-        //      · 代价 = 老玩家自己调过的这个值会被重置为新默认 1，这正是本意。
+        // ── 制式亲兵团（0.7.0）──
         [SettingPropertyInteger(
-            "每1战功给X点自由熟练度",
-            1,
-            100,
+            "亲兵上限比例（%）",
+            5,
+            60,
             RequireRestart = false,
-            HintText = "晋升时每 1 点战功给 X 点自由熟练度（玩家在熟练度面板自己分配）。默认 1，即每 1 战功给 1 点；调大 X 会按倍率多给（战功 × X）")]
-        [SettingPropertyGroup("基础功能/晋升设置/自由熟练度")]
-        public int MeritFreeProficiencyPerMerit { get; set; } = 1;
+            HintText = "亲兵数量上限 = 玩家部队成员容量上限 × 该百分比，默认 30（范围 5~60）")]
+        [SettingPropertyGroup("基础功能/制式亲兵团")]
+        public int RetainerCapPercent { get; set; } = 30;
 
-        [SettingPropertyInteger(
-            "每X战功给1属性点",
-            1,
-            100000,
+        [SettingPropertyFloatingInteger(
+            "亲兵熟练度成长倍率",
+            0.2f,
+            5.0f,
+            "0.00",
             RequireRestart = false,
-            HintText = "晋升时每累计X战功给1点自由属性点，默认100")]
-        [SettingPropertyGroup("基础功能/晋升设置/属性点")]
-        public int MeritPerAttributePoint { get; set; } = 100;
+            HintText = "亲兵实战/坐镇/行路获得的技能经验统一乘此倍率；默认 1.00（1 = 原速，2 = 双倍）")]
+        [SettingPropertyGroup("基础功能/制式亲兵团")]
+        public float RetainerGrowthMultiplier { get; set; } = 1f;
 
-        [SettingPropertyInteger(
-            "每X战功给1专精点",
-            1,
-            100000,
+        [SettingPropertyFloatingInteger(
+            "亲兵编入费用倍率",
+            0f,
+            1f,
+            "0.00",
             RequireRestart = false,
-            HintText = "晋升时每累计X战功给1点自由专精点，默认100")]
-        [SettingPropertyGroup("基础功能/晋升设置/专精点")]
-        public int MeritPerFocusPoint { get; set; } = 100;
+            HintText = "亲兵编入买断费用 = 原兵种全身装备默认价值合计 × 此倍率；默认 0.80（0~1，0=免费，1=原价）")]
+        [SettingPropertyGroup("基础功能/制式亲兵团")]
+        public float RetainerEnlistCostMultiplier { get; set; } = 0.80f;
 
-        // ⭐ 2026-10-17 维护者要求（需求3）：**侍从等阶门槛做成滑块**。
+        // ⭐  维护者要求（需求3）：**侍从等阶门槛做成滑块**。
         //    ⚠️ 这三项是"个人爵位档"的唯一阈值（威名爵位 1/2/3 档），
         //       同时 3 级那个还是**分封骑士领的门槛**（VassalClanService.RequiredMerit）。
         //    ⚠️ 改大 ⇒ 已攒够战功的侍从会**立刻降级**（战功数字不变、等级实时重算）。
@@ -314,7 +300,7 @@ namespace MeritMod
         [SettingPropertyGroup("基础功能/晋升设置/侍从等级")]
         public int SquireRank3Merit { get; set; } = 10000;
 
-        // ⭐ 2026-10-18（计划书 T1）：侍从等阶 3 档 → **5 档**（维护者定案曲线 1000/3000/10000/20000/30000）
+        // ⭐ （计划书 T1）：侍从等阶 3 档 → **5 档**（维护者定案曲线 1000/3000/10000/20000/30000）
         //    ⚠️ 3 级门槛（10000）同时是**分封骑士领的门槛**（`VassalClanService.RequiredMerit` 直接取它）⇒ 前 3 档刻意不动。
         [SettingPropertyInteger(
             "侍从4级所需战功",
@@ -334,10 +320,10 @@ namespace MeritMod
         [SettingPropertyGroup("基础功能/晋升设置/侍从等级")]
         public int SquireRank5Merit { get; set; } = 30000;
 
-        // ⭐ 2026-10-02 新增：骑士领分封（附庸家族）的**验收调试开关**
+        // ⭐  新增：骑士领分封（附庸家族）的**验收调试开关**
         //    ⚠️ 正式门槛很高（见习骑士 = 10000 个人战功 + 关系 50 + 8000 金币 + 玩家得有领地），
         //    开发期几乎不可能自然满足 ⇒ 给一个开关把前置检查放宽，方便验收；默认关闭。
-        //    ⚠️⚠️ 2026-10-03 订正：**领地归属不在放宽范围内**（维护者反馈后 `GetAvailableVillages` 已改成强制要求）
+        //    ⚠️⚠️  订正：**领地归属不在放宽范围内**（维护者反馈后 `GetAvailableVillages` 已改成强制要求）
         //      ⇒ 本 HintText 原来写着"不检查…领地归属"是**过时且误导**的（攻略 / 玩家都会照着它理解，本轮子代理核对时抓出来）。
         [SettingPropertyBool(
             "分封调试：忽略条件（调试用）",
@@ -346,7 +332,7 @@ namespace MeritMod
         [SettingPropertyGroup("村庄扩展/骑士领/测试")]
         public bool VassalEnfeoffDebug { get; set; } = false;
 
-        // ⭐ 2026-10-03 新增：附庸家族 —— 骑士领 1 级实质与收入（MVP 第二步）
+        // ⭐  新增：附庸家族 —— 骑士领 1 级实质与收入（MVP 第二步）
         [SettingPropertyBool(
             "附庸家族功能总开关",
             RequireRestart = false,
@@ -354,7 +340,7 @@ namespace MeritMod
         [SettingPropertyGroup("村庄扩展/骑士领")]
         public bool VassalSystemEnabled { get; set; } = true;
 
-        // ⭐ 2026-10-20 维护者要求：给「AI 诞生附属家族」一个**独立开关**。
+        // ⭐  维护者要求：给「AI 诞生附属家族」一个**独立开关**。
         //   ⚠️ 在此之前它**没有自己的闸**：只被包在 `MeritCampaignBehavior.OnDailyTick` 的
         //     `if (VassalSystemOn)` 块里 ⇒ 想「骑士领照常结算收入、世界里不再长新家族」**做不到**。
         //   ⚠️ 默认**开启** = 与旧行为逐字一致（老 JSON 里没有这个键 ⇒ MCM 会取代码默认值 true）。
@@ -367,7 +353,18 @@ namespace MeritMod
         [SettingPropertyGroup("村庄扩展/骑士领")]
         public bool AiVassalSpawnEnabled { get; set; } = true;
 
-        // ⭐ 2026-11-19 维护者要求：信鸽功能总开关。
+        // ⭐ 维护者定：侍从受封建家族时，是否像原版同伴分封一样生成 2 名同族 NPC。
+        //   ⚠️ 默认开启；只影响玩家侍从走 `VassalClanService.CreateVassalClan` 建的家族，
+        //      AI 领主的侍从附属家族（`MeritAiVassalService` 自己生成 4 口之家）不受此开关影响。
+        //   ⚠️ 属性名 = MCM 的 JSON 键 ⇒ 定了就别改。
+        [SettingPropertyBool(
+            "侍从建家族生成家人 NPC",
+            RequireRestart = false,
+            HintText = "开启后：侍从受封建家族时像原版同伴分封一样生成 2 名同族 NPC（随机领主模板/年龄/技能，入新家族并住进封地，与玩家及彼此关系 +5~10）；关闭后只建家族不生成。默认开启")]
+        [SettingPropertyGroup("村庄扩展/骑士领")]
+        public bool VassalClanFamilySpawnEnabled { get; set; } = true;
+
+        // ⭐  维护者要求：信鸽功能总开关。
         //   ⚠️ 关闭后：百科人物页的「派遣信鸽」按钮**隐藏**、不再派新信。
         //      **已经派出的信鸽照常回信** —— 邮资已付，不能吞（维护者定的是这一种）。
         //   ⚠️ 属性名 = MCM 的 JSON 键 ⇒ 定了就别改（改名会让老玩家的开关静默退回默认值）。
@@ -378,7 +375,7 @@ namespace MeritMod
         [SettingPropertyGroup("百科/信鸽")]
         public bool PigeonSystemEnabled { get; set; } = true;
 
-        // ⭐ 2026-11-19 维护者要求：**立即送达**开关。
+        // ⭐  维护者要求：**立即送达**开关。
         //   ⚠️ 默认**关**（= 保持「路上走 1~2 天」的原始设计）。打开后：付款 ⇒ 当场弹确认 ⇒ 直接开会话，不等天数。
         //   ⚠️ 与总开关独立：总开关关掉时整个功能都不派信，这个开关也就无所谓了。
         [SettingPropertyBool(
@@ -416,7 +413,7 @@ namespace MeritMod
         [SettingPropertyGroup("村庄扩展/骑士领")]
         public float VassalTaxShareRatio { get; set; } = 0.2f;
 
-        // ⭐ 2026-10-03 维护者要求：解除两处战功门槛（带队 1000 / 受封 10000）
+        // ⭐  维护者要求：解除两处战功门槛（带队 1000 / 受封 10000）
         [SettingPropertyBool(
             "解除战功限制",
             RequireRestart = false,
@@ -424,7 +421,7 @@ namespace MeritMod
         [SettingPropertyGroup("村庄扩展/骑士领")]
         public bool VassalIgnoreMeritLimits { get; set; } = false;
 
-        // ⭐⭐ 2026-10-18（计划书 T2 · 维护者授权「全删 4 个」）：**家族等级 4 个战功滑块已删除**。
+        // ⭐⭐ （计划书 T2 · 维护者授权「全删 4 个」）：**家族等级 4 个战功滑块已删除**。
         //    原因：家族等级改成「**跟随始祖军衔 − 2**」（范围 1~3，见 `VassalFamilyRankService`）⇒
         //    家族战功不再参与等级判定；侍从军衔那边已有 5 个滑块，家族这边再留一套门槛只会两处打架。
         //    ⚠️ 删项 = 动维护者配置资产，本次经维护者明确授权；旧 JSON 里的 4 个键**会被 MCM 静默忽略**，
@@ -433,16 +430,16 @@ namespace MeritMod
         //    净项数：53 →（T1 +2）55 →（T2 −4）**51 项 / 22 组**（组「附庸家族」从 9 项降到 5 项）。
 
         // ── 战斗统计设置 ──
-        // ⭐⭐ 2026-10-21（0.6.0 · 真实记账 · 维护者明确授权「直接删掉两个键」）：
+        // ⭐⭐ （0.6.0 · 真实记账 · 维护者明确授权「直接删掉两个键」）：
         //    「真实击杀分配（`UseRealisticDistribution`）」与「经典抢功模式（`UseClassicDistribution`）」**已删除**。
         //    为什么：击杀归属改成**逐人真实记账**（`BattleLedger` + 绑定到具体档案的击杀者）⇒
         //      · 真实模式原来那套"同兵种随机撒"降级成**余量兜底**（坐镇/未绑定时的估算），不再是"一种可选的分配哲学"；
-        //      · 经典模式（少数最强者吃全部）**整体退场** ⇒ `内部归档`。
+        //      · 经典模式（少数最强者吃全部）**整体退场** ⇒ `_废弃功能\05_两套击杀分配_已作废.cs`。
         //    ⚠️ 旧 JSON 里的这两键会变成**孤儿键**（MCM 只按现存属性名读 ⇒ 静默忽略，无害、不清理、不迁移）。
         //    ⚠️ 净项数：53 → **51 项 / 22 组**（Bool 17→15；组「基础功能/战斗统计/击杀分配」整个消失，23→22 组）。
-        //    另见：内部资料 §6.2。
+        //    另见：`内部资料\功能树梳理与真实记账_构思.md` §6.2。
 
-        // ── 战功权重（2026-09-24 战功重构）──
+        // ── 战功权重（ 战功重构）──
         // ⚠️⚠️ 改这里的数值会**立刻重算全部历史档案**：`MeritScore` 是实时计算属性、不落盘
         //   ⇒ 老兵分栏线（≥1000）、侍从等阶（1000/3000/10000）、晋升自由点数都会跟着变。
         // ⚠️ MCM 的 JSON 里**已有的键值会覆盖新默认值**：新装的玩家吃到下面这些默认值，
@@ -544,7 +541,7 @@ namespace MeritMod
         // ── 界面显示──
 
         /// <summary>
-        /// 战功横幅通知总开关（2026-10-24 晚·九 维护者要求加）。
+        /// 战功横幅通知总开关（ 晚·九 维护者要求加）。
         /// 关闭后：斩将 / 夺旗 / 先登 / 陷阵 / 救回 / 战场喊话 **一律不再弹横幅**（它们共用同一条原生队列 `Fire`）。
         /// ⚠️ **只是不弹**：战功记账、履历、面板数字照常（与"超上限跳过"同一语义）。
         /// </summary>
@@ -619,7 +616,7 @@ namespace MeritMod
         }
 
         /// <summary>
-        /// AI 领主**诞生**侍从附属家族的开关（2026-10-20 新增，唯一读取口 —— 业务代码别直接摸 `Instance`）。
+        /// AI 领主**诞生**侍从附属家族的开关（ 新增，唯一读取口 —— 业务代码别直接摸 `Instance`）。
         /// ⚠️ 与 `VassalSystemOn` **互相独立**：总开关关掉时整块（含 AI 生成）都不跑；
         ///   本开关关掉只停「新建家族」，骑士领日结算照跑。
         /// ⚠️ 取不到设置对象时按**开启**处理 —— 与其它总开关一致（默认值就是"照旧生成"，
@@ -630,13 +627,19 @@ namespace MeritMod
             get { MeritModSettings s = Instance; return s == null || s.AiVassalSpawnEnabled; }
         }
 
+        /// <summary>侍从建家族时是否像原版同伴一样生成 2 名同族 NPC（默认开启；唯一读取口）。</summary>
+        public static bool VassalClanFamilySpawnOn
+        {
+            get { MeritModSettings s = Instance; return s == null || s.VassalClanFamilySpawnEnabled; }
+        }
+
         /// <summary>解除战功限制（带队 1000 / 受封 10000 两处门槛）—— 取不到设置时按**关闭**处理（保守）</summary>
         public static bool VassalIgnoreMeritLimitsOn
         {
             get { MeritModSettings s = Instance; return s != null && s.VassalIgnoreMeritLimits; }
         }
 
-        // ⭐⭐ 2026-10-17 维护者要求（需求3）：**侍从等级 / 家族等级所需的战功全部做成滑块**。
+        // ⭐⭐  维护者要求（需求3）：**侍从等级 / 家族等级所需的战功全部做成滑块**。
         //    ⚠️ 唯一读取口在这里（业务代码别直接摸 Instance，否则钳制会被绕过）。
         //    ⚠️ **单调钳制**：1级 < 2级 < 3级、2级 < 3级 < 4级 < 5级 —— 玩家把低档调得比高档还高时，
         //       按"上一级 + 1"兜底。不钳制的话 `GetRankByMerit`（从高到低判）会出现
@@ -709,7 +712,7 @@ namespace MeritMod
             }
         }
 
-        // ⚠️ **2026-10-18（T2）删除**：`VassalFamilyRank2~5MeritOn` 四个家族战功读取口已随 MCM 项一起移除。
+        // ⚠️ **（T2）删除**：`VassalFamilyRank2~5MeritOn` 四个家族战功读取口已随 MCM 项一起移除。
         //    家族等级现由「始祖军衔 − 2」派生（`VassalFamilyRankService.GetRankForVassal`），不再有战功门槛。
 
         // ⚠️ 下面三个是**骑士领收入的读取口**（唯一出口，别在业务代码里直接摸 Instance）：
@@ -885,7 +888,7 @@ namespace MeritMod
         /// <summary>
         /// 每日荣军院产出**交给村民去卖**的百分比；其余进荣军院贮藏处。
         ///
-        /// 【这条路怎么走通（2026-09-25 维护者拍板改回村庄市场，反编译已核实）】
+        /// 【这条路怎么走通（ 维护者拍板改回村庄市场，反编译已核实）】
         ///   按比例把产出直接写进 `Settlement.ItemRoster`（村庄库房）⇒ 原生村民队来拉
         ///   （`VillagerCampaignBehavior`：每游戏小时 15% 掷骰发车，条件 = 库房总件数 ≥ `village.GetWarehouseCapacity()`）
         ///   ⇒ 进城镇按**城里市价**出售 ⇒ 回村时全额进 `村庄.TradeTaxAccumulated`
@@ -904,7 +907,7 @@ namespace MeritMod
         [SettingPropertyGroup("村庄扩展/荣军院")]
         public int MeritHallMarketSharePercent { get; set; } = 0;
 
-        /// <summary>招募侍女时分配给「下三路」九项技能的总熟练度（2026-09-27 新增，默认 600）。</summary>
+        /// <summary>招募侍女时分配给「下三路」九项技能的总熟练度（ 新增，默认 600）。</summary>
         [SettingPropertyInteger(
             "侍女熟练度总池",
             100,
@@ -927,8 +930,8 @@ namespace MeritMod
 
         private bool _debugLogMaster = false;
 
-        // ══════════════ 战斗职位（2026-09-25 新增；2026-10-05 由「战功头衔」更名为「战斗职位」）══════════════
-        // ⚠️ 口径（2026-10-05 维护者定）：**战斗职位** = 9 种、有战场效果、占「2 × 家族等级」名额；
+        // ══════════════ 战斗职位（ 新增； 由「战功头衔」更名为「战斗职位」）══════════════
+        // ⚠️ 口径（ 维护者定）：**战斗职位** = 9 种、有战场效果、占「2 × 家族等级」名额；
         //    **头衔** = 纯称谓（`VeteranRecord.CustomName`），无战场效果、不占名额 —— 两者**完全分开、分别管理**。
         // ⚠️ 9 个种类的**名字与数值都是占位**（等维护者定）：显示名在 `MeritCombatRoleData.All`，
         //    效果数值在 `MeritCombatRoleAuraBehavior.MergeKind`，这里只放"系统级"开关。
@@ -949,7 +952,7 @@ namespace MeritMod
         public bool MeritVeteranMarkerEnabled { get; set; } = true;
 
 
-        // ⭐ 2026-10-15 维护者定案：本项由「只开关国家名称」改成**整个大地图区域划分视图的总开关**。
+        // ⭐  维护者定案：本项由「只开关国家名称」改成**整个大地图区域划分视图的总开关**。
         //   总闸落在视图层第一句（`SettlementPatrolRangeMapView.OnMapScreenUpdate` /
         //   `MeritMapKingdomLabelMapView.UpdateLabels`）：关闭 = 边界线 / 王国填色 / 国家名称
         //   **一律不画**（连 Voronoi 网格都不再建），与相机距离无关。
@@ -963,7 +966,7 @@ namespace MeritMod
         [SettingPropertyGroup("基础功能/大地图区域划分")]
         public bool MapKingdomLabelsEnabled { get; set; } = true;
 
-        // ⛔ 2026-10-15 维护者定案：**删掉「远景王国填色透明度」与「远景王国填色高度」两个 MCM 滑块**。
+        // ⛔  维护者定案：**删掉「远景王国填色透明度」与「远景王国填色高度」两个 MCM 滑块**。
         //   理由（维护者原话）：「这个调整后要重启，所以没便捷性」—— 填色网格只在建图时写一次顶点，
         //   滑块改了必须重启游戏才生效 ⇒ 留着只是误导。
         //   ⇒ 两个值改为**代码常量**（见 `SettlementPatrolRangeMapView.FillAlpha / FillHeight`）：

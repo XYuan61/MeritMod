@@ -11,10 +11,10 @@ using TaleWorlds.MountAndBlade.View.Screens;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// ⛔ **当前已停用（2026-09-26 维护者拍板）**：不再改原生那块"友军旗帜牌"的边框贴图（换 `DiffuseMap2` 试了两轮、黑边始终没变金）。
+    /// ⛔ **当前已停用（ 维护者拍板）**：不再改原生那块"友军旗帜牌"的边框贴图（换 `DiffuseMap2` 试了两轮、黑边始终没变金）。
     ///   老兵标记现在走"**绿点/金点**"（`MeritVeteranMarkerProvider` + `MeritSpriteLoader` 的样式）。本文件**保留不删**：
     ///   里面的"原生贴图文字图诊断"（`LogAnalysis`）与"读原生贴图 → 改像素 → 造同尺寸贴图"这两套工具以后可能还用得上。
-    /// <para>【老兵头顶"旗帜牌"的金边】—— **这才是维护者说的那个圆圈**（2026-09-26 第五轮定位）。
+    /// <para>【老兵头顶"旗帜牌"的金边】—— **这才是维护者说的那个圆圈**（ 第五轮定位）。
     ///
     /// <para>⭐⭐ **真身**：战斗里"每个友军头顶一块带黑边的家族旗帜小牌"来自原生 **`MissionAgentLabelView`**
     /// （`TaleWorlds.MountAndBlade.View`）：

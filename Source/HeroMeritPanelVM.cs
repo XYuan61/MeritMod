@@ -13,7 +13,7 @@ using TaleWorlds.Library;
 namespace MeritMod.UI
 {
     /// <summary>
-    /// 【英雄功勋】面板（2026-09-24 维护者要求）：玩家 / 家族成员 / 同伴 的功勋档案。
+    /// 【英雄功勋】面板（维护者要求）：玩家 / 家族成员 / 同伴 的功勋档案。
     ///
     /// - 母本 = `HeroMeritPanel.v1.3/.v1.4.xml`（从侍从档案母本复制，只改了标题与两个绑定名），
     ///   所以整块的**样式与侍从档案 1:1**：顶部两个下拉（存活/阵亡、排序）、左列列表、右列三块详情，
@@ -36,7 +36,7 @@ namespace MeritMod.UI
         private string _lifeText;
         private int _filter;    // 0=存活, 1=阵亡
         private int _sortMode;  // 0战功 1击杀 2巨大战功 3服役
-        // ⭐ 2026-10-04 维护者要求：加「家族」筛选 —— **第 1 档固定是玩家家族**（不要"全部"这一档），
+        // ⭐ 维护者要求：加「家族」筛选 —— **第 1 档固定是玩家家族**（不要"全部"这一档），
         //   其后是各附庸家族。用途：把"英雄功勋面板看不到的人"放出来 ——
         //   原先列表用 `IsTrackedHero` 过滤（侍从被排除、附庸家族成员因 `Clan != PlayerClan` 也被排除），
         //   而这两类人其实都有档案（附庸成员走 `EnsureVassalRecord`，侍从的参战/击杀由
@@ -47,7 +47,7 @@ namespace MeritMod.UI
         private readonly List<Clan> _clanList = new List<Clan>();
         private readonly List<string> _clanNames = new List<string>();
 
-        // ⭐ 2026-10-17 需求 4：家族下拉的**最后一档 = 世界战功榜**（`_clanList` 里放 null 占位）。
+        // ⭐ 需求 4：家族下拉的**最后一档 = 世界战功榜**（`_clanList` 里放 null 占位）。
         //   `_worldBoardIndex` 在 BuildClanList 里定，`_isWorldBoard` 决定 Refresh 走哪条取人逻辑。
         private int _worldBoardIndex = -1;
         private bool _isWorldBoard;
@@ -152,7 +152,7 @@ namespace MeritMod.UI
             SortSelector = new CampaignOptionSelectorVM(
                 new List<string> { "按战功", "按击杀", "按巨大战功", "按服役" }, 0, OnSortSelected);
 
-            // ⭐ 家族筛选（2026-10-04 维护者要求）：第 1 档固定 = **玩家家族**，其后 = 各附庸家族。
+            // ⭐ 家族筛选（维护者要求）：第 1 档固定 = **玩家家族**，其后 = 各附庸家族。
             //   ⚠️ 每次打开面板都重建 ⇒ 新分封的家族立刻出现在下拉里。
             BuildClanList();
             // BuildClanList 会为新附庸补档，补档后再做一次轻量档案生死自愈
@@ -186,7 +186,7 @@ namespace MeritMod.UI
             }
         }
 
-        // ══════════════════════ 家族筛选（⭐ 2026-10-04 维护者要求）══════════════════════
+        // ══════════════════════ 家族筛选（⭐ 维护者要求）══════════════════════
 
         /// <summary>
         /// 重建家族下拉：**第 0 档固定 = 玩家家族**（维护者定：不要"全部"这一档），其后按附庸家族顺序追加。
@@ -208,7 +208,7 @@ namespace MeritMod.UI
                     _clanNames.Add(string.Format("玩家家族（{0}）", SafeClanName(pc)));
                 }
 
-                // ⚠️ 2026-10-20（批·十六）**必须走 `PlayerVassals`**：`Vassals` 自 2026-10-18（T6）起
+                // ⚠️ （）**必须走 `PlayerVassals`**：`Vassals` 自 （T6）起
                 //   同时装 AI 领主的附属家族（宗主 = AI 家族）⇒ 直接遍历会把**别人家的侍从家**
                 //   当成"你的附庸 · N 级"列进下拉，还会对它们跑 `EnsureMemberArchives`（不该我们管）。
                 var recs = VassalClanManager.PlayerVassals;
@@ -236,7 +236,7 @@ namespace MeritMod.UI
                 _clanNames.Add("玩家家族");
             }
 
-            // ⭐ 2026-10-17 需求 4：最后一档 =「世界战功榜」（跨家族/跨王国，按战功排序）
+            // ⭐ 需求 4：最后一档 =「世界战功榜」（跨家族/跨王国，按战功排序）
             _worldBoardIndex = _clanList.Count;
             _clanList.Add(null);
             _clanNames.Add("世界战功榜（全体领主）");
@@ -285,7 +285,7 @@ namespace MeritMod.UI
                 var resolved = new List<KeyValuePair<VeteranRecord, Hero>>();
                 int noArchive = 0;
 
-                // ⭐ 2026-10-04：**按家族取人**取代了原来的 `IsTrackedHero` 过滤 ——
+                // ⭐ ：**按家族取人**取代了原来的 `IsTrackedHero` 过滤 ——
                 //   原过滤把两类人双双挡在面板外：① 侍从（`IsTrackedHero` 对侍从恒 false，注释写着"侍从归侍从体系"）；
                 //   ② 附庸家族成员（判据是 `h.Clan == Clan.PlayerClan`，而他们的 Clan 是自己那个附庸家族）。
                 //   而这两类人**都是有档案的**（附庸走 `EnsureVassalRecord`、侍从的参战/击杀由
@@ -295,7 +295,7 @@ namespace MeritMod.UI
                 //     用它去查附庸家族会恒为空（"下拉里有家族、列表空"的另一种成因）。
                 if (_isWorldBoard)
                 {
-                    // ⭐ 2026-10-17 需求 4：**世界战功榜** —— 全世界有"英雄类档案"的人
+                    // ⭐ 需求 4：**世界战功榜** —— 全世界有"英雄类档案"的人
                     //   （玩家 / 家族 / 同伴 / 侍从 / 附庸 / 世界领主），按战功排序。
                     //   判据用 `IsHeroMeritArchive || IsPromoted`：前者是英雄功勋档案，后者是侍从晋升档案。
                     //   ⚠️ 数据边界：只有**玩家亲身参与过的战斗**会被记录（AI vs AI 没有 Mission），
@@ -386,7 +386,7 @@ namespace MeritMod.UI
             Hero hero = MeritDataManager.FindBoundHero(r.BoundHeroStringId);
 
             string role = HeroMeritArchiveService.GetRoleLabel(hero);
-            // ⭐ 2026-10-18 T3：**军衔 / 爵位双轨** —— 标签也由服务决定（国王⇒身份 / 侍从血统⇒军衔 / 其余⇒爵位）
+            // ⭐ T3：**军衔 / 爵位双轨** —— 标签也由服务决定（国王⇒身份 / 侍从血统⇒军衔 / 其余⇒爵位）
             string rankLabel = hero != null ? MeritNobleRankService.GetRankLabel(hero) : "爵位";
             string noble = hero != null ? MeritNobleRankService.GetRankText(hero) : "未知";
             string clanText = "未知";

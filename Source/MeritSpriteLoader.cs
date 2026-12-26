@@ -116,7 +116,7 @@ namespace MeritMod
         /// <summary>
         /// **只取"引擎已登记"的精灵**：`SpriteData` 里有就返回，没有就返回 <c>null</c>。
         ///
-        /// ⚠️⚠️ **绝不退回手动加载**（2026-09-26 实测代价）：`GUI\Sprites\*.png` 引擎**不会**自动登记，
+        /// ⚠️⚠️ **绝不退回手动加载**（ 实测代价）：`GUI\Sprites\*.png` 引擎**不会**自动登记，
         /// 退回 `OpenGLTexture.FromFile` 手动加载出来的纹理**可能是黑的**（本项目旧注释早就写了这句，
         /// 这次真踩到：日志 `手动Sprite注册成功 …（可能渲染为黑色）`，游戏里就是一个黑块）。
         /// 所以这里宁可返回 null（由调用方改用**原生精灵**），也不用"可能是黑的"那张图。
@@ -349,13 +349,13 @@ namespace MeritMod
                     }
 
                     // ① 圆圈精灵：**只用"引擎已登记的精灵"**，而且只要**一圈边框**、圈里**不放图标**
-                    //    （维护者 2026-09-26 第三轮拍板："只是边框变成金色" + "只要一圈金边"）。
+                    //    （维护者  第三轮拍板："只是边框变成金色" + "只要一圈金边"）。
                     //    ⇒ 直接取原生那张**白色圆环**（`BlankWhiteCircleOutlined`，58×58、中间透明）**染成金色**。
                     //    ⚠️⚠️ **绝不要再退回 `General\compass\target_background`** —— 那是原生编队标记的**实心圆盘**，
                     //    整张染金后就是一个**实心金圆**（维护者原话："为什么现在变成头顶一个常显示的金色圆？"）；
                     //    ⚠️ 也**绝不使用"手动加载"的结果**（`GUI\Sprites` 里的 PNG 引擎没有自动登记，
                     //    `OpenGLTexture.FromFile` 手动加载出来会渲染成**黑块**，见日志"可能渲染为黑色"）。
-                    // ⭐ 2026-09-26 维护者拍板：标记改成**点点**（老兵＝绿点、带战斗职位＝金点），不再折腾"金边/圆圈"那套。
+                    // ⭐  维护者拍板：标记改成**点点**（老兵＝绿点、带战斗职位＝金点），不再折腾"金边/圆圈"那套。
                     //    ⇒ 要的就是**实心白圆**（染什么色就是什么点）：`BlankWhiteCircle`（50×50）。
                     Sprite iconSprite = GetSpriteByName(context, "BlankWhiteCircle");
                     string spriteSource = iconSprite != null ? "原生白色实心圆 BlankWhiteCircle（染色＝点点）" : null;
@@ -395,7 +395,7 @@ namespace MeritMod
                     bool titledOk = EnsureIconStyle(visual, Core.MeritCombatRoleData.IconTypeVeteranTitled, iconSprite, MarkerGold);
                     bool iconOk = plainOk && titledOk;
 
-                    // ③ 名字样式：**不再注入**（维护者 2026-09-26 明确"名字用正常颜色"，别改成金色）
+                    // ③ 名字样式：**不再注入**（维护者  明确"名字用正常颜色"，别改成金色）
                     //    返回 false ⇒ provider 会用原生 `Friendly`（我方绿字），与原生死死一致
                     bool textOk = false;
 
@@ -421,7 +421,7 @@ namespace MeritMod
         /// <summary>
         /// 注入**图标样式**（单层）。
         ///
-        /// ⚠️⚠️ **三条硬约束（2026-09-25 实测崩溃换来的，改这里前先读完）**：
+        /// ⚠️⚠️ **三条硬约束（ 实测崩溃换来的，改这里前先读完）**：
         /// 1. **`style.DefaultStyle` 必须有值**：`Style.get_FontColor` 之类在"未显式设置"时是
         ///    `return DefaultStyle.FontColor;`（`Style.cs:141-160`）⇒ 自造样式的 `DefaultStyle == null` 时**一读就 NRE**；
         /// 2. 而原生名牌面板**每次设 `NameType` 都会 `Brush.Clone()` → `Brush.FillFrom` → 逐样式读写这些属性**

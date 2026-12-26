@@ -9,7 +9,7 @@ using TaleWorlds.Library;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【驻军本地补员 + 骑士领练兵】—— 2026-10-03 维护者拍板的新功能。
+    /// 【驻军本地补员 + 骑士领练兵】——  维护者拍板的新功能。
     ///
     /// 【要解决的问题】
     ///   荣军院驻军与骑士领驻军**都只能靠玩家手动搬兵**：两边的服务类里从来就没有"招募/补充"方法。
@@ -96,7 +96,7 @@ namespace MeritMod.Core
                         MeritHallRecord rec = halls[i];
                         if (rec == null || string.IsNullOrEmpty(rec.SettlementId)) continue;
 
-                        // ⚠️ 2026-10-15 新增：**每座院各自一个开关**（维护者要求"驻军与护民队招募分开调控"）。
+                        // ⚠️  新增：**每座院各自一个开关**（维护者要求"驻军与护民队招募分开调控"）。
                         //   面板「领地管理 → 荣军院 → 招募设置」里可单独关掉这一座院的驻军自动招募。
                         //   默认开启；新键缺失的旧档同样开启，之后仍可单独关闭。
                         if (!rec.GarrisonAutoRecruitEnabled) continue;
@@ -445,12 +445,12 @@ namespace MeritMod.Core
         }
 
 
-        // ══════════════════ 2026-10-15 新增：护民队自动招募（与驻军**分开调控**）══════════════════
+        // ══════════════════  新增：护民队自动招募（与驻军**分开调控**）══════════════════
 
         /// <summary>
         /// 护民队自动招募（由 `MeritCampaignBehavior` 的荣军院日流程调用）。
         ///
-        /// ⚠️ 口径（维护者 2026-10-15 定）：**与驻军分开调控** —— 每座院自己一个开关
+        /// ⚠️ 口径（维护者  定）：**与驻军分开调控** —— 每座院自己一个开关
         ///   （MeritHallRecord.EscortAutoRecruitEnabled，默认开启；新键缺失的旧档同样开启）。
         /// 速度与驻军**同一口径**（本院驻留侍从头人数 × 1 人/天），只在**未满编制**时补，
         /// 上限 = `MeritHallEscortService.GetEscortTroopCap(level)`（一级 25 / 二级 50 / 三级 100）。
@@ -610,7 +610,7 @@ namespace MeritMod.Core
         ///   · 列表为空 ⇒ **本地自然增长**：该村文化基础兵（`PickLocalBasicTroop`）= 默认全部招募；
         ///   · 列表有人 ⇒ 从**被选中且仍在院驻留**的头人处取他兵种树的一级兵（多人之间轮转）。
         /// ⚠️ 走头人兵源**不消耗**他的 `VolunteerTypes` 权贵池 ⇒ **不抢玩家自己招兵的兵源**
-        ///   （这是本服务从 2026-10-03 起就守着的纪律，见类注释）。
+        ///   （这是本服务从  起就守着的纪律，见类注释）。
         /// ⚠️ 头人取不到（已离开/已阵亡）⇒ **退回本地自然增长**并留一行日志，绝不静默补错兵。
         /// </summary>
         public static CharacterObject PickTroopBySource(MeritHallRecord rec, Settlement village, bool escort)

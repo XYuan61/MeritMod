@@ -80,7 +80,7 @@ namespace MeritMod.UI
             try
             {
                 var list = MeritDataManager.Veterans
-                    .Where(r => r != null && !r.IsPromoted && r.IsAlive
+                    .Where(r => r != null && !r.IsPromoted && r.IsAlive && r.IsRetainer
                                 && r.LocationId == MeritDataManager.PlayerPartyLocation)
                     .OrderByDescending(r => r.MeritScore)
                     .ToList();
@@ -145,17 +145,27 @@ namespace MeritMod.UI
                     : new List<VeteranRecord>();
                 if (picked.Count == 0)
                 {
-                    InformationManager.DisplayMessage(new InformationMessage("先勾选要晋升的老兵"));
+                    InformationManager.DisplayMessage(new InformationMessage("先勾选要晋升的亲兵"));
                     return;
                 }
 
                 var identity = _identity == 1 ? SquireManager.PromoteIdentity.Lord
                              : _identity == 2 ? SquireManager.PromoteIdentity.Companion
                              : SquireManager.PromoteIdentity.Squire;
+                {
+                    int before = picked.Count;
+                    picked = picked.Where(r => r.MeritScore >= MeritMod.Retainer.RetainerBackgroundService.SquirePromotionMeritThreshold).ToList();
+                    if (picked.Count < before)
+                    {
+                        InformationManager.DisplayMessage(new InformationMessage(string.Format("批量晋升：{0} 人战功不足 {1}，已跳过（士兵变 NPC 需 {1} 战功）",
+                            before - picked.Count, MeritMod.Retainer.RetainerBackgroundService.SquirePromotionMeritThreshold)));
+                        if (picked.Count == 0) return;
+                    }
+                }
 
                 var inquiryData = new TextInquiryData(
                     titleText: "批量晋升 · 称号",
-                    text: string.Format("将晋升 {0} 名老兵（身份：{1}）。输入称号前缀，留空 = 按各自文化自动取名（最多 20 字）",
+                    text: string.Format("将晋升 {0} 名亲兵（身份：{1}）。输入称号前缀，留空 = 按各自文化自动取名（最多 20 字）",
                         picked.Count, SquireManager.GetIdentityName(identity)),
                     isAffirmativeOptionShown: true,
                     isNegativeOptionShown: true,

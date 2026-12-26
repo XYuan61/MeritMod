@@ -13,7 +13,7 @@ namespace MeritMod.Core
     ///
     /// 【挂在哪棵树】⭐ 挂 **`squire_root`**：侍从与玩家对话时会被 `SquireDialogCampaignBehavior`
     ///   用高优先级从 `start` 截到我们自己的对话树，**根本走不到原生 `hero_main_options`**
-    ///   （这一点在身份转换那次已经踩过，见经验记录 6.48 ③）。
+    ///   （这一点在身份转换那次已经踩过，见内部经验记录 6.48 ③）。
     ///
     /// 【流程】入口 → 他回应 → 玩家选「封你为骑士」→ **村庄列表**（原生多选弹窗）
     ///   → **二次确认**（写明费用）→ `VassalClanService.TryEnfeoff` → 屏幕提示 + 日志。
@@ -56,7 +56,7 @@ namespace MeritMod.Core
                     CanEnfeoffDomainCondition, ShowDomainPicker);
 
                 // 玩家选项②：再想想
-                // ⭐ 2026-10-04 深夜（维护者报）：原来目标写的是 `close_window` ⇒ 选它会**直接退出对话**；
+                // ⭐  深夜（维护者报）：原来目标写的是 `close_window` ⇒ 选它会**直接退出对话**；
                 //   ⇒ 改成退回侍从对话根节点 `squire_root` = **退到上一级**，玩家还能接着聊别的。
                 starter.AddPlayerLine(
                     "merit_enfeoff_later", "merit_enfeoff_choice", "squire_root",
@@ -134,7 +134,7 @@ namespace MeritMod.Core
 
         /// <summary>见习骑士受封（原入口）：转调共用实现 —— **一份实现、两个入口**</summary>
         /// <summary>
-        /// 弹窗的三种用途（2026-10-04 深夜把原来的 `bool regrant` 提成枚举 —— 因为多了「搬迁」这第三种）：
+        /// 弹窗的三种用途（ 深夜把原来的 `bool regrant` 提成枚举 —— 因为多了「搬迁」这第三种）：
         /// · `Initial` = 见习骑士**初次受封**（`TryEnfeoff`：换身份 + 建家族 + 立骑士领）
         /// · `Regrant` = **无封地**的附庸**重新安排**（`TryGrantEstate`：只立骑士领）
         /// · `Move`    = **有封地**的附庸**搬迁**（`TryMoveEstate`：拆旧 + 立新，驻军随迁）
@@ -149,12 +149,12 @@ namespace MeritMod.Core
         /// <summary>
         /// **弹「可用的村庄」列表 → 二次确认 → 执行**（⚠️ **三个入口共用这一份实现**）：
         /// · `Initial` ⇒ 见习骑士**初次受封**；`Regrant` ⇒ 无封地的附庸**重新安排**；
-        ///   `Move` ⇒ 有封地的附庸**搬迁**（⭐ 2026-10-04 深夜，维护者报"调整封地里只有收回没移动"）。
+        ///   `Move` ⇒ 有封地的附庸**搬迁**（⭐  深夜，维护者报"调整封地里只有收回没移动"）。
         ///   ⭐ `Regrant` 就是维护者「收回封地只是调动 ⇒ 必须能再派回去」的落点（调用方 `VassalLordDialogBehavior`）。
         /// ⚠️ 判定与执行**全在 `VassalClanService`**（唯一出口）；本文件只负责"问"和"显示"。
         /// </summary>
         /// <summary>
-        /// 【村庄菜单入口 · 2026-10-09 新增】**在指定村庄里**挑一位受封对象。
+        /// 【村庄菜单入口 ·  新增】**在指定村庄里**挑一位受封对象。
         /// 与对话入口（`ShowVillagePickerFor`）**方向相反、但共用同一份实现**：
         ///   这里村庄已经定了（玩家站在那座村里点了「分封给骑士」）⇒ 只需选人；
         ///   选完之后照样走同一个 `ConfirmAndExecute`（二次确认 → `VassalClanService.TryEnfeoff`）。
@@ -271,7 +271,7 @@ namespace MeritMod.Core
                         string boundName = (v.Village != null && v.Village.Bound != null && v.Village.Bound.Name != null)
                             ? v.Village.Bound.Name.ToString() : "（无所属）";
                         int hearth = (int)(v.Village != null ? v.Village.Hearth : 0f);   // ⚠️ Hearth 是 float
-                        // ⚠️ 2026-10-04 维护者指出：这里原写「炉火 N」= hearths 的直译，而**游戏中文版用的是「户数」**
+                        // ⚠️  维护者指出：这里原写「炉火 N」= hearths 的直译，而**游戏中文版用的是「户数」**
                         //    ⇒ 玩家可见文本必须跟原生文案对齐，不能自己直译。
                         string label = string.Format("{0}（属 {1}｜户数 {2}）",
                             v.Name != null ? v.Name.ToString() : v.StringId, boundName, (int)hearth);
@@ -287,7 +287,7 @@ namespace MeritMod.Core
 
                 string targetName = squire.Name != null ? squire.Name.ToString() : "他";
 
-                // ⚠️ 三种用途的标题 / 说明 / 按钮文案（2026-10-04 深夜按 mode 分流；费用口径同一个 `TotalCost`）
+                // ⚠️ 三种用途的标题 / 说明 / 按钮文案（ 深夜按 mode 分流；费用口径同一个 `TotalCost`）
                 string titleText = mode == EnfeoffMode.Initial ? "择一处立骑士领"
                     : (mode == EnfeoffMode.Move ? "把他的骑士领挪到哪一处"
                     : (mode == EnfeoffMode.MigrateFromDomain ? "把他的领地换成村庄" : "给他安排一处新的封地"));
@@ -409,7 +409,7 @@ namespace MeritMod.Core
                             InformationManager.DisplayMessage(new InformationMessage(
                                 ok ? detail : ((mode == EnfeoffMode.Initial ? "受封未执行：" : "操作未执行：") + detail)));
 
-                            // ⭐⭐ 2026-10-04 深夜（维护者报：「分封关闭了对话，但没有回到大地图，
+                            // ⭐⭐  深夜（维护者报：「分封关闭了对话，但没有回到大地图，
                             //   而是留在部队或者家族界面」）：分封是从**氏族界面 / 部队界面**里的侍从对话发起的
                             //   ⇒ 对话关掉之后底下那个界面还在。⇒ 执行成功后统一收尾
                             //   （`MeritScreenHelper` 负责"部队界面 + 家族界面"两类，幂等、失败只记日志）。

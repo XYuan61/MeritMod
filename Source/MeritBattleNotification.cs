@@ -9,7 +9,7 @@ using TaleWorlds.MountAndBlade;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【四大战功横幅】2026-10-22（维护者：「让士兵在触发四大战功时可以弹出这个提示一下，
+    /// 【四大战功横幅】（维护者：「让士兵在触发四大战功时可以弹出这个提示一下，
     /// 比如说'头像+士兵名字+兵种名字+触发XXXX'，斩将可以加敌将名称，陷阵可以加杀敌数量，增加战场氛围」）
     ///
     /// ── 为什么走这条路（不是地图通知条）──
@@ -22,7 +22,7 @@ namespace MeritMod.Core
     ///      prefab 里 `AnnouncerImageIdentifier` 是 127×94.77 的固定头像框、`HideWhenNull=true`（没头像自动隐藏）。
     ///   ⇒ 我们只用 ②，**不新建 UI、不碰 KV/存档**（`AddQuickInformation` 只往队列里加一条，不进 `_mapNotices`）。
     ///
-    /// ── 文案（维护者 2026-10-22 选定「A 战报式」）──
+    /// ── 文案（维护者  选定「A 战报式」）──
     ///   · 斩将：`「维护者」（诺德负盾伙友）阵斩敌将加文！`
     ///   · 夺旗：`「维护者」（诺德负盾伙友）阵斩敌方掌旗官，夺旗！`
     ///   · 陷阵：`「维护者」（诺德负盾伙友）单场杀敌12人，陷阵破敌！`
@@ -39,8 +39,8 @@ namespace MeritMod.Core
     ///
     /// ⚠️ 只在 **Mission（实战）** 里有意义：坐镇没有 Agent、也没有战场，天然不弹（结算时战功照记）。
     ///
-    /// ── 🔴 抢占：新消息顶掉旧消息（2026-10-23 维护者：「都想做成横幅，那就新的挤掉旧的吧。其他不变」）──
-    ///   病根（实测 2026-10-23 15:09—15:11 那场）：原生 `GameNotificationVM` **只有一条槽**
+    /// ── 🔴 抢占：新消息顶掉旧消息（ 维护者：「都想做成横幅，那就新的挤掉旧的吧。其他不变」）──
+    ///   病根（实测  15:09—15:11 那场）：原生 `GameNotificationVM` **只有一条槽**
     ///   （`GameNotificationVM.cs:17`），`AddGameNotification` 遇到"当前正在显示"就**无条件塞进队列尾部**
     ///   （`:310`），不顶掉；而单条要占 `0.6 + 3.0 ≈ 3.6 秒`（`:31`），喊话却 1.5 秒就来一条
     ///   ⇒ **生产快于消化，结构性必然积压**。积压的战功横幅要等十几秒才轮到，
@@ -49,7 +49,7 @@ namespace MeritMod.Core
     ///      （原生 public 方法，行为 = `_items.Clear() + GotNotification=false`）把旧横幅**当场掐掉**；
     ///      新横幅随即成为 Current（`AddGameNotification` 走 `!GotNotification` 分支 `:313-315`）。
     ///
-    ///   ⚠️ **优先级三档**（2026-10-23 第二轮定，常量 `PriorityBattle` / `PriorityShout` / `PriorityPraise`）：
+    ///   ⚠️ **优先级三档**（ 第二轮定，常量 `PriorityBattle` / `PriorityShout` / `PriorityPraise`）：
     ///      · `PriorityBattle`（战功横幅：斩将/夺旗/陷阵/先登/救回）—— 最高，**抢**一切非对话横幅；
     ///      · `PriorityShout`（普通喊话：指令/职位/兜底）—— 高频氛围，遇到战功横幅**直接丢**（`│让位│`）；
     ///      · `PriorityPraise`（战功表彰：队长夸立功者）—— 遇到战功横幅**排队等它播完**（`│排队│`），**不丢**。
@@ -72,7 +72,7 @@ namespace MeritMod.Core
         private const int ExtraTimeMs = 3000;
 
         /// <summary>
-        /// 🛡 **兜底上限（不是设计上限）** —— 2026-10-23 维护者定：
+        /// 🛡 **兜底上限（不是设计上限）** ——  维护者定：
         /// 「这个上限是必须的吗？按理来说这种有没有上限都无所谓，我觉得你设个50000保底就行」。
         ///
         /// ⚠️ 为什么当初会有 12 条：老口径下三大战功都是**一局只可能触发一两次**的稀有事件，
@@ -90,14 +90,14 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 「救回」横幅的每场计数上限（**与战功分开计数**，只为让汇总行能分别读出三类各弹了多少）。
-        /// ⚠️ 2026-10-23 起上限统一为兜底值：救回是被动事件，大战几十次完全正常，不该被卡。
-        ///    实测参考（2026-10-22 1 场 73 vs 1780）：插手 47 次、救回 2 次。
+        /// ⚠️  起上限统一为兜底值：救回是被动事件，大战几十次完全正常，不该被卡。
+        ///    实测参考（ 1 场 73 vs 1780）：插手 47 次、救回 2 次。
         /// </summary>
         private const int SavedPerBattle = SafetyCapPerBattle;
 
         /// <summary>
         /// 「陷阵」横幅的每场计数上限（每跨 10 人一条 ⇒ 高频，见 `SafetyCapPerBattle` 的说明）。
-        /// ⚠️ 2026-10-23 曾设 40，维护者当场指出"这种有没有上限都无所谓" ⇒ 统一为兜底值。
+        /// ⚠️  曾设 40，维护者当场指出"这种有没有上限都无所谓" ⇒ 统一为兜底值。
         /// </summary>
         private const int BreakFormationPerBattle = SafetyCapPerBattle;
 
@@ -112,14 +112,14 @@ namespace MeritMod.Core
         private static int _skippedOverLimit;
         private static readonly HashSet<string> _shownTexts = new HashSet<string>();
 
-        // ── 抢占（2026-10-23，见类注释「抢占」段）──
+        // ── 抢占（，见类注释「抢占」段）──
         private static int _skippedByPriority;      // 因优先级让位：当前显示战功横幅时，喊话直接丢
-        private static int _skippedByToggle;       // 因「战功横幅通知」总开关关闭而静默（2026-10-24 晚·九）
+        private static int _skippedByToggle;       // 因「战功横幅通知」总开关关闭而静默（ 晚·九）
         private static int _preemptedCount;         // 抢占次数：真的把上一条掐掉了
         private static string _lastPushedText;      // 最后一条成功推上去的文本（判"当前槽里是不是我们的"）
         private static int _lastPushedPriority;     // 最后一条的优先级（见 Priority* 常量）
 
-        // ── 横幅优先级（2026-10-23 第二轮）──
+        // ── 横幅优先级（ 第二轮）──
         // ⚠️ 为什么要有三档：斩将横幅弹出来时，队长那句"夸奖"如果按普通喊话处理会被**让位规则直接丢掉**
         //   ⇒ 那这句夸奖几乎永远弹不出来（斩将和夸奖是同一瞬间发生的）。所以表彰单独一档：让位但**排队**。
         internal const int PriorityBattle = 0;      // 战功横幅（斩将/夺旗/陷阵/先登/救回）—— 最高，抢一切
@@ -233,7 +233,7 @@ namespace MeritMod.Core
         {
             if (string.IsNullOrEmpty(lordName)) return;
             // 文案改由玩家可编辑的横幅库提供（`names\banners.txt`，见 MeritBannerLibrary）
-            // 2026-10-22：按 `IsMissile` 分近战/远程池；`weapon` 由 ResolveWeaponName 保证非空
+            // ：按 `IsMissile` 分近战/远程池；`weapon` 由 ResolveWeaponName 保证非空
             string tag = isRanged ? MeritBannerLibrary.TagKillLordRanged : MeritBannerLibrary.TagKillLordMelee;
             bool isRiding = killerAgent != null && killerAgent.HasMount;
             Fire(killerAgent, MeritBannerLibrary.Build(tag, label, lordName, 0, weapon, isRiding), "斩将");
@@ -265,7 +265,7 @@ namespace MeritMod.Core
 
                 int threshold = MeritWeights.BreakFormationThreshold;
                 if (threshold <= 0 || n < threshold) return;
-                // ⭐ 2026-10-23 维护者：「陷阵那个报数，可以每杀10人进行一次，这样更有氛围而且没多多少」
+                // ⭐  维护者：「陷阵那个报数，可以每杀10人进行一次，这样更有氛围而且没多多少」
                 //   ⇒ 从"只在正好跨过阈值那一次弹"改成**每跨过一整档都弹**（10 / 20 / 30…）。
                 //   ⚠️ 文案里的 `{kills}` 就是当前总数 ⇒ 10/20/30 各不相同，不会被 `_shownTexts` 去重掉。
                 //   ⚠️ 战功**结算**不受影响：结算侧仍是 `row.Kills >= 阈值` 记 1 次陷阵，这里只加氛围。
@@ -332,7 +332,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 【玩家本人】2026-10-22 维护者：「给玩家也加上横幅，这样很好玩」。
+        /// 【玩家本人】 维护者：「给玩家也加上横幅，这样很好玩」。
         /// 前缀写成 `你「名字」` —— 与士兵/侍从的 `「名字」` 明确区分，玩家一眼看出这是**自己**打出来的。
         /// ⚠️ 玩家走这条就**不再走** `LabelForSoldier`，否则同一击杀会弹两条不同文案（去重挡不住）。
         /// </summary>
@@ -355,7 +355,7 @@ namespace MeritMod.Core
                 _playerKillCount++;
                 int threshold = MeritWeights.BreakFormationThreshold;
                 if (threshold <= 0 || _playerKillCount < threshold) return;
-                // ⭐ 2026-10-23：同 `CountKillForBreakFormation` —— 每跨过一整档都弹（10 / 20 / 30…）
+                // ⭐ ：同 `CountKillForBreakFormation` —— 每跨过一整档都弹（10 / 20 / 30…）
                 if (_playerKillCount % threshold != 0) return;
                 string tag = isRanged ? MeritBannerLibrary.TagBreakFormationRanged : MeritBannerLibrary.TagBreakFormationMelee;
                 bool isRiding = killerAgent != null && killerAgent.HasMount;
@@ -370,7 +370,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 【武器短语】2026-10-22 探针实测结论：**25/25 条都拿到了真名**（含远程击杀，如 `草原反曲弓`）。
+        /// 【武器短语】 探针实测结论：**25/25 条都拿到了真名**（含远程击杀，如 `草原反曲弓`）。
         /// ① 优先 `WieldedWeapon.Item.Name`（真名，最个性化）；
         /// ② 拿不到再退回粗分通名（**不查 `WeaponClass` 枚举**，避免枚举名对不上导致编译/运行问题）；
         /// ③ 最差返回"武器" —— ⚠️ **绝不返回 null/空**：`{weapon}` 若被抹掉会把文案弄成
@@ -425,7 +425,7 @@ namespace MeritMod.Core
                     return;
                 }
 
-                // ⭐ 2026-10-24 晚·九：**战功横幅通知**总开关（MCM「基础功能/界面显示」）。
+                // ⭐  晚·九：**战功横幅通知**总开关（MCM「基础功能/界面显示」）。
                 //   关掉只影响"弹不弹"：战功记账 / 履历 / 面板数字一律照常（与"超上限跳过"同一语义）。
                 if (!MeritModSettings.BattleBannerOn)
                 {
@@ -455,7 +455,7 @@ namespace MeritMod.Core
                     return;
                 }
 
-                // ⭐ 2026-10-23 抢占：新消息顶掉旧消息（见类注释「抢占」段）。返回 false = 让位，这条不弹。
+                // ⭐  抢占：新消息顶掉旧消息（见类注释「抢占」段）。返回 false = 让位，这条不弹。
                 if (!TryPreempt(tag, body, priority)) return;
 
                 BasicCharacterObject co = (agent != null) ? agent.Character : null;
@@ -515,7 +515,7 @@ namespace MeritMod.Core
                     && string.Equals(cur.GameNotificationText, _lastPushedText, StringComparison.Ordinal);
 
                 // ③ 战功表彰遇到战功横幅 ⇒ **排队**（不丢！斩将和"队长夸他"是同一瞬间发生的，
-                //    按普通喊话丢弃就等于这句夸奖永远弹不出来 —— 2026-10-23 第二轮踩到并修掉）
+                //    按普通喊话丢弃就等于这句夸奖永远弹不出来 ——  第二轮踩到并修掉）
                 if (priority == PriorityPraise && curIsOurBattle)
                 {
                     MeritDebug.Log("战功横幅", string.Format("│排队│ {0}（等战功横幅播完再上）{1}", tag, body));

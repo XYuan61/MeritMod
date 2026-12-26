@@ -17,7 +17,7 @@ namespace MeritMod.Core
     ///   直接 `CampaignMission.OpenIndoorMission(scene, 1, loc, null)` 开一个 Mission，
     ///   借「当前文化的主楼场景」（城镇 `lordshall` 用的那些 keep 场景）。
     ///
-    /// 【主楼场景表（2026-09-14 实测自 settlements.xml，**不能猜**）】
+    /// 【主楼场景表（ 实测自 settlements.xml，**不能猜**）】
     ///   帝国     `empire_castle_keep_a_l1_interior`
     ///   瓦兰迪亚 `european_castle_keep_a_l1_interior`  ← ⚠️ 不叫 vlandia_*！
     ///   斯特吉亚 `sturgia_castle_keep_a_l2_interior`
@@ -26,7 +26,7 @@ namespace MeritMod.Core
     ///   巴旦尼亚 `battania_castle_keep_a_l1_interior`
     ///   诺德     `nord_keep_interior_lv1`（海战 DLC；没装 DLC 时不会有 nord 村庄 ⇒ 永不命中）
     ///
-    /// 【殿守站位（2026-09-14 扫描 7 个场景的 `scene.xscene` 得出）】
+    /// 【殿守站位（ 扫描 7 个场景的 `scene.xscene` 得出）】
     ///   `sp_guard_unarmed`（守卫位）6/7 文化有，**诺德没有**；`npc_wait` 7/7 全有 ⇒ 诺德退回 `npc_wait`。
     ///   ⚠️ 网上常见的 `sp_guard_castle` 在**主楼场景里根本不存在**（那是城堡门口用的），用了 NPC 就不会出现。
     ///

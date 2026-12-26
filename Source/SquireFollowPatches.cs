@@ -31,7 +31,7 @@ namespace MeritMod.Core
     {
         private const float DefaultIndependentMult = 1.2f;
         private const float DefaultFleeMult = 1.2f;
-        /// <summary>【荣军院村民】固定移速（维护者 2026-09-25 定：**固定 6、不做 MCM 滑块**）</summary>
+        /// <summary>【荣军院村民】固定移速（维护者  定：**固定 6、不做 MCM 滑块**）</summary>
         private const float HallVillagerSpeed = 6f;
         private static bool _recursing;
         private static int _logFrameCounter;
@@ -179,7 +179,7 @@ namespace MeritMod.Core
             }
         }
 
-        /// <summary>【送兵队】固定移速 5 的补丁（维护者 2026-10-15 定：**固定 5，不做 MCM 滑块**）。</summary>
+        /// <summary>【送兵队】固定移速 5 的补丁（维护者  定：**固定 5，不做 MCM 滑块**）。</summary>
         private static readonly List<string> _deliverySpeedLogged = new List<string>();
 
         /// <summary>
@@ -401,7 +401,7 @@ namespace MeritMod.Core
                     + " IsFollow=" + SquireFollowBehavior.IsFollowingParty(mp));
             }
             // ⭐【返航并入跟随】Returning / ReturnHome 也走"往玩家身边去"这一条：
-            //   强制避敌停用后（`内部归档`），返航的"回程"与跟随本质是同一条路 ——
+            //   强制避敌停用后（`_废弃功能\09`），返航的"回程"与跟随本质是同一条路 ——
             //   都是朝玩家身边去；途中避不避由原生的 ShouldConsiderAvoiding + Flee 算法决定。
             //   ⚠️ 别把返航排除在这里：排除就会掉到链尾，链尾的原生逻辑并不知道"该跟随玩家"。
             bool returnMode = false;
@@ -466,7 +466,7 @@ namespace MeritMod.Core
                 //   `DefaultBehavior` 一变就触发 `RecalculateShortTermBehavior()`（`MobileParty.cs:733-740`）
                 //   重写 `ShortTermBehavior`（例如 `DefaultBehavior == GoToPoint` ⇒ 直接改回 GoToPoint）
                 //   ⇒ 下一轮巡检把队伍请出城、我们再塞回去 ⇒ **来回进出**
-                //   （2026-09-24 实测：26 秒里"一并进城"27 次，约每 0.8 秒一次＝每个 AI tick 一次）。
+                //   （ 实测：26 秒里"一并进城"27 次，约每 0.8 秒一次＝每个 AI tick 一次）。
                 Settlement stay = SquirePartyBrain.EnsureFollowEnterSettlement(mp);
                 if (stay != null)
                 {
@@ -500,7 +500,7 @@ namespace MeritMod.Core
             }
             // Harass/Assassinate/ReturnHome/Returning/Recruit：走自建决策（遇敌进攻、强敌龟缩/拉开、俘虏上交、
             // 战损龟缩、返航避敌、**募兵**）。
-            // ⚠️ `Recruit` 是 2026-09-17 补进来的：`TryAutoRecruit` 的**每帧**入口只在这里
+            // ⚠️ `Recruit` 是  补进来的：`TryAutoRecruit` 的**每帧**入口只在这里
             // （另一处是每小时 `RefreshAll → ApplyModeOrder`）。之前漏掉它的实测后果有两条：
             //   ① 募兵期间侍从的移动基本交给原生 AI，与我们每小时下的指令交替 ⇒「走两步回一次头」；
             //   ② 「在定居点里招」那个分支要求 `mp.CurrentSettlement != null`，而 AI 部队进村是**路过式**的，
@@ -679,7 +679,7 @@ namespace MeritMod.Core
                 int cap = SquireRank.GetLeaderCap(leader);
                 // ⚠️⚠️【必须在这里也加临时上限】本补丁是 `PartyBase.get_PartySizeLimit` 的 **Postfix**，
                 // 它**直接覆盖 `__result`** ⇒ 会把 `MeritPartySizeLimitModel` 算出来的值整个盖掉。
-                // 也就是说「只改 model」在这条路上**永远不会生效** —— 2026-09-17 为此绕了好几轮：
+                // 也就是说「只改 model」在这条路上**永远不会生效** ——  为此绕了好几轮：
                 // 诊断里 `缓存值=56`、`Explainer=56`、`model直调=56`，唯独 `PartySizeLimit` 坚定返回 25，
                 // 就是这里盖的（维护者一句「侍从部队有自己的上限修正」点破了）。
                 // 口径与 `MeritPartySizeLimitModel` 保持一致：任务在跑时 = 下令那刻人数 + 本次需求。
@@ -696,7 +696,7 @@ namespace MeritMod.Core
     /// 【为什么需要】原先只靠 `SquireRecruitPartyService.TickJob` **每小时**轮询 `IsPartyScreenOpen()`
     /// 来判「玩家关掉界面了没有」，所以关界面到状态刷新之间有一拍延迟 —— 实测表现是：
     /// 「取完兵再跟侍从对话，他**还让玩家接收部队**」（任务没清 ⇒ `HasActiveJob` 仍为 true ⇒
-    /// 对话仍走募兵分支；模式也还没切回 `Follow`）。维护者 2026-09-17 报的就是这个。
+    /// 对话仍走募兵分支；模式也还没切回 `Follow`）。维护者  报的就是这个。
     /// 这里挂原生关闭入口（与 `GarrisonAndRescuePatches.PartyScreenClosePatch` 挂同一个方法，
     /// Harmony 允许多个补丁共存），**当场**收尾；`TickJob` 那条轮询保留作兜底。
     /// </summary>
@@ -782,7 +782,7 @@ namespace MeritMod.Core
                     if (!string.IsNullOrEmpty(lid))
                     {
                         // Hero 由 CampaignObjectManager 管理；MBObjectManager.GetObject<Hero> 恒 null
-                        // （同一个根因在 2026-12-08 的「分封/转职失效」已修过一次，这里是漏网的两处）。
+                        // （同一个根因在  的「分封/转职失效」已修过一次，这里是漏网的两处）。
                         try
                         {
                             CampaignObjectManager com = Campaign.Current != null ? Campaign.Current.CampaignObjectManager : null;
@@ -795,7 +795,7 @@ namespace MeritMod.Core
                 int cap = SquireRank.GetLeaderCap(hero);
                 int cnt = leftMemberRoster.TotalManCount;
 
-                // ⭐ 2026-10-05 维护者要求：**侍从独立带队 ⇒ 自动撤衔、释放职位名额**
+                // ⭐  维护者要求：**侍从独立带队 ⇒ 自动撤衔、释放职位名额**
                 //   （职位名额 = 家族等级 × 2，而"已晋升的侍从"也算持有职位者 —— 他带兵出门就不该再占主队的坑）
                 //   ⚠️ 只在"真的建了队"时做：`fromCancel` 已在上面早退，这里的新队领袖就是他本人。
                 try
@@ -822,7 +822,7 @@ namespace MeritMod.Core
     }
 
     /// <summary>
-    /// 【带队成功 ⇒ 自动撤衔、释放职位名额】（2026-10-05 维护者要求）
+    /// 【带队成功 ⇒ 自动撤衔、释放职位名额】（ 维护者要求）
     ///
     /// ⚠️ 为什么挂这里、而不是 `OpenScreenAsCreateClanPartyForHeroPartyScreenClosed`：
     ///   维护者实测那次（`rgl_log_11456` 11:27）—— 建队界面**确实关闭了**
@@ -850,7 +850,7 @@ namespace MeritMod.Core
 
                 Hero hero = null;
                 // Hero 由 CampaignObjectManager 管理；MBObjectManager.GetObject<Hero> 恒 null
-                // （同一个根因在 2026-12-08 的「分封/转职失效」已修过一次，这里是漏网的两处）。
+                // （同一个根因在  的「分封/转职失效」已修过一次，这里是漏网的两处）。
                 try
                 {
                     CampaignObjectManager com = Campaign.Current != null ? Campaign.Current.CampaignObjectManager : null;
@@ -858,7 +858,7 @@ namespace MeritMod.Core
                 }
                 catch { hero = null; }
 
-                // ⭐⭐ 2026-10-05 纪律：**新增补丁 / 关键分支必须有「我跑到了」的正面日志** ——
+                // ⭐⭐  纪律：**新增补丁 / 关键分支必须有「我跑到了」的正面日志** ——
                 //   否则"没执行"与"执行了但判据没过"在日志里**完全同形**（上一轮就是这么白做一轮的）。
                 //   本行只在"建队流程"里打 ⇒ 每次带队一行，不刷屏。
                 MeritModSubModule.LogInfo(string.Format(
@@ -900,7 +900,7 @@ namespace MeritMod.Core
     /// <summary>
     /// 【自动遭遇：我方侍从部队追着主队时不打扰玩家】
     ///
-    /// ⚠️⚠️ **2026-10-24 晚·十五 修一个真 bug（维护者：「敌对 ai 附属侍从部队不会和我进入战斗」）**
+    /// ⚠️⚠️ ** 晚·十五 修一个真 bug（维护者：「敌对 ai 附属侍从部队不会和我进入战斗」）**
     ///   原来这里对**一切**「领队是侍从」的部队无条件拦掉自动遭遇 —— 而 `SquireManager.IsSquire`
     ///   对"**别人**的侍从"同样为真（`MeritAiVassalService` 给 AI 领主建的 `XX的侍从家`，领主 id 就是 `squire_`）
     ///   ⇒ **敌对的侍从家部队也一起被拦** ⇒ 玩家永远打不到他们。

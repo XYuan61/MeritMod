@@ -40,7 +40,7 @@ namespace MeritMod.Core
     /// <summary>
     /// 【成长层快照】技能经验 / 技能专精点 / 未分配点 / 总经验 / 已解锁特长。
     ///
-    /// 【为什么必须单独存】（2026-09-17 排查发现的**最大缺口**）
+    /// 【为什么必须单独存】（ 排查发现的**最大缺口**）
     ///   这些东西都在 `HeroDeveloper` 与 `Hero._heroPerks` 里，**不在 `Hero` 的可见属性上**，
     ///   我们之前完全没采 ⇒ 跨档召唤出来的英灵会是：
     ///   「**技能熟练度对、但专精格子空着、技能经验归零、未分配点归零、已解锁特长全没了**」。
@@ -131,7 +131,7 @@ namespace MeritMod.Core
         public string ItemId { get; set; }
         public string ModifierId { get; set; }
         /// <summary>外观覆盖物品（`EquipmentElement.CosmeticItem`）。
-        /// ⚠️ 漏掉它会导致头盔等装备**丢外观**（2026-09-14 踩过：召唤出的英灵光着头）。</summary>
+        /// ⚠️ 漏掉它会导致头盔等装备**丢外观**（ 踩过：召唤出的英灵光着头）。</summary>
         public string CosmeticItemId { get; set; }
 
         /// <summary>
@@ -169,7 +169,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 原英雄的文化 id。
-        /// ⚠️ 存在的意义（2026-09-17 健壮化）：Hero 的**文化只从兵种模板带出来**
+        /// ⚠️ 存在的意义（ 健壮化）：Hero 的**文化只从兵种模板带出来**
         /// （`Hero.SetInitialValuesFromCharacter` 里 `Culture = characterObject.Culture`），
         /// 而文化决定名字库 / 外貌 / 兵种树归属 / 默认装备池。
         /// 一旦 `TroopId` 失效（DLC 卸载、别的 mod 删掉该兵种），没有它就只能连文化一起丢掉；
@@ -183,7 +183,7 @@ namespace MeritMod.Core
         // 【背景】英雄是 `HeroCreator` 按**兵种模板**建出来的，`Hero.SetInitialValuesFromCharacter`（Hero.cs:2238）
         //   与 `CharacterObject.CreateFrom` 会把一批字段**直接抄模板**。凡是快照没存的，召唤出来就是模板值
         //   ⇒ 玩家看到的"和保存时不一样"（性格 / 性别 / 血量 / 多出来的装备）全出自这里。
-        //   维护者 2026-09-17 实测：跨档召唤后**性格变了**（原生对话日志里全是 `persona:PersonaSoftspoken`）。
+        //   维护者  实测：跨档召唤后**性格变了**（原生对话日志里全是 `persona:PersonaSoftspoken`）。
 
         /// <summary>
         /// 性格（`CharacterObject._persona`，值形如 `softspoken` / `curt` / `ironic` / `earnest`）。

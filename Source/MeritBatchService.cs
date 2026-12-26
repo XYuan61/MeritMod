@@ -20,10 +20,9 @@ namespace MeritMod
     ///
     /// ==================== 批量晋升的口径（维护者定 A+D） ====================
     /// · 身份：整批统一（用户在弹窗里选一次）；
-    /// · 装备：**不传 equipmentCode** ⇒ `PromoteVeteran` 内部用兵种模板默认套；
-    /// · 熟练度：按 `MeritPromotionReward.FreeProficiency` 算出的自由点数，**全部投给该兵种基础熟练度最高的那一项**
-    ///   （与玩家手动"全给一项"的习惯一致；不投的话点数会变成未分配状态）；
-    /// · 随机底子：照单个流程调 `BuildRandomBaseProficiency`，保证与单个晋升同口径；
+    /// · 【P3 】只允许亲兵晋升：非亲兵跳过并提示「请先编为亲兵」；
+    /// · 装备：继承亲兵 `RetainerEquipment`（不传 equipmentCode）；
+    /// · 熟练度：继承亲兵 8 项 SkillLevels；折算点/Perk 由 `PromoteVeteran` 自动处理，不再用战功换点数；
     /// · ⚠️ **每帧只建一个**：`CharacterObject.CreateFrom` 独立副本 + 设 Clan + 设 Party 是重操作，
     ///   一次几十个会卡帧；队列化后画面不冻，且每个都有独立成败日志。
     ///
@@ -52,11 +51,23 @@ namespace MeritMod
             SquireManager.PromoteIdentity identity, string prefix)
         {
             if (records == null) return;
-            var list = records.Where(r => r != null && !r.IsPromoted && r.IsAlive).ToList();
-            if (list.Count == 0)
+            var candidates = records.Where(r => r != null && !r.IsPromoted && r.IsAlive).ToList();
+            if (candidates.Count == 0)
             {
                 InformationManager.DisplayMessage(new InformationMessage("没有可晋升的老兵"));
                 return;
+            }
+            // 【P3】只能从亲兵中晋升：非亲兵明确提示并跳过，不进入队列
+            var list = candidates.Where(r => r.IsRetainer).ToList();
+            if (list.Count == 0)
+            {
+                InformationManager.DisplayMessage(new InformationMessage("所选士兵不是亲兵：请先编为亲兵，再从亲兵中晋升"));
+                return;
+            }
+            if (list.Count < candidates.Count)
+            {
+                InformationManager.DisplayMessage(new InformationMessage(
+                    string.Format("已跳过 {0} 名非亲兵（请先编为亲兵）", candidates.Count - list.Count)));
             }
             if (_running)
             {
@@ -114,6 +125,12 @@ namespace MeritMod
                 MeritModSubModule.LogInfo(string.Format("[批量晋升] {0} 跳过：已晋升或已阵亡", Describe(record)));
                 return;
             }
+            if (!record.IsRetainer)
+            {
+                _doneFail++;
+                MeritModSubModule.LogInfo(string.Format("[批量晋升] {0} 跳过：非亲兵（请先编为亲兵）", Describe(record)));
+                return;
+            }
             if (record.LocationId != MeritDataManager.PlayerPartyLocation)
             {
                 _doneFail++;
@@ -121,21 +138,9 @@ namespace MeritMod
                 return;
             }
 
-            Dictionary<string, int> allocations = BuildAutoAllocations(record);
-            Dictionary<string, int> randomBase = null;
-            try
-            {
-                var vetChar = SquirePromotionService.FindTroopTemplate(record.TroopId);
-                if (vetChar != null) randomBase = SquirePromotionService.BuildRandomBaseProficiency(vetChar, record);
-            }
-            catch (Exception ex)
-            {
-                MeritModSubModule.LogInfo(string.Format("[批量晋升] {0} 随机底子生成失败（继续）：{1}",
-                    Describe(record), ex.Message));
-            }
-
+            // P3：继承亲兵技能/装备；折算点与 Perk 在 PromoteVeteran 内部自动处理，不再传旧奖励/分配。
             Hero hero = SquirePromotionService.PromoteVeteran(
-                record, _prefix, null, allocations, null, _identity, randomBase);
+                record, _prefix, null, null, null, _identity);
 
             if (hero != null)
             {
@@ -150,72 +155,6 @@ namespace MeritMod
             }
         }
 
-        /// <summary>
-        /// 单项总熟练度上限 —— 与 `ProficiencyAllocPanelVM.MaxAllocPerSkill` 同口径（300）。
-        /// ⚠️ 面板的 `TryAllocate` 会按这条钳制；批量不走面板，必须自己钳，否则会比手动加点"更强"。
-        /// </summary>
-        private const int MaxAllocPerSkill = 300;
-
-        /// <summary>
-        /// 自动分配自由熟练度：**按基础熟练度从高到低，逐项补到单项 300 上限为止**
-        /// （等价于玩家对最高项按 Ctrl 加满、还有剩余就加下一项）。
-        /// ⚠️ 不分配等于把点数丢掉（`SetHeroSkills` 只认传进来的字典）。
-        /// </summary>
-        private static Dictionary<string, int> BuildAutoAllocations(VeteranRecord record)
-        {
-            var result = new Dictionary<string, int>();
-            try
-            {
-                int free = MeritPromotionReward.FreeProficiency(record.MeritScore);
-                if (free <= 0) return result;
-
-                var troopChar = SquirePromotionService.FindTroopTemplate(record.TroopId);
-                if (troopChar == null) return result;
-
-                var ordered = new List<KeyValuePair<string, int>>();
-                foreach (SkillObject skill in Skills.All)
-                {
-                    if (skill == null) continue;
-                    int value = 0;
-                    try { value = troopChar.GetSkillValue(skill); } catch { continue; }
-                    ordered.Add(new KeyValuePair<string, int>(skill.StringId, value));
-                }
-                ordered.Sort(delegate (KeyValuePair<string, int> a, KeyValuePair<string, int> b)
-                {
-                    return b.Value.CompareTo(a.Value);
-                });
-
-                int remain = free;
-                string firstTarget = null;
-                foreach (var kv in ordered)
-                {
-                    if (remain <= 0) break;
-                    int room = MaxAllocPerSkill - kv.Value;
-                    if (room <= 0) continue;
-                    int give = remain < room ? remain : room;
-                    result[kv.Key] = give;
-                    remain -= give;
-                    if (firstTarget == null) firstTarget = kv.Key;
-                }
-                if (remain > 0 && ordered.Count > 0)
-                {
-                    // 所有技能都到 300 还有剩 ⇒ 全加给最高项（超上限也比丢掉好），并留痕
-                    string top = ordered[0].Key;
-                    int had;
-                    result.TryGetValue(top, out had);
-                    result[top] = had + remain;
-                    MeritDebug.Log("批量晋升", string.Format("熟练度全项已满，剩余 {0} 点并入 {1}（超单项上限）", remain, top));
-                }
-                MeritDebug.Log("批量晋升", string.Format("自由熟练度 {0} 已按上限分配，主投 {1}",
-                    free, firstTarget ?? "?"));
-            }
-            catch (Exception ex)
-            {
-                MeritModSubModule.LogError("[批量晋升] 自动分配熟练度异常（本兵将不带自由点数）", ex);
-            }
-            return result;
-        }
-
         private static void Finish()
         {
             if (!_running) return;
@@ -225,17 +164,6 @@ namespace MeritMod
             InformationManager.DisplayMessage(new InformationMessage(
                 string.Format("批量晋升完成：成功 {0}、失败 {1}", _doneOk, _doneFail)));
             _pending.Clear();
-
-            // ⚠️ 照单个晋升的收尾：晋升完要**关闭部队界面**（维护者实测要求）
-            try
-            {
-                MeritPanelManager.Close();
-                PartyScreenClosePatch.ForceClosePartyPresentation(false, false);
-            }
-            catch (Exception ex)
-            {
-                MeritModSubModule.LogError("[批量晋升] 关闭部队界面失败", ex);
-            }
         }
 
         private static string Describe(VeteranRecord r)

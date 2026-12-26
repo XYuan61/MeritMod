@@ -10,7 +10,7 @@ using TaleWorlds.ObjectSystem;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【兵种树读取】—— 2026-09-27 维护者要求：「读取角色兵种树，然后放他的兵种树士兵，而不依赖是否为贵族头人」。
+    /// 【兵种树读取】——  维护者要求：「读取角色兵种树，然后放他的兵种树士兵，而不依赖是否为贵族头人」。
     ///
     /// 目标：给定荣军院的**驻留头人**，找出**他自己兵种所在那条线的一级兵（线头）**，
     /// 由原生把它填进他的志愿兵池（`MeritVolunteerModel.GetBasicVolunteer`），之后交给原生按
@@ -47,7 +47,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 兵种 → 它那条线的**一级兵**（`IsBasicTroop` 的那个）。
         ///
-        /// ⭐ 2026-09-29 修（第一版在真数据上翻车）：升级图**不是一棵树，而是多父有向图** ——
+        /// ⭐  修（第一版在真数据上翻车）：升级图**不是一棵树，而是多父有向图** ——
         ///   原生的"支线入口"全都连到正规兵线上，实测（v1.4.8 + DLC）：
         ///     `villager_empire → imperial_recruit`、`looter → imperial_infantryman`、
         ///     `deserter → imperial_trained_infantryman`。
@@ -171,7 +171,7 @@ namespace MeritMod.Core
         /// 驻留头人的**兵种**。
         /// ⚠️ 必须走 `OriginalCharacter`：晋升时 `CharacterObject.CreateFrom` 会给英雄建独立副本并把副本
         ///    `StringId` 改写成 `squire_xxx` ⇒ 直接读 `hero.CharacterObject.StringId` 永远查不到兵种
-        ///    （本项目铁律，见 `内部资料` 英灵殿一节）。
+        ///    （本项目铁律，见 `内部开发规范` 英灵殿一节）。
         /// </summary>
         public static CharacterObject ResolveHeadmanTroop(Hero hero)
         {

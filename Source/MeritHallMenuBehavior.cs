@@ -70,7 +70,7 @@ namespace MeritMod.Core
         {
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, OnSessionLaunched);
             // 【清场】菜单**预初始化**（原生 init 之前）—— 每次进村庄菜单都先把标题还原成原生占位符。
-            // ⚠️ 为什么必须在这里也做一次（2026-09-17 修「进别的村庄也显示荣军院文案」）：
+            // ⚠️ 为什么必须在这里也做一次（ 修「进别的村庄也显示荣军院文案」）：
             //    `GameMenu` 实例与它 `GetText()` 返回的 `_defaultText` 都是**全局共享**的，
             //    我们写进去的荣军院文案是**永久改动**，全靠 AfterInit 还原；只要那一步有一次没跑到
             //    （触发时机/时序差异），上一个荣军院的文案就会留在下一个普通村庄上。
@@ -118,7 +118,7 @@ namespace MeritMod.Core
                 //    数据源 = **Settlement.Stash** —— 荣军院**自己的**库房。
                 //    ⚠️ 原生村庄从不用 Stash（只有城镇/城堡的「仓库」在用），所以这个库房天然属于荣军院；
                 //       荣军院生产出的物资会进这里（模块 B）。
-                //    ⚠️ 2026-09-15 修正：旧版这里拿的是 `Settlement.ItemRoster`（村民自己的库房）
+                //    ⚠️  修正：旧版这里拿的是 `Settlement.ItemRoster`（村民自己的库房）
                 //       并免费直接拿 —— 等于掏村民钱包，已作废；村民产出归村民，走下面的「查看村庄物资」。
                 starter.AddGameMenuOption(MenuId, "merit_hall_take", "打开荣军院贮藏处",
                     MeritHallTakeCondition, MeritHallTakeConsequence);
@@ -138,7 +138,7 @@ namespace MeritMod.Core
                 starter.AddGameMenuOption(MenuId, "merit_hall_garrison", "管理荣军院驻军",
                     MeritHallGarrisonCondition, MeritHallGarrisonConsequence);
 
-                // ②-4 荣军院护民队（2026-09-16，维护者要求放在驻军**下面**；原名「巡逻队」，同日改名）
+                // ②-4 荣军院护民队（，维护者要求放在驻军**下面**；原名「巡逻队」，同日改名）
                 //      与驻军同款的第二支自定义部队，专门用来「村民队伍出村时把兵拨过去护航，回村收回」。
                 //      ⚠️ 与驻军的区分靠 `MeritHallEscortService` 的双标记（名称 + baseSpeed），
                 //         `IsHallGarrison` 已排除护民队 ⇒ 粮草/军饷/拆队/场景巡逻都不会串味。
@@ -152,7 +152,7 @@ namespace MeritMod.Core
                 starter.AddGameMenuOption(MenuId, "merit_hall_upgrade", "扩建荣军院",
                     MeritHallUpgradeCondition, MeritHallUpgradeConsequence);
 
-                // ③-2 驻留角色管理（模块 C · 2026-10-15 由「头人管理」升级为**总入口**）
+                // ③-2 驻留角色管理（模块 C ·  由「头人管理」升级为**总入口**）
                 //     【维护者原话】「把头人管理改为驻留角色管理，现有的头人管理为 2 级面板内容，
                 //       同级加一个驻留管理。可以放入不占头人栏位的侍从。可以参与酒馆相关」
                 //     ⚠️ 菜单条目的**内部 id 仍是 `merit_hall_headman`** —— 它是注册用的稳定 id，
@@ -162,7 +162,7 @@ namespace MeritMod.Core
                 starter.AddGameMenuOption(MenuId, "merit_hall_headman", "驻留角色管理",
                     MeritHallHeadmanCondition, MeritHallHeadmanConsequence);
 
-                // ④ 荣军院调整（**子菜单**）：改名 / 撤销 / 搬迁 —— 2026-09-16 维护者要求归拢成一项，
+                // ④ 荣军院调整（**子菜单**）：改名 / 撤销 / 搬迁 ——  维护者要求归拢成一项，
                 //    免得村庄菜单被一堆荣军院选项撑爆。实现在独立文件 `MeritHallAdjustMenuBehavior.cs`。
                 starter.AddGameMenuOption(MenuId, "merit_hall_adjust_enter", "荣军院调整",
                     args =>
@@ -229,7 +229,7 @@ namespace MeritMod.Core
                 starter.AddGameMenuOption(TavernMenuId, "merit_hall_panel", "查看荣军院人手",
                     args => true, args => { MeritMod.UI.TavernPanelManager.Open(TaleWorlds.CampaignSystem.Settlements.Settlement.CurrentSettlement); });
 
-                // 【第四步】招募侍女（2026-09-27 维护者要求）：建一位**强制女性**的正式侍从，
+                // 【第四步】招募侍女（ 维护者要求）：建一位**强制女性**的正式侍从，
                 //    模板 = 本院村庄文化的基础平民兵，熟练度 = 下三路九项共 600（三档 50/30/20），
                 //    招完自动驻留本院并把岗位指派成「侍女」（酒馆场景里会站在 sp_tavern_wench）。
                 //    ⚠️ 每座荣军院**永久只能一位** ⇒ 招过之后选项**灰显 + tooltip 写明原因**（不是移除，让玩家看得见为什么点不了）。
@@ -241,7 +241,7 @@ namespace MeritMod.Core
                 starter.AddGameMenuOption(TavernMenuId, "merit_hall_tavern_back", "返回村庄",
                     args => true, args => { GameMenu.SwitchToMenu(MenuId); });
 
-                // ⭐ 【注册清单自证】2026-10-09 补：村庄菜单是"点开才看得见"的 ⇒ **新加的项在日志里原本零证据**，
+                // ⭐ 【注册清单自证】 补：村庄菜单是"点开才看得见"的 ⇒ **新加的项在日志里原本零证据**，
                 //   于是"没注册上"与"注册了但该条 condition 没通过"在日志里**同形**（改成「头人管理 / 分封给骑士」
                 //   那一轮就因此查不出到底挂上没）。这里把**本次实际注册了哪些项**一次列清 —— 验收先看这一行。
                 //   ⚠️ "已注册" ≠ "会显示"：每项还要各自过 condition（如「改造为荣军院」只在非荣军院村显示）。
@@ -368,7 +368,7 @@ namespace MeritMod.Core
                 try { if (tv != null) raw = tv.Value; } catch { }
                 try { if (tv != null) shown = tv.ToString(); } catch (Exception ex) { shown = "(解析异常:" + ex.Message + ")"; }
 
-                // ⚠️ 2026-10-19：菜单体检改走**永久级**（`LogInfo` ⇒ 同时进 rgl，不再只留在 `MeritMod.log` 调试级）。
+                // ⚠️ ：菜单体检改走**永久级**（`LogInfo` ⇒ 同时进 rgl，不再只留在 `MeritMod.log` 调试级）。
                 //    起因：真机崩溃那次，唯一能证明「菜单 init 在人不在村里时也跑起来了（`村庄=(null)`）」
                 //    的就是这几行体检行，而它们原来只看 rgl 根本看不到 ⇒ 白瞎了最好的证据。
                 MeritModSubModule.LogInfo(string.Format(
@@ -472,7 +472,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>执行改造：先弹窗让玩家自由命名，确认后再改造</summary>
-        // ══════════════════════ 分封给骑士（村庄菜单 · 2026-10-09 新增）══════════════════════
+        // ══════════════════════ 分封给骑士（村庄菜单 ·  新增）══════════════════════
 
         /// <summary>
         /// 条件：当前村庄可以用来**分封给见习骑士** ⇒ 显示「分封给骑士」。
@@ -528,7 +528,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>条件：是荣军院 → 显示「驻留角色管理」。
-        /// ⚠️ 2026-10-09 **放宽**：原来还要求"已经有一位驻留头人"，而新面板要能**把第一个人招进来**
+        /// ⚠️  **放宽**：原来还要求"已经有一位驻留头人"，而新面板要能**把第一个人招进来**
         ///   ⇒ 空院也必须能进（否则"第一次派驻"只能绕侍从对话，那正是维护者要消掉的繁琐）。
         /// </summary>
         private bool MeritHallHeadmanCondition(MenuCallbackArgs args)
@@ -545,10 +545,10 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 驻留角色管理（2026-10-15 由「头人管理」升级）：点开进**多层弹窗**，第 0 层给两个同级的二级面板 ——
+        /// 驻留角色管理（ 由「头人管理」升级）：点开进**多层弹窗**，第 0 层给两个同级的二级面板 ——
         ///   · **头人管理**（原第 0 层那三件事，一字未改）：选派侍从 / 切换头人身份 / 离开·召回；
         ///   · **驻留管理**（新）：**不占头人栏位**的岗位人员 —— 派岗位 / 改派酒馆岗位 / 召回。
-        /// 【为什么加第二项】维护者 2026-10-15：「可以放入不占头人栏位的侍从。可以参与酒馆相关」——
+        /// 【为什么加第二项】维护者 ：「可以放入不占头人栏位的侍从。可以参与酒馆相关」——
         ///   解耦后"头人"与"岗位人员"是两回事，原来只有一个入口 ⇒ 岗位人员没有自己的管理入口。
         /// ⚠️ 全部实现在独立文件 `MeritHallHeadmanManageUI`；**本方法只负责转调** ——
         ///   真正的状态写入仍全部走唯一出口：头人 `Station` / `Recall` / `SetHeadmanIdentity`，
@@ -568,7 +568,7 @@ namespace MeritMod.Core
             }
         }
 
-        // 【2026-10-09 搬迁】原私有方法 `ToggleHeadmanIdentity` 已**删除** ——
+        // 【 搬迁】原私有方法 `ToggleHeadmanIdentity` 已**删除** ——
         //   它的贵族栏位校验 / 赋值 / 日志 / 屏幕提示**全部搬进唯一出口**
         //   `MeritHallStationService.SetHeadmanIdentity(hero, hall, asNoble, out reason)`。
         //   ⚠️ **别再在菜单或别处重写一份** —— 那正是本次要治的病：
@@ -871,7 +871,7 @@ namespace MeritMod.Core
 
                 if (isHall)
                 {
-                    // ⚠️ 2026-09-15：荣军院菜单里的原生「买产品」（中文显示为「购买给养」，交易型）
+                    // ⚠️ ：荣军院菜单里的原生「买产品」（中文显示为「购买给养」，交易型）
                     //    由我们的「查看村庄物资」（**存取型**）取代 ⇒ 整项隐掉。
                     opt.OnCondition = HallTradeHiddenCondition;
                 }
@@ -920,7 +920,7 @@ namespace MeritMod.Core
         }
 
         // ==================== 选项：搬迁（批2 · 两段式）====================
-        // ⚠️ 2026-09-16 搬迁被拆到两处，改逻辑时别只改一边：
+        // ⚠️  搬迁被拆到两处，改逻辑时别只改一边：
         //   · **发起段**（记下搬迁源 / 取消搬迁）→ 已收进「荣军院调整」子菜单
         //     （`MeritHallAdjustMenuBehavior` 的 `mh_adjust_move_begin` / `mh_adjust_move_cancel`）；
         //     本类的 MoveBegin* / MoveCancel* **不再注册**，仅作参考保留。
@@ -1470,7 +1470,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 召唤后**立刻**开对话（英灵先开口说"我从英灵殿回来了"）。
         ///
-        /// ⚠️ 2026-09-19 改：**原来这里直接调 `CampaignMapConversation.OpenConversation`，在定居点里是坏的**
+        /// ⚠️  改：**原来这里直接调 `CampaignMapConversation.OpenConversation`，在定居点里是坏的**
         ///   —— 那个 API 只在大地图可用（见 `SquireReportOpener.TryOpenConversationWithHeroInParty` 的注释），
         ///   而英灵殿菜单本来就是**村庄菜单**里的子菜单 ⇒ 这条调用必然 NRE（被 try-catch 吞掉，玩家毫无感知）。
         ///   现统一走 `SquireReportOpener.TryOpenConversationWithHeroInParty`（原生双分支：定居点走 location mission、
@@ -1566,7 +1566,7 @@ namespace MeritMod.Core
         /// PlayerTownVisitCampaignBehavior.game_menu_settlement_leave_on_consequence
         /// （反编译源码 v1.4 第 1054-1068 行 / v1.3 同签名同语义）。
         ///
-        /// ⚠️ 教训（2026-09-13 实测踩过）：**绝不能**用 GameMenu.ExitToLast() 离开据点。
+        /// ⚠️ 教训（ 实测踩过）：**绝不能**用 GameMenu.ExitToLast() 离开据点。
         ///    那只切换菜单，玩家部队仍停在据点内、PlayerEncounter 也没结束 → 表现就是
         ///    "人在村里出不来"。真正的离开必须：挪到城门口 → LeaveSettlement() → Finish()。
         ///

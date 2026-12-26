@@ -165,7 +165,7 @@ namespace MeritMod
                 _buildRevision, _targets.Count));
         }
 
-        // ⛔ 2026-10-15：原来这里有一段「在地面上画 3D 亮黄圆盘 + 光柱」的 `CreateCenterMarker` / `AddPillar`，
+        // ⛔ ：原来这里有一段「在地面上画 3D 亮黄圆盘 + 光柱」的 `CreateCenterMarker` / `AddPillar`，
         //   **已整体删除** —— 维护者实测「因为地形问题容易被遮盖」。
         //   3D 实体参与深度测试 ⇒ 斜视角下会被山体/丘陵挡住；改成在**标签 prefab** 里画一个
         //   亮黄十字准星（Gauntlet UI 覆盖层，渲染在 3D 场景**之后** ⇒ 永远不被地形遮挡）。
@@ -177,7 +177,7 @@ namespace MeritMod
         /// <summary>
         /// 找王国的「名字锚点」。
         ///
-        /// ⚠️⚠️ 2026-10-15 **重写**（由运行日志实证驱动，不是拍脑袋）：
+        /// ⚠️⚠️  **重写**（由运行日志实证驱动，不是拍脑袋）：
         ///   旧算法 = **最大化「到外国最近定居点的距离」**（`DistanceToForeignSite`）——
         ///   它一路往国土最深处钻，而**没有任何一项把它拉向本国定居点** ⇒ 实测 9 个王国里 5 个出问题：
         ///     · 落点在**不可通行**地形上（日志 `可通行=False`）；
@@ -336,7 +336,7 @@ namespace MeritMod
         private void UpdateLabels()
         {
             MeritModSettings settings = MeritModSettings.Instance;
-            // ⭐ 2026-10-15 维护者定案：MCM「大地图显示区域划分」= 整个视图的总开关（不再只管国家名称）。
+            // ⭐  维护者定案：MCM「大地图显示区域划分」= 整个视图的总开关（不再只管国家名称）。
             //   `settings == null` 暂时读不到配置时**保持显示**（与 `SettlementPatrolRangeMapView` 同口径）。
             bool masterOn = settings == null || settings.MapKingdomLabelsEnabled;
             if (!masterOn)

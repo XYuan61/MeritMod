@@ -6,7 +6,7 @@ using TaleWorlds.CampaignSystem.Settlements;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【村庄归附 · 大地图号牌刷新】（2026-10-24 晚·十二 维护者真机反馈后的 UI 修复）
+    /// 【村庄归附 · 大地图号牌刷新】（ 晚·十二 维护者真机反馈后的 UI 修复）
     ///
     /// 【维护者原话】「这次触发占领后，大地图号牌没刷新，目前是标红敌对关系，不过功能是正常的，属于 ui 问题。」
     ///

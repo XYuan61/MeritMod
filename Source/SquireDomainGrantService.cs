@@ -7,10 +7,10 @@ using TaleWorlds.CampaignSystem.Settlements;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【传奇骑士 · 领地级分封与剥夺】（⭐ 2026-10-18 **计划书 T7**，依据 `内部资料` §四 T7）
+    /// 【传奇骑士 · 领地级分封与剥夺】（⭐  **计划书 T7**，依据 `_计划书_侍从体系2.0改造.md` §四 T7）
     ///
     /// 维护者原话：「直到传奇骑士，**接受领地级别分封**，方式和**原版同伴一样**，不过按照中央集权的设想，
-    ///   **也可以随时剥夺**。」＋ 2026-10-18 补充：「**剥夺不扣关系**」。
+    ///   **也可以随时剥夺**。」＋  补充：「**剥夺不扣关系**」。
     ///
     /// 【两条范式，别混】
     ///   · **村庄级 = 骑士领**：只把村庄**绑在家族身上**（`Clan.SetInitialHomeSettlement`），**主权不变**；
@@ -18,10 +18,11 @@ namespace MeritMod.Core
     ///   · **领地级（城镇/城堡）= 本服务**：**真的转移主权**（`ChangeOwnerOfSettlementAction.ApplyByGift`，
     ///     与原生"同伴分封"**同一个动作**），所以**必须落档**才知道该剥夺谁 ⇒ `VassalClanRecord.DomainSettlementIds`。
     ///
-    /// 【为什么不用改任何拦截补丁】（2026-10-18 核查）
-    ///   · `VassalNativeFiefBlockPatch` 拦的是原生「同伴→领主」**对话条件**，不是 `ApplyByGift` 本身；
-    ///   · `VassalSettlementGrantBlockPatch` 只挂 `ApplyByKingDecision`，不拦 `ApplyByGift`；
-    ///   ⇒ 本服务直接调 `ApplyByGift` **不会被任何补丁拦住**，也**不需要**改动那两条补丁。
+    /// 【拦截补丁现状】（维护者定）
+    ///   · 原 `VassalNativeFiefBlockPatch`（拦原生「同伴→领主」对话条件）**已退役删除** ——
+    ///     恢复原版同伴的分封；本服务直接调 `ApplyByGift` 本来就不受它影响；
+    ///   · `VassalSettlementGrantBlockPatch` 仍只挂 `ApplyByKingDecision`，不拦 `ApplyByGift`；
+    ///   ⇒ 本服务直接调 `ApplyByGift` **不会被任何补丁拦住**。
     ///
     /// 【唯一的写入口】`GrantDomain` / `RevokeDomain` —— ⛔ 不许别处直接调 `ApplyByGift`。
     /// </summary>
@@ -496,7 +497,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// ⭐ **剥夺领地（唯一写入口）**：把据点主权交回**玩家家族** + 清档 + 日志。
-        /// ⚠️ **不扣关系**（维护者 2026-10-18 定；与骑士领"收回封地"的调动语义一致）。
+        /// ⚠️ **不扣关系**（维护者  定；与骑士领"收回封地"的调动语义一致）。
         /// </summary>
         public static bool RevokeDomain(Settlement s, out string detail)
         {

@@ -9,7 +9,7 @@ namespace MeritMod.Core
     /// <summary>
     /// 一名友军身上**最终生效**的光环加成（由 `MeritCombatRoleAuraBehavior` 每秒重算，由 `MeritAgentStatPatches` 读取后叠加）。
     ///
-    /// ⭐ 【叠加规则（2026-09-26 维护者拍板定稿）】**同一属性只取最强的那一条，不叠加**：
+    /// ⭐ 【叠加规则（ 维护者拍板定稿）】**同一属性只取最强的那一条，不叠加**：
     ///   编队里 1 个还是 12 个同类战斗职位，效果**完全一样**（`Accumulate` 里逐属性取最优，乘算项取更优的一侧）。
     ///   ⚠️ 为什么必须这样：旧实现是"同类相加 / 相乘"，模拟过 12 个同类同队的极端情形 ——
     ///     速度能到 ×192、固定减伤 −132（对普通部队**完全免疫**）、散布 ×1e-12 ⇒ 直接无敌。（减伤后来已改成"加血量"，见下）
@@ -29,7 +29,7 @@ namespace MeritMod.Core
         /// <summary>装填速度乘算</summary>
         public float ReloadMult = 1f;
         /// <summary>
-        /// 【血量上限加成】该单位血量上限 +N（护佑者战斗职位；维护者 2026-09-26 定：**基础 5 点 × 战功档**）。
+        /// 【血量上限加成】该单位血量上限 +N（护佑者战斗职位；维护者  定：**基础 5 点 × 战功档**）。
         /// ⚠️ 血量**不在** `AgentDrivenProperties` 里（那 98 个字段没有 MaxHealth）⇒ 由 `MeritAgentStatPatches`
         ///   直接写 `Agent.BaseHealthLimit` / `HealthLimit`（**只补增量**，详见那里的 `ApplyHealthBonus`）。
         /// ⚠️ 为什么把"固定减伤"换成"加血"：减伤是**把伤害抹成 0**，战功一高就"打不死"（模拟过：3 万战功 ⇒ 减伤 31
@@ -37,7 +37,7 @@ namespace MeritMod.Core
         /// </summary>
         public float HealthAdd;
         /// <summary>
-        /// 【骑乘速度乘算】掠袭者战斗职位（维护者 2026-09-27 加）：**马速与起步加速** 各乘一次（1 = 无加成）。
+        /// 【骑乘速度乘算】掠袭者战斗职位（维护者  加）：**马速与起步加速** 各乘一次（1 = 无加成）。
         /// ⚠️ 马速在 `AgentDrivenProperties` 里是**独立字段** `MountSpeed`（`DrivenProperty.MountSpeed = 93`）
         ///   与 `MountDashAccelerationMultiplier` —— 和步兵用的 `MaxSpeedMultiplier` **不是一回事**
         ///   （骑乘时移动主要由马决定，`MaxSpeedMultiplier` 能不能传导到马速属 native 行为、无法从反编译证明）。
@@ -191,7 +191,7 @@ namespace MeritMod.Core
                 if (cfg == null || cfg.MeritCombatRoleAuraEnabled)
                 {
                     MeritAgentStatPatches.Attach();
-                // ⛔ `MeritFlatDamageReductionPatch` **已停用**（2026-09-26 维护者把护佑者从"固定减伤"改成"加血量上限"）
+                // ⛔ `MeritFlatDamageReductionPatch` **已停用**（ 维护者把护佑者从"固定减伤"改成"加血量上限"）
                 //    —— 文件保留不删（静默归档），这里不再挂它。
                 }
                 else
@@ -225,7 +225,7 @@ namespace MeritMod.Core
                     MeritModSubModule.LogError("职位标记层：驱动异常", ex);
                 }
 
-                // ② ⛔ **已停用（维护者 2026-09-26 拍板）**：不再去改原生那块"友军旗帜牌"的边框贴图
+                // ② ⛔ **已停用（维护者  拍板）**：不再去改原生那块"友军旗帜牌"的边框贴图
                 //    （`MeritVeteranLabelPlate` 那条路：换 `DiffuseMap2` 试了两轮，黑边始终没变金）
                 //    ⇒ 老兵标记改走"**绿点/金点**"（`MeritVeteranMarkerProvider` + `MeritSpriteLoader` 的样式负责）。
                 //    代码保留在 `MeritVeteranLabelPlate.cs`（含"原生贴图文字图诊断"），需要时再启用。
@@ -325,7 +325,7 @@ namespace MeritMod.Core
                 Mission mission = Mission.Current;
                 if (auraOn && scale > 0f && mission != null)
                 {
-                    // ⭐【范围：按编队生效】（维护者 2026-09-26："就类似队长那种，只在一个队伍生效"）
+                    // ⭐【范围：按编队生效】（维护者 ："就类似队长那种，只在一个队伍生效"）
                     //   每位带衔老兵把加成并进**他自己所在的那个编队**（`veteran.Formation`）；
                     //   同编队里多个老兵 ⇒ **同一属性取最强、不叠加**；**「只加本人」的种类（`kind.SelfOnly`：战狂 / 冠军 / 神选）只加在自己一个人身上**、不发给编队。
                     //   ⚠️ 这类人**照旧吃编队里其他老兵的光环**（他的自加成与编队加成在他身上叠加）。
@@ -337,6 +337,8 @@ namespace MeritMod.Core
                         Agent veteran = kv.Key;
                         VeteranRecord rec = kv.Value;
                         if (veteran == null || !veteran.IsActive() || rec == null) continue;
+                        // ：战斗职位只属于亲兵团；侍从/普通士兵即使有残留字段也不生效
+                        if (!rec.IsRetainer || rec.IsPromoted) continue;
 
                         MeritCombatRoleKind kind = MeritCombatRoleData.Find(rec.TitleKindId);
                         if (kind == null) continue;      // 未任命的老兵只挂标记、不给光环
@@ -439,7 +441,7 @@ namespace MeritMod.Core
             _previous.Clear();
             foreach (KeyValuePair<Agent, MeritCombatRoleBuff> kv in next) _previous[kv.Key] = kv.Value;
 
-            // ⚠️ 日志降噪（2026-09-26 维护者反馈"每秒刷一行太吵"）：覆盖人数每帧都在抖（20→21→20…），
+            // ⚠️ 日志降噪（ 维护者反馈"每秒刷一行太吵"）：覆盖人数每帧都在抖（20→21→20…），
             //    所以**只在"带衔老兵数变化"或"距上次 ≥10 秒"时**打一行，其余静默
             bool titledChanged = titled != _lastLoggedTitled;
             int nowTick = Environment.TickCount;
@@ -482,7 +484,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// ⭐ 随战功分档（维护者 2026-09-26 拍板）：**每 1000 战功，效果再 +100%**（加法，不是翻番）。
+        /// ⭐ 随战功分档（维护者  拍板）：**每 1000 战功，效果再 +100%**（加法，不是翻番）。
         ///   ⇒ 0 战功 = 1 倍（基础值）、1000 = 2 倍、2000 = 3 倍、3000 = 4 倍……**不封顶**。
         /// </summary>
         public static int TierFactor(VeteranRecord rec)
@@ -494,7 +496,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 把一条加成**并进**目标 —— ⭐ **同一属性取最强，不叠加**（维护者 2026-09-26 拍板）。
+        /// 把一条加成**并进**目标 —— ⭐ **同一属性取最强，不叠加**（维护者  拍板）。
         ///   · 乘算项：取"对单位更有利"的一侧（移速/装填取更大，散布取更小）；
         ///   · 加算项：取更大的一方。
         ///   ⇒ 编队里 N 个同类战斗职位 = **只按最强的那一个算**；不同属性互不干扰，照旧各自生效。
@@ -596,7 +598,7 @@ namespace MeritMod.Core
             {
                 buff.MeleeDamageAdd += 0.10f * f;
             }
-            else if (kind == MeritCombatRoleData.Bulwark)         // 盔甲工匠：**四部位各 +1 × 战功档**（维护者 2026-09-26："+5 改为 +1"）
+            else if (kind == MeritCombatRoleData.Bulwark)         // 盔甲工匠：**四部位各 +1 × 战功档**（维护者 ："+5 改为 +1"）
             {
                 buff.ArmorAdd += 1f * f;
             }
@@ -607,11 +609,11 @@ namespace MeritMod.Core
                 buff.AccuracyMult *= acc;
                 buff.ReloadMult *= 1f + 0.10f * f;
             }
-            else if (kind == MeritCombatRoleData.Inspire)         // 护佑者（id 仍是 inspire）：**血量上限 +5 × 战功档**（维护者 2026-09-26："改为加 5 血量，这样就不是无敌了"）
+            else if (kind == MeritCombatRoleData.Inspire)         // 护佑者（id 仍是 inspire）：**血量上限 +5 × 战功档**（维护者 ："改为加 5 血量，这样就不是无敌了"）
             {
                 buff.HealthAdd += 5f * f;
             }
-            else if (kind == MeritCombatRoleData.Raider)          // 掠袭者（raider）：**骑乘速度 ×(1 + 5% × 战功档)**（维护者 2026-09-27："加一个掠袭者来增加骑兵速度"）
+            else if (kind == MeritCombatRoleData.Raider)          // 掠袭者（raider）：**骑乘速度 ×(1 + 5% × 战功档)**（维护者 ："加一个掠袭者来增加骑兵速度"）
             {
                 buff.MountSpeedMult *= 1f + 0.05f * f;
             }

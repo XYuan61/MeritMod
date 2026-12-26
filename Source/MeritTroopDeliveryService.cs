@@ -14,7 +14,7 @@ using TaleWorlds.Localization;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【荣军院送兵队】（2026-10-15 维护者定案）—— 「远程放兵」不再原地开原生部队界面把兵瞬间挪过去，
+    /// 【荣军院送兵队】（ 维护者定案）—— 「远程放兵」不再原地开原生部队界面把兵瞬间挪过去，
     /// 改成**和押送车队同一个形态**：建一支**临时部队**，玩家把兵装进去，它开到荣军院再卸兵、然后解散。
     ///
     /// 【维护者原话】「远程放兵尝试做成和护民队一样，建立一个临时部队送兵」。
@@ -62,7 +62,7 @@ namespace MeritMod.Core
         private const float ArriveRadius = 6f;
 
         /// <summary>
-        /// 【移速】送兵队的固定移速（维护者 2026-10-15 定：**固定 5，不做 MCM 滑块**）。
+        /// 【移速】送兵队的固定移速（维护者  定：**固定 5，不做 MCM 滑块**）。
         ///
         /// <para>**为什么需要它**：送兵队是 `CustomPartyComponent` 建的无队长自定义队，
         /// `customPartyBaseSpeed` 给的是**哨兵值**（0.0003f / 0.0004f）而不是真实速度 ⇒
@@ -219,7 +219,7 @@ namespace MeritMod.Core
                 try { party.Ai.DisableAi(); } catch { }
                 try { party.Aggressiveness = 0f; } catch { }
 
-                // ⭐ 2026-10-15：家徽设为**玩家家族旗**。
+                // ⭐ ：家徽设为**玩家家族旗**。
                 //   ⚠️ 不设的话 `MobileParty.Banner` 会落到 `MapFaction.Banner`，玩家入国后就是**王国旗**
                 //     （`CustomPartyComponent.GetDefaultComponentBanner()` 硬返回 null，见 `MeritPartySelfProtection`）。
                 MeritPartySelfProtection.ApplyClanBanner(party);
@@ -414,7 +414,7 @@ namespace MeritMod.Core
             try
             {
                 if (party.CurrentSettlement == hall) return true;
-                // ⚠️ 2026-10-15 实测补：维护者报「送兵队进了附近城堡就不动了」—— 荣军院村往往紧挨它所属的
+                // ⚠️  实测补：维护者报「送兵队进了附近城堡就不动了」—— 荣军院村往往紧挨它所属的
                 //   城堡/城镇，队伍可能停进**绑定聚落**而不是村本体 ⇒ 只认 `CurrentSettlement == hall`
                 //   会永远判不到达。这里把「村本人 / 它的绑定城堡或城镇 / 离村门够近」都算到位。
                 try
@@ -431,7 +431,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 给送兵队下「去荣军院村」的指令（**唯一出口**）。
         ///
-        /// ⚠️⚠️ 2026-10-15 日志实证：维护者报「出来的队伍跑到最近的定居点就不动了」，
+        /// ⚠️⚠️  日志实证：维护者报「出来的队伍跑到最近的定居点就不动了」，
         ///   心跳显示 `目标聚落=town_A2、当前聚落=town_A2、离村门=348.9` ——
         ///   **我们下的目标 `castle_village_EW2_2` 被原生 AI 改成了别处的城镇**，队伍进那座城就停住。
         ///   两道修正：

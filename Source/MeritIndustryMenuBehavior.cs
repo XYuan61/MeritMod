@@ -35,7 +35,7 @@ namespace MeritMod.Core
         {
             try
             {
-                // 【2026-09-16 改版】原来是「建造」「拆除」两个原生弹窗；
+                // 【 改版】原来是「建造」「拆除」两个原生弹窗；
                 // 现在改成**一个入口打开正式面板**（左右两栏 + 选中 + 底部按钮），
                 // 见 `MeritIndustryPanelManager` 与母本 `PrefabTemplates\Panels\MeritIndustryPanel.*.xml`。
                 // ⚠️ 下面两个弹窗项的代码**保留**（万一面板出问题可以快速切回来），只是不再注册。

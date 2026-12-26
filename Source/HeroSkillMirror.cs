@@ -10,7 +10,7 @@ using TaleWorlds.ObjectSystem;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【熟练度镜像】（2026-09-25 新增，勿回退）
+    /// 【熟练度镜像】（ 新增，勿回退）
     ///
     /// ⚠️⚠️ **原生英雄身上有两份熟练度，界面读的往往不是我们写的那一份**：
     ///   ① `Hero._heroSkills`（`Hero.GetSkillValue`）—— **游戏真正口径**（升级 / AI / 加点 / 学习率都走它）。
@@ -84,7 +84,7 @@ namespace MeritMod.Core
                 MBCharacterSkills clone = FindOrCreateClone(hero, template);
                 if (clone == null || clone.Skills == null) { detail = "克隆技能表失败"; return false; }
 
-                // ⭐⭐【按 StringId 归一】（2026-09-25 第二轮修）——
+                // ⭐⭐【按 StringId 归一】（ 第二轮修）——
                 //   ⚠️ 事故现场：明明 `还原技能：成功 18 项` + `熟练度校验 18/18 一致`，可紧接着的镜像却只看到
                 //     `非零 8 项｜与兵种模板不同 0 项` ⇒ 说明**读的时候用到的 SkillObject 实例
                 //     和写进去的那批不是同一批**（`PropertyOwner` 的字典是**按对象引用**做键的，
@@ -366,7 +366,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// ⭐⭐【游戏口径查找】（2026-09-25 第二轮修，**这是本次真正的根因修复**）
+        /// ⭐⭐【游戏口径查找】（ 第二轮修，**这是本次真正的根因修复**）
         /// 同一个 StringId 的技能在内存里可能存在**两批实例**：
         ///   · **对象管理器那批** —— `Campaign.Current.AllSkills`（= `Skills.All`），
         ///     **原生代码与界面读的就是它**（`HeroDeveloper` / 悬停提示 `TooltipRefresherCollection:438`）；

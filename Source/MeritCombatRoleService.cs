@@ -17,9 +17,9 @@ namespace MeritMod.Core
     /// </summary>
     public static class MeritCombatRoleService
     {
-        // ── ⭐ 职位名额（维护者 2026-09-26 拍板）：**上限 = 2 × 家族等级**（等级 0~6 ⇒ 0~12 个）──
+        // ── ⭐ 职位名额（维护者  拍板）：**上限 = 2 × 家族等级**（等级 0~6 ⇒ 0~12 个）──
         //    · 名额数「**还活着的持有职位者**」（`CountTitledActive`）：**在役老兵 + 已晋升的侍从**都算
-        //      （2026-09-26 维护者第二批拍板：侍从**继承**晋升前的战斗职位、**照常生效**、**照旧吃这个名额**）；
+        //      （ 维护者第二批拍板：侍从**继承**晋升前的战斗职位、**照常生效**、**照旧吃这个名额**）；
         //      阵亡/失能的**不占名额**（`SyncPromotedSquires` 会跟着绑定英雄把档案标死）。
         //    · **只挡新增，已授的一个都不撤**（与荣军院护民队"超编不裁现役"同一个口径）。
         public const int TitleCapPerClanTier = 2;
@@ -54,6 +54,18 @@ namespace MeritMod.Core
             {
                 if (record == null || kind == null) return false;
                 if (!MeritCombatRoleData.IsValidId(kind.Id)) return false;
+
+                // 【 新机制】战斗职位是亲兵团专属：只有未晋升的在役亲兵可以任职。
+                if (!record.IsRetainer || record.IsPromoted)
+                {
+                    LastGrantReject = "战斗职位只属于亲兵团：只有未晋升的在役亲兵可以任职（侍从/普通士兵没有职位）";
+                    return false;
+                }
+                if (!record.IsAlive)
+                {
+                    LastGrantReject = "已阵亡的亲兵不能再任命战斗职位";
+                    return false;
+                }
 
                 // ⭐ 名额判定：只对"**还没战斗职位**"的档案卡（换战斗职位 / 重新授不额外占名额）
                 if (string.IsNullOrEmpty(record.TitleKindId))
@@ -127,9 +139,11 @@ namespace MeritMod.Core
                 return false;
             }
 
-            if (record.IsPromoted && !allowPromoted)
+            // 【 新机制】战斗职位是亲兵团专属；allowPromoted 参数保留只为兼容旧调用方，不再放行侍从。
+            _ = allowPromoted;
+            if (!record.IsRetainer || record.IsPromoted)
             {
-                reason = "已晋升为侍从的档案请在「侍从档案」面板里改";
+                reason = "战斗职位只属于亲兵团：只有未晋升的在役亲兵可以任职";
                 return false;
             }
 
@@ -163,7 +177,7 @@ namespace MeritMod.Core
                 for (int i = 0; i < all.Count; i++)
                 {
                     VeteranRecord v = all[i];
-                    if (v == null || !v.IsAlive || v.IsPromoted) continue;
+                    if (v == null || !v.IsAlive || v.IsPromoted || !v.IsRetainer) continue;
                     if (v.LocationId != MeritDataManager.PlayerPartyLocation) continue;
                     scanned++;
 
@@ -180,7 +194,7 @@ namespace MeritMod.Core
                 }
 
                 MeritDebug.Log("职位", string.Format(
-                    "[职位] 测试任命完成：主队在役老兵 {0} 位 ⇒ 任命 {1} 位（{2}）；名额上限 {3}（家族等级 {4} × 2）{5}",
+                    "[职位] 测试任命完成：主队在役亲兵 {0} 位 ⇒ 任命 {1} 位（{2}）；名额上限 {3}（家族等级 {4} × 2）{5}",
                     scanned, changed, DescribeKindCounts(byKind), GetTitleCap(), GetClanTier(),
                     string.IsNullOrEmpty(LastGrantReject) ? "" : "；已停手：" + LastGrantReject));
             }
@@ -233,9 +247,8 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// **占职位名额的人数** = 已任命且**还活着**的档案：**在役老兵 + 已晋升的侍从**（MCM 提示 / 授勋判定 / 日志用）。
-        /// ⚠️ 2026-09-26 维护者拍板：侍从继承晋升前的战斗职位、照常生效 ⇒ **也照旧吃这个名额**；
-        ///    阵亡/失能（`IsAlive == false`）的**不占**（腾出名额）。
+        /// **占职位名额的人数** = 已任命且**还活着**的**在役亲兵**（唯一能持有战斗职位的等级）。
+        /// 阵亡/已晋升侍从/普通士兵都不占名额；名额上限仍是 2 × 家族等级。
         /// </summary>
         public static int CountTitledActive()
         {
@@ -247,7 +260,7 @@ namespace MeritMod.Core
                 for (int i = 0; i < all.Count; i++)
                 {
                     VeteranRecord v = all[i];
-                    if (v == null || !v.IsAlive) continue;
+                    if (v == null || !v.IsAlive || !v.IsRetainer || v.IsPromoted) continue;
                     if (string.IsNullOrEmpty(v.TitleKindId)) continue;
                     n++;
                 }
@@ -256,7 +269,36 @@ namespace MeritMod.Core
             return n;
         }
 
-        // ───────────────────────── 日志用的「人话」描述（2026-09-25：维护者要求日志可读） ─────────────────────────
+        /// <summary>
+        /// 存档兼容清理（ 新机制）：清掉所有「非在役亲兵」身上的战斗职位
+        /// （已晋升侍从 / 普通士兵 / 阵亡）。读档与开新档各跑一次；只改 TitleKindId，不写履历。
+        /// </summary>
+        public static int ClearRolesNotRetainer()
+        {
+            int changed = 0;
+            try
+            {
+                List<VeteranRecord> all = MeritDataManager.Veterans;
+                if (all == null) return 0;
+                for (int i = 0; i < all.Count; i++)
+                {
+                    VeteranRecord v = all[i];
+                    if (v == null || string.IsNullOrEmpty(v.TitleKindId)) continue;
+                    if (v.IsRetainer && !v.IsPromoted && v.IsAlive) continue;
+                    v.TitleKindId = null;
+                    changed++;
+                }
+                if (changed > 0)
+                {
+                    MeritDebug.Log("职位", string.Format(
+                        "[职位] 新机制清理：已收回 {0} 个非亲兵战斗职位（侍从收回 / 普通士兵无职位 / 阵亡清理）", changed));
+                }
+            }
+            catch (Exception ex) { MeritModSubModule.LogError("战斗职位：清理非亲兵职位异常", ex); }
+            return changed;
+        }
+
+        // ───────────────────────── 日志用的「人话」描述（：维护者要求日志可读） ─────────────────────────
         // ⚠️ 规矩：日志一律给**人能直接读懂的东西**（中文兵种名 / 战斗职位 / 称号 / 角色名），
         //    不要把 `imp_heavy_infantry` 这种内部 id 直接甩出来 —— 出问题时维护者一眼看不出是谁。
 

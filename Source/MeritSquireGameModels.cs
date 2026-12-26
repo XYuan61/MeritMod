@@ -30,7 +30,7 @@ namespace MeritMod.Core
     /// 原生签名见 DefaultClanTierModel.cs:117。
     /// </summary>
     /// <summary>
-    /// 荣军院头人的**兵源与练兵**（原模块 C / E-2）—— 2026-09-27 维护者改口径后的三条：
+    /// 荣军院头人的**兵源与练兵**（原模块 C / E-2）——  维护者改口径后的三条：
     ///   ① 池子的兵 = **驻留头人自己兵种树的一级兵**（不再看院等级、不再看贵族标记，见 `GetBasicVolunteer`）；
     ///   ② 练兵速度 = 每个**贵族头人** +100%（1 / 2 / 3 个 ⇒ 2 / 3 / 4 倍，见 `GetDailyVolunteerProductionProbability`）；
     ///   ③ **解除原生 T4 上限**（见 `MaxVolunteerTier`）。
@@ -124,7 +124,7 @@ namespace MeritMod.Core
                 if (settlement == null || settlement.Village == null) return result;
 
                 int nobles = MeritHallManager.CountNobleHeadmen(settlement);
-                // 2026-09-27 维护者定：「每个（贵族）头人加一倍」⇒ 1 个 2×、2 个 3×、3 个 4×（原为每人 +10%）。
+                //  维护者定：「每个（贵族）头人加一倍」⇒ 1 个 2×、2 个 3×、3 个 4×（原为每人 +10%）。
                 // 这个概率就是原生每天"这一格有没有机会填 / 往上升"的判据（`RecruitmentCampaignBehavior.cs:231`）
                 // ⇒ 也就是维护者说的"练兵速度"。**只算贵族头人**；数值证据看每日那行
                 // `[荣军院] 兵源口径（院等级 N）：… 贵族 Y ⇒ 练兵×{1+Y}`（`MeritTroopTreeService.LogDailySourceSummary`）。
@@ -162,13 +162,13 @@ namespace MeritMod.Core
 
         /// <summary>
         /// <summary>
-        /// 【兵种树兵源】2026-09-27 维护者改口径 —— **所有等级的荣军院、所有驻留头人（不再看贵族标记）**，
+        /// 【兵种树兵源】 维护者改口径 —— **所有等级的荣军院、所有驻留头人（不再看贵族标记）**，
         /// 池子里的兵一律换成「**他本人兵种那条线的一级兵**」，再交给原生按 `UpgradeTargets` 逐级往上练。
         ///
         /// 维护者原话：「读取角色兵种树，然后放他的兵种树士兵，而不依赖是否为贵族头人」+
         ///           「刷新后按原生填为一级兵，然后像原生一样由头人增益作用下升级到更高级别」。
         /// ⚠️ 生效时机：`GetBasicVolunteer` 全项目只在 `RecruitmentCampaignBehavior.cs:228` 一处被调用
-        ///   （**权贵志愿兵池填空槽**时）⇒ 老档里已经躺着的旧兵**不动**（维护者 2026-09-27 定），
+        ///   （**权贵志愿兵池填空槽**时）⇒ 老档里已经躺着的旧兵**不动**（维护者  定），
         ///   只有被招空 / 新刷出来的格子才走新口径。
         /// ⚠️ 取不到兵种树（雇佣兵 / 民兵这类没标一级兵的线）⇒ 回退原生，不崩、不猜。
         /// </summary>
@@ -189,7 +189,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 【解除 T4 上限】原生 `DefaultVolunteerModel.MaxVolunteerTier =&gt; 4`，全项目只被
         /// `RecruitmentCampaignBehavior.cs:241` 读（"池子里的兵还能不能继续往上升"）。
-        /// 维护者 2026-09-27 拍板**全局解除**（已知连带影响：全世界权贵的池子也会慢慢爬到 T5/T6）
+        /// 维护者  拍板**全局解除**（已知连带影响：全世界权贵的池子也会慢慢爬到 T5/T6）
         /// ⇒ 改成 6（= `CharacterStatsModel.MaxCharacterTier`）：T5 还能升到 T6，T6 自然停。
         /// </summary>
         public override int MaxVolunteerTier
@@ -209,7 +209,7 @@ namespace MeritMod.Core
         ///   所以先用 `CurrentSettlement?.Village != null` 挡掉绝大多数（城镇/城堡权贵、无据点英雄）。
         /// </summary>
         /// <summary>
-        /// 这个英雄是不是「**我们荣军院的驻留头人**」—— **不判院等级、不判贵族标记**（维护者 2026-09-27 定）。
+        /// 这个英雄是不是「**我们荣军院的驻留头人**」—— **不判院等级、不判贵族标记**（维护者  定）。
         /// ⚠️ 用 `GetStationedHeadmen`（而不是裸 `IsHallHeadman`）才能一起排除：
         ///    · 「正在当值的侍女」（她不是头人，`GetStationedHeadmen` 已跳过）；
         ///    · 只是路过我们村的其它头人；
@@ -448,7 +448,7 @@ namespace MeritMod.Core
                 // 模块H：荣军院驻军用的是 CustomPartyComponent（普通部队，不是 garrison），
                 // 原生普通部队上限只有基础 20 上下，根本装不下驻军
                 // ⇒ 命中荣军院驻军时直接返回荣军院等级对应的规格。
-                // ⚠️ 2026-09-16：同村庄还有一支同型的「巡逻队」，其判定条件与驻军重合，
+                // ⚠️ ：同村庄还有一支同型的「巡逻队」，其判定条件与驻军重合，
                 //    两个服务内部已用双标记互相排除，这里先问巡逻队（它是驻军上限的一半）。
                 // ⭐【唯一识别出口】先问 `MeritPartyRegistry.Classify` 这支部队**是什么**，再按类型给上限。
                 //
@@ -533,7 +533,12 @@ namespace MeritMod.Core
             catch (Exception ex)
             {
                 MeritModSubModule.LogError("上家 PartyWageModel.GetTotalWage异常（回落原生）", ex);
-                return base.GetTotalWage(mobileParty, troopRoster, includeDescriptions);
+                try { return base.GetTotalWage(mobileParty, troopRoster, includeDescriptions); }
+                catch (Exception ex2)
+                {
+                    MeritModSubModule.LogError("回落原生 PartyWageModel.GetTotalWage仍异常（按 0 兜底）", ex2);
+                    return new ExplainedNumber(0f, includeDescriptions);
+                }
             }
             finally { _chainDepth--; }
         }

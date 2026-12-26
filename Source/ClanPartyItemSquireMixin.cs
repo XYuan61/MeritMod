@@ -63,7 +63,7 @@ namespace MeritMod.Core
                 }
                 string name = leader.Name != null ? leader.Name.ToString() : leader.StringId;
 
-                // 【募兵任务】召回**兼作「中止募兵」**（维护者 2026-09-17 指定这个按钮当中止入口）：
+                // 【募兵任务】召回**兼作「中止募兵」**（维护者  指定这个按钮当中止入口）：
                 // 先收掉任务 ⇒ 临时带队上限立刻取消、模式切回原任务；再按下面原有的避敌返航把人带回来。
                 bool aborted = SquireRecruitPartyService.AbortJob(leader, "家族界面召回");
 

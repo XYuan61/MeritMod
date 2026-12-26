@@ -7,7 +7,7 @@ using TaleWorlds.Library;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 家族界面 Mixin（2026-10-03 改版）：从 `ClanPartiesVM` **上移到 `ClanManagementVM`**，
+    /// 家族界面 Mixin（ 改版）：从 `ClanPartiesVM` **上移到 `ClanManagementVM`**，
     /// 为「附庸家族」**顶层标签页**提供两样东西：
     /// · `ClanVassals`（子 VM，列表 + 详情）—— 内联进 `ClanScreen` 的附庸页用 `DataSource="{ClanVassals}"`；
     /// · `IsVassalsSelected`（页可见性）—— 标签按钮的 `IsSelected` 与页容器的 `IsVisible` 都用它。
@@ -19,7 +19,7 @@ namespace MeritMod.Core
     ///   避免"两份状态口径分裂"（跨项目铁律）。
     /// ⚠️ 属性变化必须转发 `OnPropertyChanged` 到宿主 `ClanManagementVM`，否则标签高亮与页切换不重绘。
     ///
-    /// ⚠️⚠️ 2026-10-03 晚 **修复（维护者实测：标签出来了但不亮、页也不显示）**：
+    /// ⚠️⚠️  晚 **修复（维护者实测：标签出来了但不亮、页也不显示）**：
     ///   `ClanManagementVM` **有派生类** —— NavalDLC 的 `NavalClanManagementVM : ClanManagementVM`
     ///   （`NavalDLC.ViewModelCollection.dll`，维护者**已启用**该 DLC），而 UIExtenderEx 的
     ///   `ViewModelComponent.InitializeMixinsForVMInstance` 是**按运行时精确类型**查 Mixin 表的

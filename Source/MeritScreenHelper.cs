@@ -11,7 +11,7 @@ namespace MeritMod.Core
     /// <summary>
     /// 【界面收尾工具】—— 把"盖在大地图上的界面"关掉，让玩家真的回到大地图。
     ///
-    /// ⚠️ 为什么需要它（维护者 2026-10-04 实测报的：「结婚和分封都关闭了对话，但没有回到大地图，
+    /// ⚠️ 为什么需要它（维护者  实测报的：「结婚和分封都关闭了对话，但没有回到大地图，
     ///   而是留在部队或者家族界面」）：
     ///   侍从对话可以从**部队界面**（部队页点侍从）或**家族界面**（家族页点成员）里发起；
     ///   对话关掉之后**底下那个界面还在** ⇒ 玩家看到的是"部队 / 家族界面"（婚礼过场也会被压在它底下）。
@@ -25,13 +25,13 @@ namespace MeritMod.Core
     ///     `GauntletClanScreen.CloseClanScreen()` ⇒ `Game.Current.GameStateManager.PopState()`
     ///     （`GauntletClanScreen.cs:214-218`）。
     ///
-    /// ⭐⭐ 2026-10-04 深夜【时序复盘后的正解】：**改成"等场景退干净再关"的延迟重试** ——
+    /// ⭐⭐  深夜【时序复盘后的正解】：**改成"等场景退干净再关"的延迟重试** ——
     ///   实测时序（`rgl_log_4712.txt`）：`ConversationEnded` 触发的那一刻，`ActiveState` **仍然是 `MissionState`**
     ///   （对话场景还没退出）⇒ 若此时直接跳过，等家族 / 部队界面被原生恢复出来时就**没人再管了**
     ///   （实测那 1.1 秒里玩家只能自己关）。
     ///   ⇒ 现在：发现"Mission 还在" ⇒ **排到下一帧再试**（**真实时间上限 15 秒**，**含"放弃"终态**）；
     ///     等场景退掉、界面刚恢复 ⇒ 白名单命中 ⇒ 关掉它。
-    ///   ⚠️⚠️ **2026-10-04 深夜续修（维护者报「你连对话本身都没关闭」）**：重试"排到下一帧"能成立，
+    ///   ⚠️⚠️ ** 深夜续修（维护者报「你连对话本身都没关闭」）**：重试"排到下一帧"能成立，
     ///     前提是**队列真的在推进** —— 而原来 `MeritDeferredAction` 只挂 `Campaign.Tick` 的 Postfix，
     ///     **`Campaign.Tick` 在 Mission（对话 / 场景）期间根本不跑** ⇒ 队列整个冻结
     ///     （日志实证：入队到执行差 **8 秒 / 52 秒**）⇒ 这里的重试与"关对话"全部晚到。
@@ -50,7 +50,7 @@ namespace MeritMod.Core
     {
         /// <summary>
         /// 收尾重试的**真实时间**上限（秒）。
-        /// ⚠️⚠️ 2026-10-04 深夜：判据从「30 帧」改成「15 秒」—— 给 `MeritDeferredAction` 补了
+        /// ⚠️⚠️  深夜：判据从「30 帧」改成「15 秒」—— 给 `MeritDeferredAction` 补了
         ///   `MeritMissionBehavior.OnMissionTick` 这条驱动之后，队列**在场景里也跑得飞快**
         ///   （30 帧 ≈ 半秒就烧完），而"对话 / 场景退干净"实测要 **1~2 秒**
         ///   ⇒ 原来的帧数上限**每次都在场景结束前就放弃**，等于白重试（这本身就违反"重试要有意义"）。
@@ -62,7 +62,7 @@ namespace MeritMod.Core
         private static DateTime _retryDeadlineUtc = DateTime.MinValue;
 
         /// <summary>
-        /// [2026-10-05 维护者报 面板开了就关 第二次定案] **收尾重试的中止标志**。
+        /// [ 维护者报 面板开了就关 第二次定案] **收尾重试的中止标志**。
         ///   实测 rgl_log_11100（10:58:23.465~23.629）：Run() 第 1 步那句 ForceClosePartyPresentation
         ///   是 每次重试都调 的，而 Run() 在 场景还忙(MissionState) 时会排下一帧重试 ——
         ///   结果我们刚把**建队界面**打开(23.268)，重试又跑了一次，把新界面当成旧界面关掉(23.542 PopScreen)。
@@ -87,7 +87,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>「等场景退干净」的等待上限（帧）。600 帧 ≈ 10 秒；到点**照常执行**，绝不丢弃。</summary>
-        /// ⚠️ 2026-10-04 深夜从 300 提到 600：`forCutscene` 现在要等**两段**
+        /// ⚠️  深夜从 300 提到 600：`forCutscene` 现在要等**两段**
         ///   （① 判据变干净 ② 再等 `CutsceneSettleFrames` 帧稳定期）⇒ 原来那 300 帧会不够用。
         private const int MaxSceneWaitFrames = 600;
 
@@ -134,7 +134,7 @@ namespace MeritMod.Core
         ///   `SandBox.View.Map.MapConversationTableau`，**挂在 `MapState` 之下** ⇒ 对话期间
         ///   `ActiveState` 仍是 `MapState` ⇒ 上面的 `IsSceneBusy()` **看不见它**。
         ///
-        /// ⭐ 2026-10-04 深夜（婚礼过场崩溃定案 · `内部资料` 第十九批）：
+        /// ⭐  深夜（婚礼过场崩溃定案 · `内部经验记录` 第十九批）：
         ///   判据取**原生自己的开关** `MapState.MapConversationActive`（`MapState.cs:64`；
         ///   `:209-218` 由 `OnMapConversationStarts` / `OnMapConversationOver` 置位）
         ///   ⇒ **只有游戏自己宣布对话结束才落下**，正是"等它退干净"要等的那一刻。
@@ -159,7 +159,7 @@ namespace MeritMod.Core
         /// 【地图是不是被叠加层挂起】—— 唯一出口，读 `GameStateManager.ActiveStateDisabledByUser`
         /// （`GameStateManager.cs:74` = `_activeStateDisableRequests.Count > 0`）。
         ///
-        /// ⭐⭐ 2026-10-04 深夜（**队外骑士结婚 · 过场闪退**第二轮定案）：
+        /// ⭐⭐  深夜（**队外骑士结婚 · 过场闪退**第二轮定案）：
         ///   **这是"对话界面连同它的场景资源已经拆完"的原生开关**。证据在 `GauntletMapConversationView`：
         ///     · `CreateConversationView()`（`:193-215`）**最后一行** `RegisterActiveStateDisableRequest(this)`；
         ///     · `DestroyConversationView()`（`:229-253`）的顺序是
@@ -187,7 +187,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 【播过场动画专用的唯一出口】= 场景退干净 **且** 大地图对话退干净 **且** 地图不再被叠加层挂起。
         ///
-        /// ⭐⭐ 2026-10-04 深夜（队外骑士 vs 队内侍从的**唯一实质差别**，日志铁证）：
+        /// ⭐⭐  深夜（队外骑士 vs 队内侍从的**唯一实质差别**，日志铁证）：
         ///   · **队内侍从**的对话是 **`MissionState`**（真 Mission）—— 实测 `rgl_log_13868`：
         ///     `[界面] 收尾检查：当前 GameState = MissionState` ⇒ `IsSceneBusy()` **为真**
         ///     ⇒ 我们的"主动关对话 → 等它退干净 → 再播"整条链**恰好生效** ⇒ 过场正常播完；
@@ -208,9 +208,9 @@ namespace MeritMod.Core
         /// <summary>
         /// 【等场景退干净再执行】—— 把 `action` 排到「`IsSceneBusy()` 变 false」的那一帧调用。
         /// ⚠️ `forCutscene: true` 时判据换成 `IsClearForCutscene()`（**还要等大地图对话退出**）——
-        ///   2026-10-04 深夜婚礼过场崩溃定案后补：大地图对话压在 `MapState` 之下，`IsSceneBusy()` **看不见它**。
+        ///    深夜婚礼过场崩溃定案后补：大地图对话压在 `MapState` 之下，`IsSceneBusy()` **看不见它**。
         ///
-        /// ⭐⭐ 2026-10-04 深夜（维护者报「你连对话本身都没关闭」）：给 `MeritDeferredAction` 补了
+        /// ⭐⭐  深夜（维护者报「你连对话本身都没关闭」）：给 `MeritDeferredAction` 补了
         ///   `MeritMissionBehavior.OnMissionTick` 这条驱动之后，队列**在对话场景里也能推进**了 ——
         ///   好处是「关对话」终于赶得上；**代价**是原本靠"队列冻结"**意外躲开**的重活
         ///   （婚礼过场 `ShowSceneNotification` / 改英雄归属）现在会**在对话还开着时**被执行 ——
@@ -283,13 +283,13 @@ namespace MeritMod.Core
         /// </summary>
         private static void Run(bool firstAttempt, int attempt)
         {
-            // ⭐⭐ 2026-10-05：**我们要主动开界面时，这里必须立刻停手** ——
+            // ⭐⭐ ：**我们要主动开界面时，这里必须立刻停手** ——
             //   否则下面第 ① 步的 ForceClosePartyPresentation 会把刚打开的新界面当成旧界面关掉
             //   （实测：建队界面打开 361ms 后被关；详见 _retryAborted 的说明）。
             if (_retryAborted) return;
 
             // ── ② 安全闸：**只有"正在打仗"和"在定居点内"才不动** ──
-            //   ⚠️⚠️ 2026-10-04 深夜修正（维护者报「两个界面一个都没解决」）：原来写的是
+            //   ⚠️⚠️  深夜修正（维护者报「两个界面一个都没解决」）：原来写的是
             //     `PlayerEncounter.Current != null ⇒ 跳过`，这个判据**太宽** ——
             //     **对话本身就是一种遭遇**（`encounter_meeting`），所以"对话刚结束"那一刻
             //     `PlayerEncounter.Current` **常常还非 null**（日志实证：`[界面] 收尾跳过：当前处于遭遇中`
@@ -378,7 +378,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 待拦标志：**我方对话结束后，下一次被激活的家族 / 部队界面要拦掉**（拦一次即清）。
-        /// ⭐⭐ 2026-10-04 深夜第二版（维护者实测"窗太短"）：
+        /// ⭐⭐  深夜第二版（维护者实测"窗太短"）：
         ///   第一版是"对话结束后 1.5 秒的窗"，**不成立** —— 实测日志（`rgl_log_25668.txt`）里
         ///   `已标记/打封锁窗`（`18:35:42.327`）与界面被激活（`18:36:31.491`）**隔了 48 秒**
         ///   （对话结束后玩家还会停留 / 过场 / 连续对话）⇒ 窗早就过期 ⇒ **一次都没拦住**。
@@ -390,7 +390,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 兜底时限（秒）：标志最多存活这么久，防止"很久之后的那次激活"被误拦。
         ///
-        /// ⚠️⚠️ **2026-10-24 晚·十五 从 60 秒缩到 3 秒**（维护者：「我刚刚遇到了不该关闭部队界面却关闭的问题」）。
+        /// ⚠️⚠️ ** 晚·十五 从 60 秒缩到 3 秒**（维护者：「我刚刚遇到了不该关闭部队界面却关闭的问题」）。
         ///   实测日志（pid=30664）：
         ///   ```
         ///   23:35:54.079 [界面] 已标记：我方对话结束 ⇒ 下一次「家族/部队界面」被激活时当场拦掉（兜底 60 秒）
@@ -443,7 +443,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// ⭐ 2026-10-05（维护者实测「战功够了也不能带队，点了直接关闭对话回大地图」）：
+        /// ⭐ （维护者实测「战功够了也不能带队，点了直接关闭对话回大地图」）：
         ///   **在"接下来要主动打开界面"的路径上，必须把待拦标记撤掉。**
         ///
         /// 根因（原生日志三行铁证，实测 `rgl_log_23876`）：
@@ -533,7 +533,7 @@ namespace MeritMod.Core
                 // ⚠️ **只拦一次**：拦住就清标志 ⇒ 玩家之后自己开界面完全不受影响
                 _suppressNextOverlay = false;
 
-                // ⚠️⚠️ 2026-10-18 加固（维护者实测崩溃：CrashDoctor 报
+                // ⚠️⚠️  加固（维护者实测崩溃：CrashDoctor 报
                 //   `GauntletClanScreen.OnDeactivate → ScreenBase.RemoveLayer(null)` NRE）：
                 //   根因 = 在 **`OnActivate` 同一帧**就 `PopState` —— 此时界面层还没装配完，
                 //   原生 `OnDeactivate` 去 `RemoveLayer` 会拿到 null。异常虽被本方法 catch，
@@ -577,7 +577,7 @@ namespace MeritMod.Core
         /// ⚠️ 按**类型名**匹配而不是直接引类型：家族界面在 NavalDLC 下有派生类（`NavalClanState`），
         ///   直接引类型会把某个 DLC 变成编译期依赖。
         /// ⚠️⚠️ **绝不要再改回"不是地图就弹"** —— 那会把 `MissionState`（对话 / 场景）一起弹掉，
-        ///   实测直接**游戏崩溃**（2026-10-04：日志 `已请求关闭叠加界面（MissionState）` 之后紧跟
+        ///   实测直接**游戏崩溃**（：日志 `已请求关闭叠加界面（MissionState）` 之后紧跟
         ///   `Voice object for text id is not found:` 然后崩）。
         /// </summary>
         private static bool IsClanState(GameState state)

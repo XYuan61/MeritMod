@@ -11,11 +11,11 @@ using TaleWorlds.ObjectSystem;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【AI 领主的侍从附属家族】（⭐ 2026-10-18 **计划书 T6**，依据 `内部资料` §七）
+    /// 【AI 领主的侍从附属家族】（⭐  **计划书 T6**，依据 `_内容设计规范.md` §七）
     ///
     /// 维护者原话：「非玩家的原版领主也可以拥有侍从附属家族，直接给他们添加到对应的阵营中并且作为正常的领主存在。
     ///   只在百科以及身份认同中做出区分」＋「AI 领主的侍从默认为 3 级家族」＋
-    ///   2026-10-18 定案：「根据**主家族领主的文化**，晋升**同文化中的贵族兵种**作为始祖，并且**下三路熟练度给的充裕一些**」
+    ///    定案：「根据**主家族领主的文化**，晋升**同文化中的贵族兵种**作为始祖，并且**下三路熟练度给的充裕一些**」
     ///   ＋ Q3：「**随天数渐现（少量）**」。
     ///
     /// 【三条硬纪律】（规范 §七）
@@ -29,7 +29,7 @@ namespace MeritMod.Core
     ///
     /// ⚠️ **存档影响**：会**新增原生英雄与原生 Clan**（比其它批次危险）⇒ 必须**按名额**控制：
     ///   **每个宗主能养几家 = 按他的原生 `Clan.Tier` 决定**（见 `AllowanceForTier`），每天最多生成 1 家。
-    ///   ⛔ **2026-10-19 维护者取消「全世界软上限 6 家」** ⇒ 总量改由"各家名额之和"自然封顶。
+    ///   ⛔ ** 维护者取消「全世界软上限 6 家」** ⇒ 总量改由"各家名额之和"自然封顶。
     /// </summary>
     internal static class MeritAiVassalService
     {
@@ -37,7 +37,7 @@ namespace MeritMod.Core
         public const string LogTag = "AI附属";
 
         /// <summary>
-        /// AI 附属家族的初始等级 = **宗主家族等级低一档**（2026-10-19 维护者定：「附属家族刷出来的家族等级刚好低于主家族一个等级」）。
+        /// AI 附属家族的初始等级 = **宗主家族等级低一档**（ 维护者定：「附属家族刷出来的家族等级刚好低于主家族一个等级」）。
         /// ⚠️ 折算口径：宗主是原生 `Clan.Tier`（0~6），我们只有 1~3 档 ⇒ 取 `Tier − 1` 再钳 1~3。
         ///   · Tier ≤2 ⇒ 1 级（村贵族）；Tier 3 ⇒ 2 级（男爵）；Tier ≥4 ⇒ 3 级（子爵）。
         ///   · 生成后**不成长**（规范 §七 第 3 条），玩家侧 `SyncNativeTier` 也不会碰它。
@@ -52,7 +52,7 @@ namespace MeritMod.Core
             return r;
         }
 
-        /// <summary>AI 附属家族的**成员数**（2026-10-19 维护者定：一对夫妻 + 两个孩子 = 4 人）</summary>
+        /// <summary>AI 附属家族的**成员数**（ 维护者定：一对夫妻 + 两个孩子 = 4 人）</summary>
         public const int FamilyMemberCount = 4;
         /// <summary>夫妻年龄</summary>
         public const int ParentAge = 28;
@@ -63,7 +63,7 @@ namespace MeritMod.Core
         /// <summary>每天最多生成几家（**渐现**：一天一家，不刷爆世界）</summary>
         public const int DailyCreateLimit = 1;
 
-        // ══════════════════════ 名额（⭐ 2026-10-19 维护者定案）══════════════════════
+        // ══════════════════════ 名额（⭐  维护者定案）══════════════════════
         //
         // 维护者原话：「取消软上限，……让 6 级家族有 3 个附属，5 级家族有 2 个」，追问后补：「之下不给」。
         //   ⇒ **6 级 = 3 家｜5 级 = 2 家｜4 级及以下 = 0（不给）**。
@@ -71,7 +71,7 @@ namespace MeritMod.Core
         // ⚠️ 名额按**宗主自己的原生 `Clan.Tier`** 算，和"附属家族的 1~3 档"是两回事：
         //   · 名额看 `Clan.Tier`（原生 0~6，AI 家族我们从不改写）；
         //   · 附属家族自身等级看 `ResolveAiFamilyRank`（Tier − 1 钳 1~3）。
-        // ⚠️ 旧档里已生成的家族**保留并计入各自宗主名额**（维护者 2026-10-19 选「照旧保留、计入名额」）
+        // ⚠️ 旧档里已生成的家族**保留并计入各自宗主名额**（维护者  选「照旧保留、计入名额」）
         //   ⇒ 旧宗主若已超配（如 Tier≤4 却有 1 家），只是**不再补生**，绝不删除。
 
         /// <summary>6 级宗主可拥有几家侍从附属家族（⭐ 维护者定：**3**）</summary>
@@ -94,7 +94,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// ⭐⭐ **2026-10-19 维护者改口径**：AI 附属家族的**夫妻两人**都要铺熟练度，
+        /// ⭐⭐ ** 维护者改口径**：AI 附属家族的**夫妻两人**都要铺熟练度，
         /// 各 **3000 点**，覆盖**全部 21 项**（18 项原生 + 战帆 3 项 `Mariner`/`Boatswain`/`Shipmaster`）。
         /// 期望效果（维护者原话）：「**有三个 250 左右的熟练度，其他纯随机**」。
         ///
@@ -107,10 +107,10 @@ namespace MeritMod.Core
         public const string FamilySkillSource =
             "SquirePromotionService.DistributeRandomBase（21 项 / 七档 25-17-15-13-11-10-9 / 档内随机）";
 
-        /// <summary>AI 附属家族**每个大人**的熟练度总池（⭐ 维护者 2026-10-19 定：**3000 / 人**）</summary>
+        /// <summary>AI 附属家族**每个大人**的熟练度总池（⭐ 维护者  定：**3000 / 人**）</summary>
         public const int FamilySkillPool = 3000;
 
-        /// <summary>单点上限（⭐ 维护者 2026-10-19 定：保持 **300**；每人 3000 时第一档只有 250，上限平时不生效）</summary>
+        /// <summary>单点上限（⭐ 维护者  定：保持 **300**；每人 3000 时第一档只有 250，上限平时不生效）</summary>
         public const int FamilySkillCap = 300;
 
         /// <summary>始祖年龄（固定 28，避免 CreateSpecialHero 的 age=-1 走到随机出生日期）</summary>
@@ -122,9 +122,9 @@ namespace MeritMod.Core
         /// 每日巡检：在**名额**内给一个 AI 领主家族生成一家侍从附属家族。
         /// 由 `MeritCampaignBehavior.OnDailyTick()` 调（**一天一次**，紧跟附庸日结算之后）。
         /// ⚠️ 受 **MCM「附庸家族功能总开关」** 门控（关掉就整块不跑）。
-        /// ⚠️ 另受 **MCM「AI 领主生成附属家族」**（`MeritModSettings.AiVassalSpawnOn`，2026-10-20 新增）
+        /// ⚠️ 另受 **MCM「AI 领主生成附属家族」**（`MeritModSettings.AiVassalSpawnOn`， 新增）
         ///    单独门控 ⇒ 总开关开着、本开关关掉时不生成新家族（骑士领日结算照跑）。见 `GateSpawnSwitch`。
-        /// ⭐ 2026-10-19：全世界软上限已取消 ⇒ 改判「**全世界还有没有空名额**」+「**这个宗主还有没有名额**」两层。
+        /// ⭐ ：全世界软上限已取消 ⇒ 改判「**全世界还有没有空名额**」+「**这个宗主还有没有名额**」两层。
         /// </summary>
         public static void DailyTick()
         {
@@ -132,15 +132,15 @@ namespace MeritMod.Core
             {
                 if (Clan.PlayerClan == null) return;
 
-                // ⭐ 2026-10-20：**【AI 领主生成附属家族】独立开关**（MCM「基础功能/晋升设置/附庸家族」）。
+                // ⭐ ：**【AI 领主生成附属家族】独立开关**（MCM「基础功能/晋升设置/附庸家族」）。
                 //    ⚠️ 闸门放在**服务内部**、不放调用点 —— 本方法就是唯一生成入口，
                 //      将来别处再调也一并挡得住（别在 CampaignBehavior 里再写一份判断）。
                 //    ⚠️ 关闭只停「新建」：已生成的家族 / 成员 / 名额盘点全部保留（不删、不改名、不接管）。
-                // ⭐⭐ 2026-10-21 修（维护者报「读档后 AI 侍从家全体覆灭、成员已失踪、每次读档名字都不一样」）：
+                // ⭐⭐  修（维护者报「读档后 AI 侍从家全体覆灭、成员已失踪、每次读档名字都不一样」）：
                 //   **锚定与失效清理必须在开关闸门之前** —— 这是维护，不是"生成新家族"。
                 AnchorAiVassalsToSuzerain();
 
-                // ⭐ 2026-10-23（维护者「just do it」）：给没有队伍的 AI 家族补队。
+                // ⭐ （维护者「just do it」）：给没有队伍的 AI 家族补队。
                 //   ⚠️ 这是**维护**不是生成 ⇒ 必须放在 `GateSpawnSwitch()` 闸门**之前**：
                 //      关掉"生成新家族"开关后，老档里那些"活着但没人给建队"的家族照样要能补上。
                 EnsureAllAiClanParties();
@@ -313,7 +313,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 【根因 · 2026-10-21 排查】AI 附属家族**没有任何东西把它拴在宗主的王国上**，而原生有一条会杀它的规矩：
+        /// 【根因 ·  排查】AI 附属家族**没有任何东西把它拴在宗主的王国上**，而原生有一条会杀它的规矩：
         ///
         /// `FactionDiscontinuationCampaignBehavior`（反编译 `:119-140`）：
         /// <code>
@@ -405,7 +405,7 @@ namespace MeritMod.Core
                 MeritModSubModule.LogError("MeritAiVassalService.AnchorAiVassalsToSuzerain异常", ex);
             }
         }
-        // ══════════════════════ 开关闸门（⭐ 2026-10-20 独立 MCM 开关）══════════════════════
+        // ══════════════════════ 开关闸门（⭐  独立 MCM 开关）══════════════════════
 
         /// <summary>上次报过的开关状态（-1 = 还没报过）—— 用来做「只在状态变化时打一行」</summary>
         private static int _lastSpawnSwitchState = -1;
@@ -414,7 +414,7 @@ namespace MeritMod.Core
         /// 【AI 领主生成附属家族】闸门：返回 **true = 允许继续生成**。
         ///
         /// ⭐ 为什么要它：在此之前 AI 生成只跟着「附庸家族功能总开关」跑 ⇒
-        ///   想「骑士领照常结算收入、但世界里不再长新家族」根本做不到（维护者 2026-10-20 提出）。
+        ///   想「骑士领照常结算收入、但世界里不再长新家族」根本做不到（维护者  提出）。
         ///
         /// ⚠️ 关闭**只停「新建」**：已有的 AI 家族 / 成员 / 名额记录与盘点全部原样保留
         ///   （`CountAiVassalFamilies` / `TotalAllowance` 照常算，所以重新打开后不会"补生"一大堆）。
@@ -527,7 +527,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 【2026-10-21】这个家族是**AI 领主的**附属家族吗（记录在册且 IsActive，并且宗主不是玩家家族）。
+        /// 【】这个家族是**AI 领主的**附属家族吗（记录在册且 IsActive，并且宗主不是玩家家族）。
         /// ⚠️ 与 IsOurVassalClan 的区别：那个把**玩家自己的**附庸也算进来，这里只认 AI 那一侧。
         /// </summary>
         public static bool IsAiVassalClan(Clan c)
@@ -627,7 +627,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 把 AI 附属家族的**始祖与配偶**设成 `Occupation.Lord`。
         ///
-        /// ⚠️ 为什么必须 —— 这一条串起了 2026-10-23 全部现象：
+        /// ⚠️ 为什么必须 —— 这一条串起了  全部现象：
         ///   1. `HeroCreator.CreateSpecialHero` **完全没有调 `SetOccupation`**
         ///      （反编译 v1.4 `HeroCreator.cs:189-213` 只设了 名字 / 出生地 / 家族 / 支持者）；
         ///   2. 所以 Occupation **从兵种模板继承**，而我们的模板是 `culture.EliteBasicTroop`（兵种）⇒ `Soldier`；
@@ -635,7 +635,7 @@ namespace MeritMod.Core
         ///      `MarriageSpouseService.FindAvailableCommander`（`Occupation != Lord ⇒ continue`）**都要求 Lord**
         ///      ⇒ **永远建不出队伍**（实测 14 家全部"失败"、探针 `率队0`、成员 100/100 `无队伍`、金库却天天涨）；
         ///   4. 没有队伍的领主在世界地图上是**悬空的**（`CurrentSettlement == null`）⇒ 什么都不做。
-        ///   ⇒ 不设 Lord，这家就不是维护者要的「**作为正常的领主存在**」（2026-10-18 原话）。
+        ///   ⇒ 不设 Lord，这家就不是维护者要的「**作为正常的领主存在**」（ 原话）。
         ///
         /// ⚠️ **与"⛔ 不改 Occupation 枚举"那条旧注释的关系**：那条本意是"别为了显示去动枚举"，
         ///   怕碰坏原生。现在的事实正好相反 —— **不改才碰坏原生**（原生从此不认这家族有领主）。
@@ -681,7 +681,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 让英雄进入 `CharacterStates.Active`（= `IsActive == true`）。
         ///
-        /// ⚠️ **2026-10-23 最终根因**（逐人诊断打出来的，不是猜的）：
+        /// ⚠️ ** 最终根因**（逐人诊断打出来的，不是猜的）：
         ///   AI 附属家族的**全部成员都是「非激活」**。日志原文：
         ///   `★找不到指挥官★ …｜奥朗哈尔·富尔尼耶=非激活｜布伦达·菲茨杰拉德=非激活｜拉马克·雷诺=非激活｜科尔桑·索瓦热=非激活`
         ///   —— 4 人 × 10 家，**无一例外**。
@@ -730,7 +730,7 @@ namespace MeritMod.Core
             // 顺手把"被 GoToSettlement 钉死在家"的家族部队放回 Hold ——
             // 否则要等到下一个每日 tick 才救，维护者读档后几分钟就退游戏，根本看不到变化。
             MarriageSpouseService.RescueAllPinnedParties();
-            // 老档补家族旗：`Clan.CreateClan` 不建旗 ⇒ 2026-10-24 之前生成的 AI 附属家族都没有旗，
+            // 老档补家族旗：`Clan.CreateClan` 不建旗 ⇒  之前生成的 AI 附属家族都没有旗，
             // 百科家族页纹章与大地图部队旗都是空白（玩家分封的附庸家族一直有旗，不会被重复处理）。
             VassalClanManager.EnsureAllVassalBanners();
         }
@@ -744,7 +744,7 @@ namespace MeritMod.Core
         ///   `Occupation == Occupation.Lord ⇒ _clan.OnLordAdded(this)` ⇒ 孩子在读档后**不在 `clan.Heroes` 里**
         ///   ⇒ 百科家族页（EncyclopediaClanPageVM.cs:596）、家族界面、成员体检、英雄功勋建档全都看不到孩子。
         ///   ⚠️ 生成当次是看得见的（`CreateChild(..., clan, ...)` 内部 `hero.Clan = clan` 会进缓存）
-        ///   ⇒ 表现成"**读档后才消失**"。这正是维护者 2026-10-24 报的现象。
+        ///   ⇒ 表现成"**读档后才消失**"。这正是维护者  报的现象。
         ///
         /// ⚠️ 改完 Occupation 还要**手动把它加回 `_heroesCache`**（`TryAttachToClanCache` 反射调原生
         ///   `Clan.OnLordAdded`）—— 只改属性不会让当前会话的缓存自己补上，那要等下一次读档。
@@ -874,7 +874,7 @@ namespace MeritMod.Core
             int owned = CountAiVassalsOf(suzerain);
             if (owned >= quota) return false;                       // 名额已满（旧档已有的计入）
 
-            // 🔴🔴 2026-10-19 真机事故（CrashDoctor 拦下 2 次，玩家 `DESKTOP-1F9P120`）：
+            // 🔴🔴  真机事故（CrashDoctor 拦下 2 次，玩家 `DESKTOP-1F9P120`）：
             //   原生 `CharacterRelationCampaignBehavior.OnClanChangedKingdom` 里是
             //     `foreach (Clan clan2 in oldKingdom.Clans)` —— **oldKingdom 没有判空**；
             //   一旦有「离开王国」的动作（原生 AI 的 leave-kingdom barter）落到一个**没有王国的家族**上，
@@ -908,7 +908,7 @@ namespace MeritMod.Core
                 catch { }
 
                 // ② 凭空生成**夫妻两人**（⚠️ 用贵族兵种当模板；age 固定，避免随机出生日期）
-                //    ⚠️ 2026-10-19 维护者定：一家 4 人 = 一对夫妻 + 两个孩子。
+                //    ⚠️  维护者定：一家 4 人 = 一对夫妻 + 两个孩子。
                 Hero founder = HeroCreator.CreateSpecialHero(template, born, null, null, ParentAge);
                 if (founder == null)
                 {
@@ -929,8 +929,8 @@ namespace MeritMod.Core
                     RenameByGender(wife, culture);
                 }
 
-                // ③ 「下三路」九项熟练度：**总池 2000、单点上限 300、随机分配**（维护者 2026-10-18 定）
-                // ⭐ 2026-10-19 维护者改口径：**夫妻两人都铺**（各 3000、全部 21 项，期望"三个 250 左右、其他随机"）
+                // ③ 「下三路」九项熟练度：**总池 2000、单点上限 300、随机分配**（维护者  定）
+                // ⭐  维护者改口径：**夫妻两人都铺**（各 3000、全部 21 项，期望"三个 250 左右、其他随机"）
                 ApplyFamilySkills(founder, template);
                 if (wife != null) ApplyFamilySkills(wife, template);
 
@@ -942,7 +942,7 @@ namespace MeritMod.Core
                     MeritDebug.Log(LogTag, "[AI附属] CreateClan 返回 null");
                     return false;
                 }
-                // ⭐ 2026-10-19 维护者实测 + 日志铁证：**同一宗主名下的多家必然撞名**
+                // ⭐  维护者实测 + 日志铁证：**同一宗主名下的多家必然撞名**
                 //   （玩家日志：`已为 瓦罗斯 生成侍从家族「瓦罗斯的侍从家」… 宗主名额 1/2`，一天后又 `2/2` 同一个名字）
                 //   ⇒ 名字从「X的侍从家」改成**带序数**：第 1 家 = `X的侍从家`，第 2 家 = `X的第二侍从家`，
                 //     第 3 家 = `X的第三侍从家`（名额上限 3）。⚠️ 再叠一层「世界范围内查重」，兜住旧档遗留的同名。
@@ -957,7 +957,7 @@ namespace MeritMod.Core
                 if (culture != null) clan.Culture = culture;
                 try { clan.IsNoble = true; } catch { }
 
-                // ⭐ 2026-10-24 修「百科里看不见侍从家族的旗子」：
+                // ⭐  修「百科里看不见侍从家族的旗子」：
                 //   `Clan.CreateClan` 只 `new Clan()` + 注册，**不会建旗**（原生建旗在 `Clan.Deserialize:891-898`）。
                 //   百科家族页的纹章 = `new BannerImageIdentifierVM(_faction.Banner, …)`（`EncyclopediaClanPageVM.cs:608`），
                 //   大地图部队旗也读 `MapFaction.Banner` ⇒ 没有 `_banner` 就是**整块空白**。
@@ -990,10 +990,10 @@ namespace MeritMod.Core
                 founder.Clan = clan;
                 clan.SetLeader(founder);
 
-                // ⭐ 2026-10-23：始祖必须先是 `Occupation.Lord`，否则原生不认他有领主资格 ⇒ 永远不建队。
+                // ⭐ ：始祖必须先是 `Occupation.Lord`，否则原生不认他有领主资格 ⇒ 永远不建队。
                 //   ⚠️ 放在 `SetLeader` 之后、建队之前 —— 建队判据（`Occupation == Lord`）就靠这一步。
                 TrySetLordOccupation(founder);
-                TryActivateHero(founder);   // ⭐ 2026-10-23：非激活 = 永远找不到指挥官 ⇒ 必须先激活
+                TryActivateHero(founder);   // ⭐ ：非激活 = 永远找不到指挥官 ⇒ 必须先激活
 
                 // ③-b 妻子入族 + 结婚（⚠️ `Hero.Spouse` 的 setter **自动双向**，只需设一次）
                 if (wife != null)
@@ -1014,7 +1014,7 @@ namespace MeritMod.Core
                         child.Father = founder;
                         if (wife != null) child.Mother = wife;
                         TryActivateHero(child);   // 孩子也要激活（未成年由 CanLeadParty/Age 自己挡，不必额外判）
-                        // ⭐⭐ 2026-10-24 修（维护者：再次读档后孩子在百科看不见了）：
+                        // ⭐⭐  修（维护者：再次读档后孩子在百科看不见了）：
                         //   孩子必须像原生 DeliverOffSpring（HeroCreator.cs:267）那样继承父/母的 Occupation（=Lord）。
                         //   原生源码逐行：CreateChild 走 HeroInitializationArgs(isOffspring:false) 且从不 SetOccupation
                         //   ⇒ Hero.Occupation = CharacterObject.GetDefaultOccupation() = 兵种模板的 _occupation = Soldier。
@@ -1039,11 +1039,11 @@ namespace MeritMod.Core
                 }
                 catch (Exception ex) { MeritDebug.Log(LogTag, "[AI附属] 并入宗主王国失败: " + ex.Message); }
 
-                // ⭐⭐ 2026-10-23 维护者定：「家园放在宗主的定居点」。
+                // ⭐⭐  维护者定：「家园放在宗主的定居点」。
                 //   ⚠️ 不加这一步的后果（探针实测 12 家 × 4 人）：**全部 `活·无队伍`**，
                 //      `CurrentSettlement == null && PartyBelongedTo == null` ⇒ 英雄在世界地图上**没有位置**，
                 //      原生 AI 无从安置 ⇒ 永远不建队、什么都不干。
-                //      这违背 2026-10-18 维护者的原话「**作为正常的领主存在**」。
+                //      这违背  维护者的原话「**作为正常的领主存在**」。
                 //   玩家附庸侧一直有这一步（`VassalClanService:579/:686` 的 `SetInitialHomeSettlement`），
                 //   AI 侧此前**漏了** —— 两边就差了这一行。
                 try
@@ -1077,7 +1077,7 @@ namespace MeritMod.Core
                     MeritModSubModule.LogInfo(string.Format(
                         "[AI附属] ★失败★ {0} 建族后仍没有王国（宗主 {1}，目标王国={2}）⇒ 本批**不登记**该家族（避免原生 OnClanChangedKingdom 撞空王国 NRE）",
                         clanName, SafeName(suzerain), line ?? "?"));
-                    // ⭐⭐ 2026-10-21 修（排查「AI 侍从家会莫名其妙出现又全家失踪」时发现）：
+                    // ⭐⭐  修（排查「AI 侍从家会莫名其妙出现又全家失踪」时发现）：
                     //   旧代码只 return false，**已经建出来的家族和 4 个英雄就留在世界里了** —— 正好是最危险的那种：
                     //   **无王国 + 无封地** ⇒ 原生 FactionDiscontinuationCampaignBehavior 记 28 天倒计时 ⇒
                     //   到期 DestroyClanAction.Apply ⇒ 家族覆灭 + **全体成员被 KillCharacterAction.ApplyByRemove 抹掉**
@@ -1147,7 +1147,7 @@ namespace MeritMod.Core
         /// 按性别重新取名（⚠️ `CreateSpecialHero` 内部是**先生名、后改性别**，不重取就会出现"男名女身"）。
         /// 走项目统一入口 `NameLibrary.GetRandomName(cultureId, isFemale)`；取不到就保留原名（绝不抛）。
         ///
-        /// 🔴🔴 2026-10-19 修（维护者在**百科页 + 人物页**实测到"名字好像被命名了两次：我们的名字 + 另一个名字"）：
+        /// 🔴🔴  修（维护者在**百科页 + 人物页**实测到"名字好像被命名了两次：我们的名字 + 另一个名字"）：
         /// <code>
         /// 旧代码：
         ///   string given   = NameLibrary.GetRandomName(cid, h.IsFemale);   // ← 这里返回的**已经是「名·姓」**
@@ -1160,7 +1160,7 @@ namespace MeritMod.Core
         ///
         /// ⚠️ 这就是"侍从名字正常、侍从家族成员名字双份"的差别来源：侍从走 `SquirePromotionService.SetHeroName`
         ///   （**玩家填的名 + 姓**），不会被同一次调用取两个完整名。
-        /// ⚠️ **家族名（`X 的侍从家`）不动** —— 维护者 2026-10-19 明确"别动，按现在就好"。
+        /// ⚠️ **家族名（`X 的侍从家`）不动** —— 维护者  明确"别动，按现在就好"。
         /// </summary>
         private static void RenameByGender(Hero h, CultureObject culture)
         {
@@ -1192,7 +1192,7 @@ namespace MeritMod.Core
         ///   同一套"洗牌 → 每 3 项一档 → 按比例分池 → 档内逐点随机 → 单点上限"，
         ///   只是把 **技能清单（21 项）** 与 **档位比例（七档）** 当参数传进去。
         /// ⚠️ `skipExisting = false`：即使贵族兵种模板在这几项上有零星初值，也要**给足 3000**。
-        /// ⭐ 2026-10-19 维护者改口径：**夫妻两人都要铺**（调用点各调一次），每人 3000、覆盖全部 21 项。
+        /// ⭐  维护者改口径：**夫妻两人都要铺**（调用点各调一次），每人 3000、覆盖全部 21 项。
         /// </summary>
         private static void ApplyFamilySkills(Hero hero, CharacterObject template)
         {
@@ -1276,7 +1276,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 生成**不撞名**的家族名：`X的侍从家` / `X的第二侍从家` / `X的第三侍从家`…
         ///
-        /// ⚠️ 2026-10-19 维护者实测 + 日志铁证：同一个宗主有 2~3 个名额时，老写法 `宗主名 + 的侍从家`
+        /// ⚠️  维护者实测 + 日志铁证：同一个宗主有 2~3 个名额时，老写法 `宗主名 + 的侍从家`
         ///   **必然**让同一宗主名下出现两个一模一样的名字（日志里「瓦罗斯的侍从家」1/2 → 2/2 两次同名）。
         /// ⚠️ 第二层防御：再查一次 `Clan.All` 是否已有同名（旧档遗留、或同一宗主的历史同名家）⇒ 有就继续往后挪。
         /// </summary>

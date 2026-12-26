@@ -92,7 +92,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 把任意自算目标点吸附到部队当前导航能力(陆/海/两栖)可通行的导航面；失败回退自身位置，绝不返回无效点/山体。
         ///
-        /// 🔴🔴 2026-10-19 **真机崩溃修复**（CrashDoctor 完整栈，玩家 pid=14736 / 19:45:04）：
+        /// 🔴🔴  **真机崩溃修复**（CrashDoctor 完整栈，玩家 pid=14736 / 19:45:04）：
         /// <code>
         /// System.AccessViolationException（读/写受保护内存）
         ///   at ManagedCallbacks.ScriptingInterfaceOfIMBMapScene.GetNearestFaceCenterForPositionWithPath

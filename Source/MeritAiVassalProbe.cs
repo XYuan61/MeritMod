@@ -14,7 +14,7 @@ namespace MeritMod.Core
     /// ⚠️ 为什么需要它：`MeritAiVassalService` 按规范 §七「**AI 侧零逻辑**」只负责**生成**，
     ///   生成之后不成长、不结算、决策全交原生 AI ⇒ 这批人**在我们眼里是黑的**：
     ///   他们有没有部队、在打谁、有没有被俘、家族还在不在，全都没有任何日志。
-    ///   维护者 2026-10-23 原话：「得加点探针看看附属 ai 家族的人都在干什么，应该和监控侍从一样的探针就足够了」。
+    ///   维护者  原话：「得加点探针看看附属 ai 家族的人都在干什么，应该和监控侍从一样的探针就足够了」。
     ///
     /// 【形状照抄侍从那条探针，不另起炉灶】
     ///   侍从：`SquirePartyBrain.SetAiTrace`（决策出口写意图）+ `TraceIfChanged`（**签名变了才打一行**）
@@ -52,7 +52,7 @@ namespace MeritMod.Core
         /// 读档 / 开局时打一条**永久级**就绪日志（`LogPermanent` 双写 rgl），唯一目的是让人一眼看出
         /// 「探针在不在」。
         ///
-        /// ⚠️ 为什么必须要它（2026-10-23 实测踩到）：`DailyTick` 只在**战役日推进**时才跑。
+        /// ⚠️ 为什么必须要它（ 实测踩到）：`DailyTick` 只在**战役日推进**时才跑。
         ///   维护者那一局 17:48:59 读档 → 18:00:47 卸载，12 分钟里全在读档与战斗，`CampaignEvents.DailyTickEvent`
         ///   一次都没触发 ⇒ 日志里一条 `[AI附属现况]` 都没有。而**没有这条就绪行，我无法区分**
         ///   「还没过一天」和「探针根本没编进去 / 被门控吃掉」——这正是"失败路径必须留可见证据"要防的事。
@@ -71,7 +71,7 @@ namespace MeritMod.Core
                     if (c == null || c.IsEliminated) continue;
                     if (!MeritAiVassalService.IsAiVassalClan(c)) continue;
                     fam++;
-                    // ⭐ 2026-10-24：与家族块同一口径 —— **一律按 hero.Clan 现数**，不再信 `clan.Heroes` 缓存。
+                    // ⭐ ：与家族块同一口径 —— **一律按 hero.Clan 现数**，不再信 `clan.Heroes` 缓存。
                     //   （缓存读档时只重建 Occupation==Lord 的人，孩子会被漏掉；详见 MeritAiVassalService.HealAllAiMemberOccupation。）
                     int n = 0;
                     try
@@ -86,7 +86,7 @@ namespace MeritMod.Core
                     "探针已就绪：本档 AI 附属家族 {0} 家 / 成员 {1} 人 —— 快照在每日 tick 打（状态变了才打，0 家也会报一行）",
                     fam, mem));
 
-                // ⭐ 2026-10-23 补：**读档立刻拍一次**，不等战役日推进。
+                // ⭐  补：**读档立刻拍一次**，不等战役日推进。
                 //   真机实测两次都是这个形状：维护者读档看两分钟就退了，`DailyTick` 从头到尾没触发过
                 //   ⇒ 只有就绪行、没有家族块。而"我想看看他们在干什么"这个需求，等一天是接不上的。
                 //   （读档时 `Clan.All` 已装完 —— 本方法就挂在 `AuditAfterLoad()` 之后。）
@@ -114,7 +114,7 @@ namespace MeritMod.Core
                 int scanned = 0, totalMembers = 0, withParty = 0;
                 List<string> seen = new List<string>();
 
-                // ⭐ 2026-10-24：探针改成**按 hero.Clan 现数**（不再信 `clan.Heroes`）。
+                // ⭐ ：探针改成**按 hero.Clan 现数**（不再信 `clan.Heroes`）。
                 //   理由同 `VassalClanManager.AuditAfterLoad`：读档后 `Clan._heroesCache` 只重建
                 //   Occupation==Lord 的成员，孩子会被漏掉 ⇒ 只读缓存会"永远看不到孩子"。
                 //   ⚠️ 一次遍历建好 map，避免每族都扫一遍全体英雄。
@@ -194,7 +194,7 @@ namespace MeritMod.Core
         ///
         /// ⚠️ 为什么不信 `clan.Heroes`：那是 `Clan._heroesCache`，**读档时只由原生 `Hero.PreAfterLoad`
         ///   （Hero.cs:1546，`Occupation == Occupation.Lord` 才 `OnLordAdded`）重建** ⇒ 孩子会被漏掉。
-        ///   只读缓存的话，探针会永远看不见孩子（2026-10-24 维护者报「孩子在百科看不见」即此）。
+        ///   只读缓存的话，探针会永远看不见孩子（ 维护者报「孩子在百科看不见」即此）。
         /// ⚠️ 一天只调一次（每日 tick 或读档），O(全部英雄) 可以接受；**别放进热路径**。
         /// </summary>
         private static Dictionary<string, List<Hero>> BuildHeroMapByClan()
@@ -252,7 +252,7 @@ namespace MeritMod.Core
 
             int total = 0, alive = 0, dead = 0, leading = 0, prisoner = 0, hasParty = 0;
 
-            // ⭐ 2026-10-24：把 `clan.Heroes` 缓存读数留下来做诊断，成员一律**按 hero.Clan 现数**。
+            // ⭐ ：把 `clan.Heroes` 缓存读数留下来做诊断，成员一律**按 hero.Clan 现数**。
             int cached = -1;
             try { cached = c.Heroes != null ? c.Heroes.Count : -1; } catch { }
 
@@ -264,7 +264,7 @@ namespace MeritMod.Core
             }
             catch { }
 
-            // ⭐ 2026-10-24 起：成员一律来自 `byClan`（按 `hero.Clan` 现数的 map，见 `BuildHeroMapByClan`）。
+            // ⭐  起：成员一律来自 `byClan`（按 `hero.Clan` 现数的 map，见 `BuildHeroMapByClan`）。
             //   旧的"缓存为 0 才现数"兜底已删 —— 它只能兜"整族丢光"，兜不住"只丢孩子"这种半残读数。
 
             StringBuilder members2 = new StringBuilder(384);
@@ -324,7 +324,7 @@ namespace MeritMod.Core
             try { tier = c.Tier; } catch { }
             try { gold = c.Gold; } catch { }
 
-            // ⭐ 2026-10-23 诊断：`clan.WarPartyComponents`（家族有几支队伍组件）与"成员身上有没有队伍"
+            // ⭐  诊断：`clan.WarPartyComponents`（家族有几支队伍组件）与"成员身上有没有队伍"
             //   **不是一回事** —— 实测出现过 `率队0` 而补队逻辑认为"栏位已满"。
             //   把组件数一起打出来，两个数并排就能定性。
             int warParties = -1;

@@ -4,7 +4,7 @@
        · 底 = 原生九宫格白方块 BlankWhiteSquare_9 + 深棕半透明，所以卡片能透出
          面板底图（TextureProvider 提供）的纹理，而不是盖一块死板灰
        · ⚠️ 四态 + Selected 必须齐全：缺 Disabled 的 Brush 一置灰就「整块不渲染且点不到」
-         （WorkshopMod 2026-09 实机踩过 ⇒ 其经验记录 §七）
+         （WorkshopMod 2026-09 实机踩过 ⇒ 其内部经验记录 §七）
        · 只影响观感：卡片仍是原来的 ButtonWidget + 原 Command.Click，功能未动
        ============================================================================ -->
   <Brush Name="MeritHub.Card">
@@ -82,27 +82,27 @@
   <!-- 列表行底座（2026-11-03 产业面板样板）：深棕半透明，选中/悬停靠状态提亮 -->
   <Brush Name="MeritHub.ListRow">
     <Layers>
-      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" Color="#1A130EFF" AlphaFactor="0.45" />
+      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" Color="#1B1410FF" AlphaFactor="1.0" />
     </Layers>
     <Styles>
       <Style Name="Default"><BrushLayer Name="Default" /></Style>
-      <Style Name="Hovered"><BrushLayer Name="Default" ColorFactor="1.7" AlphaFactor="0.62" /></Style>
-      <Style Name="Pressed"><BrushLayer Name="Default" ColorFactor="0.85" AlphaFactor="0.72" /></Style>
-      <Style Name="Disabled"><BrushLayer Name="Default" ColorFactor="0.7" AlphaFactor="0.30" /></Style>
-      <Style Name="Selected"><BrushLayer Name="Default" ColorFactor="1.55" AlphaFactor="0.80" /></Style>
+      <Style Name="Hovered"><BrushLayer Name="Default" ColorFactor="1.35" AlphaFactor="1.0" /></Style>
+      <Style Name="Pressed"><BrushLayer Name="Default" ColorFactor="0.85" AlphaFactor="1.0" /></Style>
+      <Style Name="Disabled"><BrushLayer Name="Default" ColorFactor="0.7" AlphaFactor="0.38" /></Style>
+      <Style Name="Selected"><BrushLayer Name="Default" ColorFactor="1.25" AlphaFactor="1.0" /></Style>
     </Styles>
   </Brush>
 
   <!-- 动作按钮（替掉原生 ButtonBrush3）：深棕实底 + 悬停提亮 -->
   <Brush Name="MeritHub.ActionButton">
     <Layers>
-      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" Color="#2A1D13FF" AlphaFactor="0.88" />
+      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" Color="#33261AFF" AlphaFactor="1.0" />
     </Layers>
     <Styles>
       <Style Name="Default"><BrushLayer Name="Default" /></Style>
-      <Style Name="Hovered"><BrushLayer Name="Default" ColorFactor="1.65" AlphaFactor="0.96" /></Style>
+      <Style Name="Hovered"><BrushLayer Name="Default" ColorFactor="1.35" AlphaFactor="1.0" /></Style>
       <Style Name="Pressed"><BrushLayer Name="Default" ColorFactor="0.82" AlphaFactor="1.0" /></Style>
-      <Style Name="Disabled"><BrushLayer Name="Default" ColorFactor="0.7" AlphaFactor="0.42" /></Style>
+      <Style Name="Disabled"><BrushLayer Name="Default" ColorFactor="0.7" AlphaFactor="0.45" /></Style>
       <Style Name="Selected"><BrushLayer Name="Default" /></Style>
     </Styles>
   </Brush>
@@ -115,6 +115,99 @@
       <Style Name="Pressed"><BrushLayer Name="Default" ColorFactor="0.72" /></Style>
       <Style Name="Disabled"><BrushLayer Name="Default" ColorFactor="0.48" /></Style>
       <Style Name="Selected"><BrushLayer Name="Default" ColorFactor="1.12" /></Style>
+    </Styles>
+  </Brush>
+  <!-- 纯向量（2026-12-19）：金色主按钮，仅 BlankWhiteSquare_9 色块 + 状态明暗，不用贴图 -->
+  <Brush Name="MeritFlat.GoldButton">
+    <Layers>
+      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" Color="#8F5A18FF" AlphaFactor="1.0" />
+    </Layers>
+    <Styles>
+      <Style Name="Default"><BrushLayer Name="Default" /></Style>
+      <Style Name="Hovered"><BrushLayer Name="Default" ColorFactor="1.18" /></Style>
+      <Style Name="Pressed"><BrushLayer Name="Default" ColorFactor="0.88" /></Style>
+      <Style Name="Disabled"><BrushLayer Name="Default" ColorFactor="0.7" AlphaFactor="0.45" /></Style>
+      <Style Name="Selected"><BrushLayer Name="Default" /></Style>
+    </Styles>
+  </Brush>
+  <!-- ================= 2026-12-21 侍从 UI 重设计 v2：纯向量五态 Brush ================= -->
+  <!-- 铁律：Default / Hovered / Pressed / Disabled / Selected 五态必须齐全（缺 Disabled 会整块不渲染且点不到） -->
+  <!-- 列表行（选中态另由 prefab 叠加 IsVisible 高亮层 + 左侧 3px 金条） -->
+  <Brush Name="MeritV2.ListRow">
+    <Layers>
+      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" Color="#221D18FF" AlphaFactor="1.0" />
+    </Layers>
+    <Styles>
+      <Style Name="Default"><BrushLayer Name="Default" /></Style>
+      <Style Name="Hovered"><BrushLayer Name="Default" ColorFactor="1.45" AlphaFactor="1.0" /></Style>
+      <Style Name="Pressed"><BrushLayer Name="Default" ColorFactor="0.82" AlphaFactor="1.0" /></Style>
+      <Style Name="Disabled"><BrushLayer Name="Default" ColorFactor="0.70" AlphaFactor="0.45" /></Style>
+      <Style Name="Selected"><BrushLayer Name="Default" ColorFactor="1.35" AlphaFactor="1.0" /></Style>
+    </Styles>
+  </Brush>
+  <!-- 次要按钮：表面 2 底 + 细边色感；悬停提亮 -->
+  <Brush Name="MeritV2.SecondaryButton">
+    <Layers>
+      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" Color="#3A3128FF" AlphaFactor="1.0" />
+    </Layers>
+    <Styles>
+      <Style Name="Default"><BrushLayer Name="Default" /></Style>
+      <Style Name="Hovered"><BrushLayer Name="Default" ColorFactor="1.55" AlphaFactor="1.0" /></Style>
+      <Style Name="Pressed"><BrushLayer Name="Default" ColorFactor="0.80" AlphaFactor="1.0" /></Style>
+      <Style Name="Disabled"><BrushLayer Name="Default" ColorFactor="0.75" AlphaFactor="0.42" /></Style>
+      <Style Name="Selected"><BrushLayer Name="Default" ColorFactor="1.25" AlphaFactor="1.0" /></Style>
+    </Styles>
+  </Brush>
+  <!-- 主金按钮：深金底 #8A601E + 亮字；悬停 #A37427，按下 #6E4B15 -->
+  <Brush Name="MeritV2.GoldButton">
+    <Layers>
+      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" Color="#8A601EFF" AlphaFactor="1.0" />
+    </Layers>
+    <Styles>
+      <Style Name="Default"><BrushLayer Name="Default" /></Style>
+      <Style Name="Hovered"><BrushLayer Name="Default" ColorFactor="1.20" AlphaFactor="1.0" /></Style>
+      <Style Name="Pressed"><BrushLayer Name="Default" ColorFactor="0.80" AlphaFactor="1.0" /></Style>
+      <Style Name="Disabled"><BrushLayer Name="Default" ColorFactor="0.50" AlphaFactor="0.55" /></Style>
+      <Style Name="Selected"><BrushLayer Name="Default" ColorFactor="1.08" AlphaFactor="1.0" /></Style>
+    </Styles>
+  </Brush>
+  <!-- 危险按钮：暗红褐底 #2A1B19 + 红调描边（描边由 prefab 细条提供） -->
+  <Brush Name="MeritV2.DangerButton">
+    <Layers>
+      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" Color="#4A2723FF" AlphaFactor="1.0" />
+    </Layers>
+    <Styles>
+      <Style Name="Default"><BrushLayer Name="Default" /></Style>
+      <Style Name="Hovered"><BrushLayer Name="Default" ColorFactor="1.70" AlphaFactor="1.0" /></Style>
+      <Style Name="Pressed"><BrushLayer Name="Default" ColorFactor="0.78" AlphaFactor="1.0" /></Style>
+      <Style Name="Disabled"><BrushLayer Name="Default" ColorFactor="0.70" AlphaFactor="0.45" /></Style>
+      <Style Name="Selected"><BrushLayer Name="Default" ColorFactor="1.20" AlphaFactor="1.0" /></Style>
+    </Styles>
+  </Brush>
+  <!-- 筛选芯片：默认与表面 1 同底；选中态由 prefab 叠加金底/底线层 -->
+  <Brush Name="MeritV2.Chip">
+    <Layers>
+      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" Color="#2A241EFF" AlphaFactor="1.0" />
+    </Layers>
+    <Styles>
+      <Style Name="Default"><BrushLayer Name="Default" /></Style>
+      <Style Name="Hovered"><BrushLayer Name="Default" ColorFactor="1.65" AlphaFactor="1.0" /></Style>
+      <Style Name="Pressed"><BrushLayer Name="Default" ColorFactor="0.82" AlphaFactor="1.0" /></Style>
+      <Style Name="Disabled"><BrushLayer Name="Default" ColorFactor="0.75" AlphaFactor="0.40" /></Style>
+      <Style Name="Selected"><BrushLayer Name="Default" ColorFactor="1.80" AlphaFactor="1.0" /></Style>
+    </Styles>
+  </Brush>
+  <!-- 页签：与次要按钮一致，选中另由 prefab 叠底线 + 底色 -->
+  <Brush Name="MeritV2.Tab">
+    <Layers>
+      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" Color="#2E2820FF" AlphaFactor="1.0" />
+    </Layers>
+    <Styles>
+      <Style Name="Default"><BrushLayer Name="Default" /></Style>
+      <Style Name="Hovered"><BrushLayer Name="Default" ColorFactor="1.45" AlphaFactor="1.0" /></Style>
+      <Style Name="Pressed"><BrushLayer Name="Default" ColorFactor="0.82" AlphaFactor="1.0" /></Style>
+      <Style Name="Disabled"><BrushLayer Name="Default" ColorFactor="0.75" AlphaFactor="0.40" /></Style>
+      <Style Name="Selected"><BrushLayer Name="Default" ColorFactor="1.30" AlphaFactor="1.0" /></Style>
     </Styles>
   </Brush>
 </Brushes>

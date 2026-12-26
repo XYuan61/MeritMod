@@ -4,7 +4,7 @@ using TaleWorlds.CampaignSystem.Settlements;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 荣军院**酒馆收入**（2026-09-16，维护者定案）。
+    /// 荣军院**酒馆收入**（，维护者定案）。
     ///
     /// ⚠️ 命名：本类是「算酒馆每天赚多少钱」，与 `MeritHallTavernService`（**打开酒馆场景**的那个）
     ///   是两回事 —— 起名时撞过一次车，故此处刻意用 Income 区分，两者不要混。

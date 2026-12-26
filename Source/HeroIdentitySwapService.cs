@@ -7,15 +7,15 @@ using TaleWorlds.ObjectSystem;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【英雄身份转换服务】—— 全项目**唯一**的身份转换出口（同 `MeritPromotionReward` / `MeritCombatRoleService` 的"唯一出口"纪律）。
+    /// 【英雄身份转换服务】—— 全项目**唯一**的身份转换出口（同 `MeritCombatRoleService` 的"唯一出口"纪律）。
     ///
-    /// 【身份 = StringId 前缀】（`SquireManager.GetIdentityPrefix`，2026-10-02 维护者拍板走"改前缀"这条路）：
+    /// 【身份 = StringId 前缀】（`SquireManager.GetIdentityPrefix`， 维护者拍板走"改前缀"这条路）：
     ///   · `squire_`    = 我们的**侍从**（近卫私兵；走带队 AI / 荣军院 / 军饷体系）
     ///   · `knight_`    = 我们的**领主**（PlayerClan + `Occupation.Lord`，不接管）
     ///   · `companion_` = 我们的**同伴**（原生同伴形态：`CompanionOf` + `Occupation.Wanderer` + 裸 `_clan` 为空）
     ///   · 其它前缀（`wanderer_*` 之类）= **原生**流浪者/同伴 —— 转换时"收编"进来
     ///
-    /// 【为什么敢动 StringId】（2026-10-02 反编译核实，全是 public API、无需反射）
+    /// 【为什么敢动 StringId】（ 反编译核实，全是 public API、无需反射）
     ///   · `MBObjectBase.StringId` = `[SaveableProperty(1)] public string StringId { get; set; }` ⇒ 可写；
     ///   · 对象管理器 `_registeredObjects` **按 StringId 索引** ⇒ 顺序铁律
     ///     **先注销（用旧 id）→ 再改 StringId → 再注册（新 id）**；
@@ -103,7 +103,7 @@ namespace MeritMod.Core
             if (h == Hero.MainHero) { reason = "不能转换玩家自己"; return false; }
             if (!h.IsAlive) { reason = "对方已阵亡"; return false; }
 
-            // ⭐⭐ 2026-10-03 维护者：**已经受封建领、自立门户的领主不能再转职**
+            // ⭐⭐  维护者：**已经受封建领、自立门户的领主不能再转职**
             //   （附庸领袖 = 自己那个家族的始祖；把他转走 ⇒ 骑士领 / 纳贡 / 家族战功 全部悬空）
             //   ⚠️ 判据必须放在**最前面**：他此时已经**不在玩家家族**，
             //      下面的 `IsOurs` / `CompanionOf` / `Clan == PlayerClan` 三条**都拦不住他**。
@@ -115,7 +115,7 @@ namespace MeritMod.Core
                 return false;
             }
 
-            // ⭐⭐ 2026-10-04 深夜（维护者实测报的洞）：**附庸家族的任何成员**（不只是始祖）也不能转职。
+            // ⭐⭐  深夜（维护者实测报的洞）：**附庸家族的任何成员**（不只是始祖）也不能转职。
             //   上面那条只查 `FindByFounder`（= **家族始祖**），而**随迁进附庸家族的配偶 / 族人不是始祖**
             //   ⇒ 原来的判据**拦不住他们**；再叠加下面的 `IsOurs`（`knight_` 属于我方三身份之一 ⇒ 放行）
             //   ⇒ 玩家跟他对话（他没被我们接管，走的是原生领主菜单）就能把他**转走**：
@@ -136,7 +136,7 @@ namespace MeritMod.Core
 
             if (IsOurs(h)) return true;                        // 我们体系内三种身份：可互转
             if (h.CompanionOf == Clan.PlayerClan) return true;  // 原生同伴（已经在你家族里）：可收编
-            // ⚠️ 2026-10-02 维护者实测反馈：「有一个酒馆流浪者也有对话（不需要）」
+            // ⚠️  维护者实测反馈：「有一个酒馆流浪者也有对话（不需要）」
             //    ⇒ **酒馆里还没入队的流浪者不再提供入口**，只对"已经是你的人"开放转换
             //      （判据 = 已在玩家家族；`Hero.Clan` 的 getter 是 `CompanionOf ?? _clan`，所以上面那条同伴情形也覆盖在内）。
             if (h.Clan == Clan.PlayerClan) return true;
@@ -153,6 +153,39 @@ namespace MeritMod.Core
         /// </summary>
         public static bool TrySwap(Hero hero, SquireManager.PromoteIdentity target, out string detail)
         {
+            return TrySwapCore(hero, target, out detail, false);
+        }
+
+        /// <summary>婚配专用受控入口：只允许有效玩家附庸家族中的非始祖配偶转为 knight_。普通 CanSwap 防线不变，后续仍走统一转换事务。</summary>
+        internal static bool TrySwapMarriageSpouseToLord(Hero hero, out string detail)
+        {
+            detail = "";
+            if (hero == null) { detail = "没有对话对象"; return false; }
+            if (hero == Hero.MainHero) { detail = "不能转换玩家自己"; return false; }
+            if (!hero.IsAlive) { detail = "对方已阵亡"; return false; }
+
+            VassalClanRecord founderRecord = null;
+            try { founderRecord = VassalClanManager.FindByFounder(hero.StringId); } catch { }
+            if (founderRecord != null && founderRecord.IsActive)
+            {
+                detail = "附庸家族始祖不能通过婚配身份入口转职";
+                return false;
+            }
+
+            VassalClanRecord memberRecord = null;
+            try { memberRecord = hero.Clan != null ? VassalClanManager.FindByClanId(hero.Clan.StringId) : null; } catch { }
+            if (memberRecord == null || !memberRecord.IsActive
+                || !VassalClanManager.IsPlayerSuzerain(memberRecord) || IsOurs(hero))
+            {
+                detail = "婚配专用入口只接受有效附庸家族中的非我方配偶";
+                return false;
+            }
+
+            return TrySwapCore(hero, SquireManager.PromoteIdentity.Lord, out detail, true);
+        }
+
+        private static bool TrySwapCore(Hero hero, SquireManager.PromoteIdentity target, out string detail, bool allowVassalMemberLord)
+        {
             detail = "";
             // 原生身份快照（异常时回滚用；为什么需要它 —— 见 catch 里的说明）
             Clan snapCompanionOf = null;
@@ -160,7 +193,12 @@ namespace MeritMod.Core
             bool snapTaken = false;
             try
             {
-                if (!CanSwap(hero, out detail)) return false;
+                bool isAllowedMarriageVassalMember = allowVassalMemberLord
+                    && target == SquireManager.PromoteIdentity.Lord
+                    && hero != null
+                    && hero.Clan != null
+                    && !IsOurs(hero);
+                if (!isAllowedMarriageVassalMember && !CanSwap(hero, out detail)) return false;
 
                 string targetName = SquireManager.GetIdentityName(target);
                 string targetPrefix = SquireManager.GetIdentityPrefix(target);
@@ -192,7 +230,7 @@ namespace MeritMod.Core
                 }
 
                 // ② 原生身份动作（摘旧 / 落新）
-                //    ⚠️ 先拍"原生身份快照"，供异常时回滚 —— 2026-10-02 实测过"半改状态"的代价：
+                //    ⚠️ 先拍"原生身份快照"，供异常时回滚 ——  实测过"半改状态"的代价：
                 //      转领主失败那次，`CompanionOf` 已被原生置空、而 id 还没改 ⇒ 他卡在
                 //      "我们前缀的同伴、却没有同伴身份" 的中间态，两套系统都不认。
                 snapCompanionOf = hero.CompanionOf;
@@ -224,7 +262,7 @@ namespace MeritMod.Core
                     + "｜Clan=" + (hero.Clan != null ? hero.Clan.StringId : "null")
                     + "｜CompanionOf=" + (hero.CompanionOf != null ? hero.CompanionOf.StringId : "null"));
 
-                // ⭐ 2026-10-04 深夜（维护者报"模型部件透明/缺部件"）：转换成功后做一次**外观 + 装备体检**。
+                // ⭐  深夜（维护者报"模型部件透明/缺部件"）：转换成功后做一次**外观 + 装备体检**。
                 //   ⚠️ 为什么要挂在这里：身份转换会**注销 / 重注册 `CharacterObject`**（`TryChangeIdPrefix`，
                 //      本文件第 360-383 行），是本项目里唯一"直接碰 `CharacterObject` 注册表"的一步，
                 //      而模型/装备的渲染正是按 `CharacterObject` 取数据的 ⇒ 这一步之后的数据最值得留痕。
@@ -238,7 +276,7 @@ namespace MeritMod.Core
             catch (Exception ex)
             {
                 // 【失败回滚】把原生身份字段还原回转换前的样子，**绝不留半改状态**。
-                // ⚠️ 为什么必须有这一步：2026-10-02 实测（转领主 NRE 那次），`RemoveCompanionAction` 内部
+                // ⚠️ 为什么必须有这一步： 实测（转领主 NRE 那次），`RemoveCompanionAction` 内部
                 //    已经先把 `CompanionOf` 置了 null、异常才抛出 ⇒ 人卡在"我们前缀的同伴、但没有同伴身份"，
                 //    既不是同伴也不是侍从/领主（后续 id/账本/引用同步全没执行）。
                 if (snapTaken && hero != null)
@@ -360,7 +398,7 @@ namespace MeritMod.Core
             {
                 if (hero.CompanionOf != null)
                 {
-                    // ⚠️⚠️ 2026-10-02 实测修正（维护者报「变成领主都失败了」，日志给了确凿堆栈）：
+                    // ⚠️⚠️  实测修正（维护者报「变成领主都失败了」，日志给了确凿堆栈）：
                     //   **不能用 `RemoveCompanionAction.ApplyByByTurningToLord`** ——
                     //   它在派发 `CompanionRemoved` 事件时会走到原生那条「同伴离队通知」
                     //   （`SandBox.CampaignBehaviors.DefaultNotificationsCampaignBehavior.OnCompanionRemoved`），
@@ -682,7 +720,7 @@ namespace MeritMod.Core
             }
         }
 
-        /// <summary>来源兵种 id：优先 `OriginalCharacter`（经验记录铁律：绝不用英雄自己的 CharacterObject id）</summary>
+        /// <summary>来源兵种 id：优先 `OriginalCharacter`（内部经验记录铁律：绝不用英雄自己的 CharacterObject id）</summary>
         private static string ResolveSourceTroopId(Hero hero)
         {
             try
@@ -706,7 +744,7 @@ namespace MeritMod.Core
         ///   ③ `VeteranRecord.BoundHeroStringId`（老兵档案绑定的英雄）
         ///   ④ `MeritHallRecord.MaidHeroStringId`（荣军院侍女登记）
         ///   ⑤ `ValhallaHero.SummonedHeroStringId`（召唤在外的英灵登记）
-        ///   ⑥ `VassalClanRecord.FounderHeroId`（附庸家族始祖；2026-10-03 加 —— 骑士领日结算靠它找家族领袖给钱）
+        ///   ⑥ `VassalClanRecord.FounderHeroId`（附庸家族始祖； 加 —— 骑士领日结算靠它找家族领袖给钱）
         /// </summary>
         private static void SyncReferences(string oldId, string newId, System.Collections.Generic.List<System.Action> undoActions = null)
         {
@@ -795,7 +833,7 @@ namespace MeritMod.Core
             }
             catch (Exception ex) { MeritDebug.Log(LogTag, "同步⑤英灵召唤登记异常: " + ex.Message); }
 
-            // ⑥ 附庸家族始祖（2026-10-03 加：骑士领靠它找家族领袖给钱；分封后他仍可被换身份 ⇒ 必须同步）
+            // ⑥ 附庸家族始祖（ 加：骑士领靠它找家族领袖给钱；分封后他仍可被换身份 ⇒ 必须同步）
             try
             {
                 if (VassalClanManager.Vassals != null)
@@ -898,7 +936,7 @@ namespace MeritMod.Core
             }
             catch { }
 
-            // ⑥ 附庸家族始祖（2026-10-03 加：同一份清单必须一起扫，否则"漏同步"看不见）
+            // ⑥ 附庸家族始祖（ 加：同一份清单必须一起扫，否则"漏同步"看不见）
             try
             {
                 if (VassalClanManager.HasFounderReference(oldId)) sb.Append("附庸家族始祖;");

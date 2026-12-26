@@ -12,16 +12,16 @@ namespace MeritMod.Core
     /// <summary>
     /// 【骑士领分封】—— 分封流程的**唯一出口**（照 `MeritCombatRoleService` / `HeroIdentitySwapService` 的"唯一出口"纪律）。
     ///
-    /// 【设计依据】`内部资料` §2（分封条件与流程）+ §13（技术要点）。
+    /// 【设计依据】`附庸家族系统_最终策划设定.md` §2（分封条件与流程）+ §13（技术要点）。
     ///
-    /// ⭐⭐ **本实现与原生那条路的关键区别（2026-10-02 维护者拍板）**：
+    /// ⭐⭐ **本实现与原生那条路的关键区别（ 维护者拍板）**：
     ///   原生"同伴 → 领主"走 `Clan.CreateCompanionToLordClan`（`Clan.cs:1340`），它**最后一步**是
     ///   `ChangeOwnerOfSettlementAction.ApplyByGift(settlement, hero)`（`Clan.cs:1352`）——
     ///   会把**整个村庄的所有权**送出去。而我们的设计是「**村庄归属不变，只把村庄绑在家族身上**（观感上是分封）」
     ///   ⇒ **只复用它的前半段**（建家族 / 改名 / 文化 / 旗帜 / 王国 / 等级 / 家族首页 / 转英雄 / 设族长 / IsNoble），
     ///   **绝不调用 `ApplyByGift`**，改用 `Clan.SetInitialHomeSettlement(village)` 做绑定。
     ///
-    /// 【API 事实（2026-10-02 逐条反编译 + 编译器验证，别凭记忆改）】
+    /// 【API 事实（ 逐条反编译 + 编译器验证，别凭记忆改）】
     ///   · `Clan.CreateClan(string)` / `SetLeader(Hero)` / `ChangeClanName(TextObject,TextObject)` /
     ///     `SetInitialHomeSettlement(Settlement)` ⇒ **public** ✅
     ///   · `Clan.Kingdom` / `Culture` / `IsNoble` / `Banner`（setter）⇒ **public** ✅
@@ -97,7 +97,7 @@ namespace MeritMod.Core
                 }
 
                 int merit = SquireRank.GetSquireMerit(squire);
-                // ⭐ 2026-10-03 维护者要求：MCM「解除战功限制」开启时，跳过 10000 战功的受封门槛
+                // ⭐  维护者要求：MCM「解除战功限制」开启时，跳过 10000 战功的受封门槛
                 if (merit < RequiredMerit && !MeritModSettings.VassalIgnoreMeritLimitsOn)
                 {
                     reason = string.Format("他的个人战功只有 {0}（需要 {1} 才能受封为见习骑士）", merit, RequiredMerit);
@@ -107,7 +107,7 @@ namespace MeritMod.Core
                 Hero player = Hero.MainHero;
                 if (player == null) { reason = "找不到玩家"; return false; }
 
-                // ⭐ 2026-10-18（计划书 T5 绝对忠诚）：**侍从血统的关系恒满 100** ⇒ 本判据对侍从**短路**。
+                // ⭐ （计划书 T5 绝对忠诚）：**侍从血统的关系恒满 100** ⇒ 本判据对侍从**短路**。
                 //    保留判据本身，是为了将来若出现"非侍从血统的受封对象"时仍按 50 卡住。
                 if (!SquireManager.IsSquire(squire)
                     && SquireLoyaltyService.GetRelation(squire, player) < MinRelation)
@@ -148,7 +148,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 可受封村庄 = **你的地**（原生归玩家家族的村 **或** 已归附的村）里，还没有骑士领、也不是荣军院的那些。
-        /// ⚠️ 2026-10-24 晚：归属口径从 `Village.Bound.OwnerClan` 换成 **唯一出口 `IsPlayerControlledVillage`**
+        /// ⚠️  晚：归属口径从 `Village.Bound.OwnerClan` 换成 **唯一出口 `IsPlayerControlledVillage`**
         ///   （村庄扩展定调：村庄是领地最小单元 ⇒ 归附村也能封；否则 V3 断链）。
         /// ⚠️ 逐村判据统一走 `CanEnfeoffVillage`（**唯一出口**）—— 别在这里另写一份（同一概念两处判据 = 口径分裂）。
         /// </summary>
@@ -169,7 +169,7 @@ namespace MeritMod.Core
 
                         // ⭐ 「村庄归属玩家家族 + 该村没骑士领 + 不是荣军院」**一律由 `CanEnfeoffVillage` 判**（唯一出口）。
                         //    ⚠️ 原来自带一条 `ownedByPlayer` 检查（外加一个写完就没用的 `debug` 局部变量），
-                        //       2026-10-03 把归属判据**收进 CanEnfeoffVillage**：因为 `TryEnfeoff` 的兜底也走那里，
+                        //        把归属判据**收进 CanEnfeoffVillage**：因为 `TryEnfeoff` 的兜底也走那里，
                         //       留两份就等于「列表排掉了、绕过列表的调用漏掉」。
                         string skipReason;
                         if (!CanEnfeoffVillage(s, out skipReason)) continue;   // ⭐ 唯一判据（已有骑士领 / 已是荣军院 都排除）
@@ -187,7 +187,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// **「这个村庄能不能建骑士领」的唯一判据**
-        /// （2026-10-03 维护者拍板：**骑士领与荣军院是同一种建筑、互斥，不能共存**）。
+        /// （ 维护者拍板：**骑士领与荣军院是同一种建筑、互斥，不能共存**）。
         ///
         /// 调用点全部走这里（改一处即全局一致）：
         /// · `GetAvailableVillages()` —— 分封时的村庄列表（直接把荣军院村排除掉）；
@@ -212,14 +212,14 @@ namespace MeritMod.Core
                     return false;
                 }
 
-                // ② 已经是荣军院（⭐ 维护者 2026-10-03：两者互斥）
+                // ② 已经是荣军院（⭐ 维护者 ：两者互斥）
                 if (MeritHallManager.IsMeritHall(village))
                 {
                     reason = string.Format("「{0}」已经是荣军院了（骑士领与荣军院不能共存）", villageName);
                     return false;
                 }
 
-                // ③ 这座村必须**是我的地** —— ⭐ 2026-10-24 晚（维护者 D3 定案）：判据从
+                // ③ 这座村必须**是我的地** —— ⭐  晚（维护者 D3 定案）：判据从
                 //    「你城镇下属的村」放宽到**唯一归属出口** `IsPlayerControlledVillage`
                 //    （= 归附村 **或** 原生归玩家家族）。
                 //    ⚠️ 为什么必须放宽：村庄扩展的定调是「村庄为领地最小单元」，
@@ -452,7 +452,21 @@ namespace MeritMod.Core
             try
             {
                 Hero spouse = squire.Spouse;
-                if (spouse != null && spouse.IsAlive && spouse.Clan != created)
+                bool spouseLeadsOtherClan = false;
+                try
+                {
+                    spouseLeadsOtherClan = spouse != null && spouse.IsAlive && spouse.IsClanLeader
+                        && spouse.Clan != null && spouse.Clan != created && spouse.Clan != Clan.PlayerClan;
+                }
+                catch { }
+                if (spouseLeadsOtherClan)
+                {
+                    MeritModSubModule.LogInfo(string.Format(
+                        "[附庸] {0} 的配偶 {1} 是另一个家族的族长（{2}）⇒ 不强行迁入新家族，避免拆散其家族",
+                        SafeName(squire), SafeName(spouse),
+                        spouse.Clan != null && spouse.Clan.Name != null ? spouse.Clan.Name.ToString() : "?"));
+                }
+                else if (spouse != null && spouse.IsAlive && spouse.Clan != created)
                 {
                     try
                     {
@@ -468,7 +482,11 @@ namespace MeritMod.Core
                     string idDetail;
                     bool idOk = HeroIdentitySwapService.TrySwap(spouse, SquireManager.PromoteIdentity.Lord, out idDetail);
                     spouse.Clan = created;
+                    try { spouse.UpdateHomeSettlement(); } catch { }
                     try { foreach (Hero m in created.Heroes) m.UpdateHomeSettlement(); } catch { }
+                    // ⭐ 随迁后立即安置到新家族封地（村/城/堡同一口径；ResolveEstateSettlement 已补域兜底）
+                    try { MarriageSpouseService.PlaceSpouseAfterMarriage(spouse, squire); }
+                    catch (Exception plx) { MeritModSubModule.LogError("附庸：大定居点配偶入新家族后安置失败", plx); }
                     MeritModSubModule.LogInfo(string.Format(
                         "[附庸] {0} 的配偶 {1} 已随迁入新家族并转为骑士身份｜身份转换：{2}",
                         SafeName(squire), SafeName(spouse), idOk ? "成功" : ("失败：" + (idDetail ?? "原因未知"))));
@@ -486,6 +504,28 @@ namespace MeritMod.Core
             catch (Exception ex) { MeritModSubModule.LogError("附庸：大定居点装备体检失败", ex); }
         }
 
+        /// <summary>
+        /// 大定居点补封成功后的收尾（无地家族重试封城用）：出列/建队/配偶随迁/装备体检 + 总督。
+        /// 与 `TryEnfeoffDomain` 成功路径同一套 `FinalizeNewVassalParty`，避免重试路径漏掉配偶安置。
+        /// </summary>
+        public static void FinalizeAfterDomainGrant(Hero squire, Settlement domain)
+        {
+            try
+            {
+                if (squire == null || domain == null) return;
+                Clan clan = squire.Clan;
+                if (clan == null) return;
+                FinalizeNewVassalParty(squire, clan, domain);
+                try
+                {
+                    VassalClanRecord rec = VassalClanManager.FindByHero(squire);
+                    if (rec != null) VassalGovernorService.SetForDomain(rec, domain);
+                }
+                catch (Exception gx) { MeritDebug.Log(LogTag, "[附庸] 补封收尾设总督失败: " + gx.Message); }
+            }
+            catch (Exception ex) { MeritModSubModule.LogError("VassalClanService.FinalizeAfterDomainGrant异常", ex); }
+        }
+
         public static bool TryEnfeoff(Hero squire, Settlement village, string clanName, out string detail)
         {
             detail = "";
@@ -497,7 +537,7 @@ namespace MeritMod.Core
                 if (!CanEnfeoff(squire, out detail)) return false;
                 if (village == null) { detail = "没有选择村庄"; return false; }
 
-                // ⭐ 2026-10-03 维护者拍板：骑士领与荣军院**互斥** ⇒ 执行前**兜底校验**
+                // ⭐  维护者拍板：骑士领与荣军院**互斥** ⇒ 执行前**兜底校验**
                 //    （分封列表已经排除掉了，这里防的是"绕过列表直接调用"）
                 //    ⚠️ 必须放在**扣钱之前** —— 否则要么白扣一次、要么得走退款路径
                 string villageReason;
@@ -547,7 +587,7 @@ namespace MeritMod.Core
                     return false;
                 }
 
-                // ⭐ 2026-10-04 维护者拍板（方案 A）：**受封流程的第 1 个体检点，就打在「建家族」刚回来**。
+                // ⭐  维护者拍板（方案 A）：**受封流程的第 1 个体检点，就打在「建家族」刚回来**。
                 //   要回答的问题 = 维护者的怀疑「我们建家族时，原生会不会按原版逻辑改角色装备」。
                 //   对照点：`HeroIdentitySwapService.cs:231` 的「转换后」体检（它在**建家族之前**、流程第一步）
                 //   ⇒ 两行一 diff，装备件数/槽位若变了就是这一步干的，没变就排除这一步。
@@ -602,11 +642,11 @@ namespace MeritMod.Core
                 }
                 catch (Exception ex) { MeritDebug.Log(LogTag, "[附庸] 建立骑士领驻军异常（不影响分封本身）: " + ex.Message); }
 
-                // ⭐⭐ 2026-10-03 补上「**让他真的出列**」—— 照原生 `CompanionRolesCampaignBehavior.ClanNameSelectionIsDone`
+                // ⭐⭐  补上「**让他真的出列**」—— 照原生 `CompanionRolesCampaignBehavior.ClanNameSelectionIsDone`
                 //    的 ④⑤⑥ 三步（原文件 `CompanionRolesCampaignBehavior.cs:267-282` 原文照抄口径）：
                 //      ④ 还在玩家队里 ⇒ 从主队名册移除；
                 //      ⑤ 他**没有**自己的部队 ⇒ 建一支领主部队（含文化基础兵/精锐兵，数量同原生 12~15 / 10~15）；
-                //      ⑥ 他**已有**部队（= 侍从时期带队那支）⇒ **整支部队改归属到新家族**（维护者 2026-10-03 拍板 A：部队跟着他走）。
+                //      ⑥ 他**已有**部队（= 侍从时期带队那支）⇒ **整支部队改归属到新家族**（维护者  拍板 A：部队跟着他走）。
                 //    ⚠️ 为什么之前人还在队里：分封只改了 `Hero.Clan`，而"出列 + 建/收部队"在**调用方**那条链里
                 //       （`Clan.CreateCompanionToLordClan` 本身只有 15 行、不含这些）⇒ 上一版漏抄了调用方。
                 try
@@ -648,7 +688,7 @@ namespace MeritMod.Core
                     MeritModSubModule.LogError("附庸：出列/建部队失败（分封本身已完成）", ex);
                 }
 
-                // ⭐⭐⭐ 2026-10-04 维护者定案：**已婚侍从受封时，配偶一起跟走、并升成骑士**。
+                // ⭐⭐⭐  维护者定案：**已婚侍从受封时，配偶一起跟走、并升成骑士**。
                 //   背景（维护者问"这条线有没有 bug"时查出来的）：侍从阶段配偶按"婚后归属"定案归在
                 //   **玩家家族** ⇒ 若分封只转他本人，夫妻就被拆到两个家族；而她**又不在附庸家族的管辖里**
                 //   （住不了骑士领、带兵栏位管不到、子女归属也不可控）。
@@ -656,11 +696,25 @@ namespace MeritMod.Core
                 try
                 {
                     Hero spouse = squire.Spouse;
-                    if (spouse != null && spouse.IsAlive && spouse.Clan != created)
+                    bool spouseLeadsOtherClan = false;
+                    try
+                    {
+                        spouseLeadsOtherClan = spouse != null && spouse.IsAlive && spouse.IsClanLeader
+                            && spouse.Clan != null && spouse.Clan != created && spouse.Clan != Clan.PlayerClan;
+                    }
+                    catch { }
+                    if (spouseLeadsOtherClan)
+                    {
+                        MeritModSubModule.LogInfo(string.Format(
+                            "[附庸] {0} 的配偶 {1} 是另一个家族的族长（{2}）⇒ 不强行迁入新家族，避免拆散其家族",
+                            SafeName(squire), SafeName(spouse),
+                            spouse.Clan != null && spouse.Clan.Name != null ? spouse.Clan.Name.ToString() : "?"));
+                    }
+                    else if (spouse != null && spouse.IsAlive && spouse.Clan != created)
                     {
                         // ⚠️ 与 `SquireMarriageService.EnsureClanAfterMarriage` 同款：**只改归属**，
                         //    绝不重复"摘人出队 / 解散部队 / fugitive"那套 —— 原生在婚配那一刻已经做过一次了。
-                        // ⚠️⚠️ 2026-10-04 维护者实测补漏：配偶**随迁了家族、人却还挂在玩家队伍里**
+                        // ⚠️⚠️  维护者实测补漏：配偶**随迁了家族、人却还挂在玩家队伍里**
                         //    （名义上已是附庸家族成员、实际还在你队里 ⇒ 状态自相矛盾）。
                         //    ⇒ 这里也把他从**主队名册**移除（与始祖出列同款）。
                         //    ⚠️ 移除后他暂时"无队无住处" ⇒ 每日巡检会把他安置到骑士领（栏位不够时当流动头人）。
@@ -678,7 +732,7 @@ namespace MeritMod.Core
                             MeritModSubModule.LogError("附庸：配偶出列失败（他可能仍挂在玩家队伍里）", pex);
                         }
 
-                        // ⚠️⚠️ 2026-10-04 深夜（维护者实测："侍从没跟着族长出去，而且还变成了领主"）：
+                        // ⚠️⚠️  深夜（维护者实测："侍从没跟着族长出去，而且还变成了领主"）：
                         //   **身份转换必须排在设置家族之前** —— `HeroIdentitySwapService.TrySwap` 转"领主"时
                         //   会**无条件** `hero.Clan = Clan.PlayerClan`（`HeroIdentitySwapService.cs:286`）
                         //   ⇒ 原来"先设家族、后转换"的顺序会被它**整个覆盖掉**：
@@ -689,7 +743,11 @@ namespace MeritMod.Core
                         bool idOk = HeroIdentitySwapService.TrySwap(spouse, SquireManager.PromoteIdentity.Lord, out idDetail);
 
                         spouse.Clan = created;
+                        try { spouse.UpdateHomeSettlement(); } catch { }
                         try { foreach (Hero m in created.Heroes) m.UpdateHomeSettlement(); } catch { }
+                        // ⭐ 随迁后立即安置到新家族封地（村/城/堡同一口径；ResolveEstateSettlement 已补域兜底）
+                        try { MarriageSpouseService.PlaceSpouseAfterMarriage(spouse, squire); }
+                        catch (Exception plx) { MeritModSubModule.LogError("附庸：配偶入新家族后安置失败", plx); }
 
                         // ⭐ 走 `LogInfo`（永远可见）：这是"人的去向与编制"，默认设置下也必须能查到。
                         MeritModSubModule.LogInfo(string.Format(
@@ -732,7 +790,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// **家族旗的唯一出口**（2026-10-24 抽出）：玩家附庸与 AI 附属家族都从这儿取。
+        /// **家族旗的唯一出口**（ 抽出）：玩家附庸与 AI 附属家族都从这儿取。
         ///
         /// ⚠️ 为什么必须有它：`Clan.CreateClan` 只 `new Clan()` + 注册，**不会建旗**（原生建旗在
         ///   `Clan.Deserialize:891-898`：有 `banner_key` 就解，没有就 `Banner.CreateRandomClanBanner(hash)`）。
@@ -741,7 +799,7 @@ namespace MeritMod.Core
         ///
         /// ⚠️ 图标 id **必须**从文化的 `PossibleClanBannerIconsIDs` 里取（原生 `CompanionRolesCampaignBehavior
         ///   .AddBannerIdToUsedIcons` 同款）；取不到就传 **-1** 让引擎随机挑一个合法图标 ——
-        ///   ⛔ 别用 `MBRandom.RandomInt(1, 60)`：那多半给无效 id ⇒ 家族旗「**纯单色、没有任何图案**」（2026-10-03 维护者实测）。
+        ///   ⛔ 别用 `MBRandom.RandomInt(1, 60)`：那多半给无效 id ⇒ 家族旗「**纯单色、没有任何图案**」（ 维护者实测）。
         ///
         /// @param culture     图标候选来源（一般传家族文化）
         /// @param colorSource 底色/图标色来源（一般传所属派系：村庄所属派系 / 宗主王国）
@@ -793,6 +851,149 @@ namespace MeritMod.Core
         /// 建家族：**照 `Clan.CreateCompanionToLordClan` 的写法，但跳过 `ApplyByGift`**。
         /// ⚠️ `Clan.Tier` 是 private set ⇒ 反射写 `_tier`（自己钳制）。
         /// </summary>
+        /// <summary>
+        /// 【侍从建家族生成家人 NPC】—— 维护者定：
+        ///   · 开关 `VassalClanFamilySpawnEnabled` 默认开启；关闭时只建家族、不生成。
+        ///   · 按原版 `CompanionRolesCampaignBehavior.SpawnNewHeroesForNewCompanionClan` 同款：
+        ///     生成 2 名同文化 `LordTemplates` 随机 NPC（年龄 HeroComesOfAge~50），各带一套固定技能预设；
+        ///     入新家族、激活、住进封地、与玩家及彼此关系 +5~10；不设配偶/父母/子女关系。
+        ///   · 覆盖村庄骑士领与城/堡封臣两条建家族路径（都走 `CreateVassalClan`）；
+        ///     AI 领主的附属家族走 `MeritAiVassalService` 自己的 4 口之家，不受此开关影响。
+        ///   · 已有妻子由 `VassalClanService` 的配偶随迁逻辑另行迁入并升为骑士；
+        ///     生成成员不会占用/覆盖配偶身份，也不与配偶建立亲属关系。
+        ///   · 整个生成失败只记日志，绝不影响建家族本身。
+        /// </summary>
+        private static int SpawnFamilyForNewVassalClan(Hero founder, Clan clan, Settlement settlement)
+        {
+            try
+            {
+                if (founder == null || clan == null || settlement == null) return 0;
+                if (!MeritModSettings.VassalClanFamilySpawnOn)
+                {
+                    MeritDebug.Log(LogTag, "[附庸] 侍从建家族生成家人 NPC：开关关闭 ⇒ 跳过");
+                    return 0;
+                }
+
+                CultureObject culture = founder.Culture;
+                if (culture == null || culture.LordTemplates == null || culture.LordTemplates.Count == 0)
+                {
+                    MeritDebug.Log(LogTag, "[附庸] 生成家人 NPC 跳过：文化或领主模板为空");
+                    return 0;
+                }
+
+                int minAge = 18;
+                try { minAge = Campaign.Current.Models.AgeModel.HeroComesOfAge; } catch { }
+                int maxAge = 50;
+                if (maxAge <= minAge) maxAge = minAge + 1;
+
+                var members = new List<Hero>();
+                Hero first = CreateVassalClanFamilyMember(founder, settlement, minAge, maxAge, true);
+                if (first != null) members.Add(first);
+                Hero second = CreateVassalClanFamilyMember(founder, settlement, minAge, maxAge, false);
+                if (second != null) members.Add(second);
+                if (members.Count == 0)
+                {
+                    MeritDebug.Log(LogTag, "[附庸] 生成家人 NPC 失败：两名均创建失败");
+                    return 0;
+                }
+
+                // 顺序照原版：生成成员 + 始祖一起入族/激活/关系；始祖不重复入定居点
+                var group = new List<Hero>(members);
+                if (founder != null) group.Add(founder);
+                foreach (Hero item in group)
+                {
+                    if (item == null) continue;
+                    if (item != founder)
+                    {
+                        try { item.Clan = clan; }
+                        catch (Exception cex) { MeritModSubModule.LogError("附庸：家人 NPC 入族失败", cex); continue; }
+                        try { item.ChangeState(Hero.CharacterStates.Active); } catch { }
+                        try { item.UpdateHomeSettlement(); } catch { }
+                        try { EnterSettlementAction.ApplyForCharacterOnly(item, settlement); }
+                        catch (Exception esx) { MeritDebug.Log(LogTag, "[附庸] 家人 NPC 入定居点失败: " + esx.Message); }
+                    }
+                    try { ChangeRelationAction.ApplyRelationChangeBetweenHeroes(item, Hero.MainHero, MBRandom.RandomInt(5, 10), false); } catch { }
+                    foreach (Hero other in group)
+                    {
+                        if (other != null && other != item)
+                        {
+                            try { ChangeRelationAction.ApplyRelationChangeBetweenHeroes(item, other, MBRandom.RandomInt(5, 10), false); } catch { }
+                        }
+                    }
+                }
+
+                var sb = new System.Text.StringBuilder();
+                foreach (Hero m in members)
+                {
+                    if (m == null) continue;
+                    if (sb.Length > 0) sb.Append("、");
+                    sb.AppendFormat("{0}（{1}，{2} 岁，{3}）",
+                        m.Name != null ? m.Name.ToString() : m.StringId, m.StringId,
+                        (int)m.Age, m.IsFemale ? "女" : "男");
+                }
+                MeritModSubModule.LogInfo(string.Format(
+                    "[附庸] 已生成家人 NPC {0} 名（同族/同文化 {1}）：{2}｜家族 {3}｜入定居点 {4}",
+                    members.Count, culture.StringId, sb.ToString(),
+                    clan.Name != null ? clan.Name.ToString() : clan.StringId, settlement.StringId));
+                return members.Count;
+            }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("VassalClanService.SpawnFamilyForNewVassalClan异常（家族已建，忽略）", ex);
+                return 0;
+            }
+        }
+
+        private static Hero CreateVassalClanFamilyMember(Hero founder, Settlement settlement, int minAge, int maxAge, bool firstPreset)
+        {
+            try
+            {
+                CultureObject culture = founder.Culture;
+                if (culture == null || culture.LordTemplates == null || culture.LordTemplates.Count == 0) return null;
+                CharacterObject template = culture.LordTemplates[MBRandom.RandomInt(0, culture.LordTemplates.Count)];
+                int age = MBRandom.RandomInt(minAge, maxAge);
+                Hero hero = HeroCreator.CreateSpecialHero(template, settlement, null, null, age);
+                if (hero == null) return null;
+                if (hero.Occupation != Occupation.Lord)
+                {
+                    try { hero.SetNewOccupation(Occupation.Lord); } catch { }
+                }
+                if (firstPreset)
+                {
+                    SetInitialSkillSafe(hero, DefaultSkills.Steward, MBRandom.RandomInt(100, 175));
+                    SetInitialSkillSafe(hero, DefaultSkills.Leadership, MBRandom.RandomInt(125, 175));
+                    SetInitialSkillSafe(hero, DefaultSkills.OneHanded, MBRandom.RandomInt(125, 175));
+                    SetInitialSkillSafe(hero, DefaultSkills.Medicine, MBRandom.RandomInt(100, 175));
+                }
+                else
+                {
+                    SetInitialSkillSafe(hero, DefaultSkills.OneHanded, MBRandom.RandomInt(100, 175));
+                    SetInitialSkillSafe(hero, DefaultSkills.Leadership, MBRandom.RandomInt(125, 175));
+                    SetInitialSkillSafe(hero, DefaultSkills.Tactics, MBRandom.RandomInt(125, 175));
+                    SetInitialSkillSafe(hero, DefaultSkills.Engineering, MBRandom.RandomInt(125, 175));
+                }
+                return hero;
+            }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("VassalClanService.CreateVassalClanFamilyMember异常", ex);
+                return null;
+            }
+        }
+
+        private static void SetInitialSkillSafe(Hero hero, SkillObject skill, int value)
+        {
+            try
+            {
+                if (hero != null && hero.HeroDeveloper != null && skill != null)
+                    hero.HeroDeveloper.SetInitialSkillLevel(skill, value);
+            }
+            catch (Exception ex)
+            {
+                MeritDebug.Log(LogTag, "[附庸] 家人 NPC 设技能失败: " + ex.Message);
+            }
+        }
+
         private static Clan CreateVassalClan(Hero founder, Settlement village, string clanName)
         {
             try
@@ -806,14 +1007,14 @@ namespace MeritMod.Core
 
                 var name = new TextObject(clanName);
                 clan.ChangeClanName(name, name);
-                // ⭐ 2026-10-03 维护者拍板：家族文化 = **始祖本人**的文化（"侍从文化"），不是村庄/玩家文化
+                // ⭐  维护者拍板：家族文化 = **始祖本人**的文化（"侍从文化"），不是村庄/玩家文化
                 CultureObject founderCulture = null;
                 try { founderCulture = founder.Culture; } catch { }
                 if (founderCulture == null) founderCulture = village.Culture;   // 兜底：读不到才退回村庄文化
                 if (founderCulture != null) clan.Culture = founderCulture;
                 MeritDebug.Log(LogTag, string.Format("[附庸] 家族文化 = {0}", founderCulture != null ? founderCulture.StringId : "null"));
 
-                // 旗帜：**走唯一出口 `BuildClanBanner`**（2026-10-24 抽出来，AI 附属家族走同一套 —— 见 `MeritAiVassalService`）
+                // 旗帜：**走唯一出口 `BuildClanBanner`**（ 抽出来，AI 附属家族走同一套 —— 见 `MeritAiVassalService`）
                 try
                 {
                     Banner flag = BuildClanBanner(founderCulture, village != null ? village.MapFaction : null, LogTag);
@@ -826,7 +1027,7 @@ namespace MeritMod.Core
                 {
                     if (playerClan != null && playerClan.Kingdom != null)
                     {
-                        // ⭐ 2026-10-03 深夜：**必须走原生动作**，不能直接赋 `clan.Kingdom` ——
+                        // ⭐  深夜：**必须走原生动作**，不能直接赋 `clan.Kingdom` ——
                         //   原生 `ApplyByJoinToKingdom` 才会维护 `Kingdom.Clans` 列表、
                         //   并同步外交战争状态（`FactionHelper.AdjustFactionStancesForClanJoiningKingdom`）。
                         //   直接赋 setter 会让家族"名义上属于王国、实际不在名单里"，可能出现
@@ -872,12 +1073,15 @@ namespace MeritMod.Core
                 try { CampaignEventDispatcher.Instance.OnClanCreated(clan, true); }
                 catch (Exception ex) { MeritDebug.Log(LogTag, "[附庸] 广播 OnClanCreated 失败: " + ex.Message); }
 
+                // ⭐ 像原版同伴分封一样，在新建家族时生成 2 名同族 NPC（受 MCM 开关控制）
+                int familyNpcCount = SpawnFamilyForNewVassalClan(founder, clan, village);
+
                 MeritDebug.Log(LogTag, string.Format(
-                    "[附庸] 家族已建立：{0}（{1}）｜文化 {2}｜王国 {3}｜家族首页 {4}｜**未调用 ApplyByGift：村庄归属未变**",
+                    "[附庸] 家族已建立：{0}（{1}）｜文化 {2}｜王国 {3}｜家族首页 {4}｜家人 NPC {5} 名｜**未调用 ApplyByGift：村庄归属未变**",
                     clanName, clanId,
                     clan.Culture != null ? clan.Culture.StringId : "null",
                     clan.Kingdom != null ? clan.Kingdom.StringId : "null",
-                    village.StringId));
+                    village.StringId, familyNpcCount));
                 return clan;
             }
             catch (Exception ex)
@@ -888,7 +1092,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// **给"没有封地的附庸"重新安排一处骑士领**（2026-10-03 B4）。
+        /// **给"没有封地的附庸"重新安排一处骑士领**（ B4）。
         ///
         /// 维护者对"收回封地"的定调是**调动**（家族、身份、行为逻辑全不变，只是没地了 ⇒ 改由玩家付维系费）
         /// ⇒ 既然调走了，就必须**能再调回去**，否则收回就是单向操作、家族再无发展（维护者原话）。
@@ -995,7 +1199,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-/// **收回封地 = 调动**（2026-10-03 维护者定案，语义已纠正）。
+/// **收回封地 = 调动**（ 维护者定案，语义已纠正）。
 ///
 /// ⚠️⚠️ 维护者原话：「这是**部队人员的调动**，没有实质性的降级发生。收回封地**不改变他现有的家族和行为逻辑**，
 ///   而是把**纳贡的金额变成玩家给出**以维系这个家族，**不掉好感**。」
@@ -1007,7 +1211,7 @@ namespace MeritMod.Core
 /// （`VassalEstateDailyService.SettleMaintenanceForLandlessVassals`，按家族等级 100/200/300/500/800），
 /// 并且附庸对话里会出现「**我想给你安排一处新的封地**」。
 /// </summary>
-/// ⚠️ `dismissGarrison`（2026-10-04 深夜新增，维护者拍板"一起修"）：要不要顺手把旧村驻军**撤编** ——
+/// ⚠️ `dismissGarrison`（ 深夜新增，维护者拍板"一起修"）：要不要顺手把旧村驻军**撤编** ——
 ///   默认 `true`（玩家点「收回封地」）；**骑士领搬迁**（`TryMoveEstate`）传 `false`（兵要留着搬到新村去）。
 public static bool TryRevoke(VassalClanRecord rec, out string detail, bool dismissGarrison = true)
 {
@@ -1021,7 +1225,7 @@ public static bool TryRevoke(VassalClanRecord rec, out string detail, bool dismi
 
         string estateName = estate.DisplayName;
 
-        // ⭐⭐ 2026-10-04 深夜（维护者报"收回封地也不管驻军"）：**必须在 `Estates.Remove` 之前**处理驻军 ——
+        // ⭐⭐  深夜（维护者报"收回封地也不管驻军"）：**必须在 `Estates.Remove` 之前**处理驻军 ——
         //   `IsEstateGarrison` 靠 `FindEstateByVillage(mp.HomeSettlement)` 认亲，而 `HomeSettlement` 是**只读**的
         //   ⇒ Estate 一移除，那支部队就再也认不出来 ⇒ 变成停在旧村的「**失联孤儿部队**」
         //   （不扣军饷、任何面板都不显示它、却仍占着村子吃粮）。
@@ -1061,7 +1265,7 @@ public static bool TryRevoke(VassalClanRecord rec, out string detail, bool dismi
 }
 
 /// <summary>
-/// ⭐ 2026-10-04 深夜新增（维护者报「调整封地里只有收回、没有移动」）：**骑士领搬迁 = 拆旧 + 立新**。
+/// ⭐  深夜新增（维护者报「调整封地里只有收回、没有移动」）：**骑士领搬迁 = 拆旧 + 立新**。
 ///
 /// 与"先收回、再重新安排"的区别 = **一次事务**（费用与"重新安排"**同价**，维护者拍板）：
 /// ① **先只读**拿住旧驻军部队的引用（⚠️ 必须在拆之前 —— 拆完就认不出来了，`HomeSettlement` 只读）；

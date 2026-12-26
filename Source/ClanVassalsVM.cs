@@ -4,7 +4,7 @@ using TaleWorlds.Library;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 家族界面「附庸家族」**顶层标签页**的子 VM（2026-10-03；仿原生 `ClanPartiesVM` 的精简版）。
+    /// 家族界面「附庸家族」**顶层标签页**的子 VM（；仿原生 `ClanPartiesVM` 的精简版）。
     ///
     /// 与原生四个子页 VM（`ClanMembersVM` / `ClanPartiesVM` / `ClanFiefsVM` / `ClanIncomeVM`）同级：
     /// 由 `ClanVassalMixin` 挂在 `ClanManagementVM` 上暴露为 `{ClanVassals}`，
@@ -75,7 +75,7 @@ namespace MeritMod.Core
             get { return _vassals.Count == 0; }
         }
 
-        /// <summary>左侧列表标题（带条数）—— ⭐ 2026-10-18（T4 派系）附加"派系共几个家族"</summary>
+        /// <summary>左侧列表标题（带条数）—— ⭐ （T4 派系）附加"派系共几个家族"</summary>
         [DataSourceProperty]
         public string HeaderText
         {
@@ -108,7 +108,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 重建附庸家族列表（2026-10-03 从 `ClanPartiesVMPatch.RefreshVassalList` 迁来）。
+        /// 重建附庸家族列表（ 从 `ClanPartiesVMPatch.RefreshVassalList` 迁来）。
         ///
         /// ⚠️ 家族对象没了（`ResolveClan` 为 null）⇒ **不显示**，等读档体检把它作废
         ///   （不在 UI 里藏脏数据；记录本身保留，见 `VassalClanManager.ValidateAndHeal`）。
@@ -129,7 +129,7 @@ namespace MeritMod.Core
                 _vassals.Clear();
 
                 int skipped = 0;
-                foreach (VassalClanRecord rec in VassalClanManager.PlayerVassals)   // ⚠️ 2026-10-18 T6：只列**玩家自己的**附庸（AI 附属家族不在这里）
+                foreach (VassalClanRecord rec in VassalClanManager.PlayerVassals)   // ⚠️  T6：只列**玩家自己的**附庸（AI 附属家族不在这里）
                 {
                     if (rec == null || !rec.IsActive) continue;
                     if (VassalClanManager.ResolveClan(rec.ClanId) == null) { skipped++; continue; }

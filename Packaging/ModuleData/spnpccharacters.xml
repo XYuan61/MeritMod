@@ -1,4 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--You can add new or override old npc characters by adding nodes to this xml. For examples please refer to: SandBoxCore/ModuleData/spnpccharacters.xml, SandBox/ModuleData/lords.xml-->
-<NPCCharacters/>
-
+<NPCCharacters>
+	<!-- 制式亲兵团：唯一通用亲兵兵种模板（7 级，由 MeritCharacterStatsModel.GetTier 返回 7）。
+	     个体熟练度/装备由 VeteranRecord 档案与 Retainer 模块注入，不走原版兵种升级（无 upgrade_targets）。 -->
+	<NPCCharacter
+		id="merit_retainer"
+		default_group="Infantry"
+		level="30"
+		name="{=!}亲兵"
+		occupation="Soldier"
+		culture="Culture.empire">
+		<face>
+			<face_key_template
+				value="BodyProperty.fighter_empire" />
+		</face>
+		<skills>
+			<skill id="Athletics" value="20" />
+			<skill id="Riding" value="20" />
+			<skill id="OneHanded" value="20" />
+			<skill id="TwoHanded" value="20" />
+			<skill id="Polearm" value="20" />
+			<skill id="Bow" value="20" />
+			<skill id="Crossbow" value="20" />
+			<skill id="Throwing" value="20" />
+		</skills>
+		<upgrade_targets />
+		<Equipments>
+			<EquipmentRoster>
+				<equipment slot="Item0" id="Item.peasant_pitchfork_2_t1" />
+				<equipment slot="Head" id="Item.leather_cap" />
+				<equipment slot="Body" id="Item.tunic_with_shoulder_pads" />
+				<equipment slot="Leg" id="Item.empire_horseman_boots" />
+			</EquipmentRoster>
+		</Equipments>
+	</NPCCharacter>
+</NPCCharacters>

@@ -13,7 +13,7 @@ namespace MeritMod.Core
     /// 数据本体在 `VassalClanRecord`（本文件底部），**不进 `Merit_Ver` 载荷**，走独立存档键
     /// （照 `MeritHallManager.SaveKey` / `SquireManager.SaveToStrings` 的既有模式）。
     ///
-    /// ⚠️ 设计依据：`内部资料` §1.3（数据结构）+ §2（分封流程）。
+    /// ⚠️ 设计依据：`附庸家族系统_最终策划设定.md` §1.3（数据结构）+ §2（分封流程）。
     /// ⚠️ **本版（MVP 第一阶段）只做"能封出去 + 能存读 + 能看到"**；纳贡 / 继承 / 叛乱属后续阶段。
     /// </summary>
     [Serializable]
@@ -49,7 +49,7 @@ namespace MeritMod.Core
         /// <summary>家族战功（= 成员个人战功之和；每日重算且**只增不减**）</summary>
         public int FamilyMerit { get; set; }
 
-        // ── 以下 4 项 2026-10-03 加（闭环第二轮：家族等级 / 纳贡）──
+        // ── 以下 4 项  加（闭环第二轮：家族等级 / 纳贡）──
 
         /// <summary>家族等级（**我们自建**的 1~5：村贵族家 / 骑士家 / 男爵家 / 伯爵家 / 公爵家，阈值见 `VassalFamilyRankService`）</summary>
         public int FamilyRank { get; set; } = 1;
@@ -64,14 +64,14 @@ namespace MeritMod.Core
         public long TotalTribute { get; set; } = 0;
 
         /// <summary>
-        /// 【维系费欠款天数】2026-10-03 加：**无封地**的附庸由玩家每日支付维系费（按家族等级），
+        /// 【维系费欠款天数】 加：**无封地**的附庸由玩家每日支付维系费（按家族等级），
         /// 玩家付不起时累加这里（⚠️ **不掉关系、不影响家族与行为**，维护者定案：欠着 + 他抱怨两句）。
         /// ⚠️ 新增字段 ⇒ 旧档 JSON 里没有该键 ⇒ 反序列化取默认值 0，**天然兼容、不需要迁移**。
         /// </summary>
         public int MaintenanceArrearsDays { get; set; } = 0;
 
         /// <summary>
-        /// 【领地级封授】2026-10-18（计划书 T7）加：传奇骑士受封的**城镇 / 城堡** `Settlement.StringId` 列表。
+        /// 【领地级封授】（计划书 T7）加：传奇骑士受封的**城镇 / 城堡** `Settlement.StringId` 列表。
         /// ⚠️ 与骑士领（村庄级）**范式不同**：领地被**真的转移主权**（`ChangeOwnerOfSettlementAction.ApplyByGift`），
         ///   所以**必须落档**才知道该剥夺谁；而村庄骑士领**归属不变**、只绑在家族身上（`EstateVillageId`）。
         /// ⚠️ 新增字段 ⇒ 旧档 JSON 里没有该键 ⇒ 反序列化得 null ⇒ `EnsureDefaults()` 补空表（天然兼容、无需迁移）。
@@ -95,7 +95,7 @@ namespace MeritMod.Core
     /// 【骑士领】—— 附庸家族在**某个村庄**上建立的私人设施，功能对标荣军院（经济 + 驻军），
     /// 但上限更低（驻军 50/100/150、产业槽 2 级起 1 个 / 3 级 2 个）。
     ///
-    /// ⚠️⚠️ **村庄归属不变**（2026-10-02 维护者定）：只把村庄**绑在家族身上**（观感上是分封），
+    /// ⚠️⚠️ **村庄归属不变**（ 维护者定）：只把村庄**绑在家族身上**（观感上是分封），
     ///   **绝不调用** `ChangeOwnerOfSettlementAction` —— 那是原生 `Clan.CreateCompanionToLordClan`
     ///   的最后一步（`Clan.cs:1352`），会把整村主权送出去，与"村庄行政上仍属原城镇/城堡"的设计冲突。
     /// </summary>
@@ -123,7 +123,7 @@ namespace MeritMod.Core
         /// <summary>已建产业（MVP 阶段留空，第二阶段才用）</summary>
         public List<string> BuiltIndustries { get; set; } = new List<string>();
 
-        // ── 以下 4 项 2026-10-03 加（骑士领 MVP 第二步：1 级实质 + 收入）──
+        // ── 以下 4 项  加（骑士领 MVP 第二步：1 级实质 + 收入）──
 
         /// <summary>
         /// 驻军上限（1/2/3 级 = 50 / 100 / 150，策划 §3.1）。
@@ -167,7 +167,7 @@ namespace MeritMod.Core
     /// 【存档契约】（照 `SquireManager` / `MeritHallManager` 的既有做法，**不改 `Merit_Ver`**）
     ///   · 存：每条记录一个 JSON 字符串 ⇒ `List<string>` ⇒ `ds.SyncData("<独立键>", ref list)`；
     ///     ⚠️ **必须逐条**：原生存档器对**单个字符串**有 32767 字节上限（`WriteShort`），
-    ///     整表塞成一个 JSON 迟早会超（经验记录 §一）。
+    ///     整表塞成一个 JSON 迟早会超（内部经验记录 §一）。
     ///   · 读：独立键在旧档里不存在 ⇒ `SyncData` 回填 `null` ⇒ 按空列表处理 ⇒ **天然向后兼容**。
     ///   · 坏条跳过、不连累全档（与 `SquireManager.LoadFromStrings` 同款）。
     ///   · 读档后 `ValidateAndHeal()`：家族 / 村庄 / 英雄任一不存在 ⇒ 记录作废并打日志（绝不静默留脏数据）。
@@ -186,7 +186,7 @@ namespace MeritMod.Core
         /// <summary>
         /// **老档补家族旗**：遍历全部附庸 / AI 附属家族，凡 `_banner == null` 的就补一张。
         ///
-        /// ⚠️ 为什么需要：2026-10-24 之前生成的 **AI 附属家族**都没建旗（`Clan.CreateClan` 不建），
+        /// ⚠️ 为什么需要： 之前生成的 **AI 附属家族**都没建旗（`Clan.CreateClan` 不建），
         ///   百科家族页的纹章、大地图部队的旗全是空白；玩家分封的附庸家族一直有旗，不受影响。
         /// ⚠️ 判据用 `ClanOriginalBanner`（= `_banner`），⛔ 不用 `Banner` —— 后者对统治家族返回王国的旗。
         /// ⚠️ 只读现有记录、**不改任何记录字段**，所以旧档读进来跑一遍是安全的（幂等）。
@@ -247,7 +247,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 该记录是否**归玩家派系管**（宗主 = 玩家家族）。
-        /// ⚠️⚠️ **2026-10-18（T6）新增**：从这一版起 `Vassals` 里会同时装**AI 领主的附属家族**（规范 §七）
+        /// ⚠️⚠️ **（T6）新增**：从这一版起 `Vassals` 里会同时装**AI 领主的附属家族**（规范 §七）
         ///   ⇒ 凡是"**按我的附庸结算/展示**"的地方（日结算 / 纳贡 / 维系费 / 家族界面 / 彩礼系数 / 家族财务）
         ///   **一律走 `PlayerVassals`**，⛔ 直接遍历 `Vassals` 会把 AI 家族也算进去。
         /// </summary>
@@ -603,7 +603,7 @@ namespace MeritMod.Core
         // ══════════════════════ 读档自愈 ══════════════════════
 
         /// <summary>
-        /// 【读档体检（⭐ 2026-10-21 从 `SyncData` 挪到这里，并加上"逐家人数体检"）】
+        /// 【读档体检（⭐  从 `SyncData` 挪到这里，并加上"逐家人数体检"）】
         ///
         /// ⚠️⚠️ **为什么必须从 `SyncData` 挪走**：`SyncData` 是在**读档过程当中**执行的
         ///   （`IDataStore` 一边反序列化一边回调）—— 那一刻 `Clan.All` 有没有装完，**没有任何保证**。
@@ -685,7 +685,7 @@ namespace MeritMod.Core
 
                     bool leaderAlive = leader != null && leader.IsAlive;
 
-                    // ⭐ 2026-10-23 诊断探针（维护者报「家族里面的人读档就消失了」，实测今天 6 局**每局**都报成员 0 人）。
+                    // ⭐  诊断探针（维护者报「家族里面的人读档就消失了」，实测今天 6 局**每局**都报成员 0 人）。
                     //   📌 **实测结论（19:43:39 那一局，探针读数）**：`领袖Clan==本族(关系在,疑cache或读档时机)`
                     //   ⇒ **人根本没丢**，`Hero.Clan` 关系是好的；是 `clan.Heroes` 这个**缓存**在读档期还没重建。
                     //   （`Clan.Heroes` 是 `MBReadOnlyList<Hero>` 的缓存字段，`Clan.Leader` 却是单独字段
@@ -703,11 +703,11 @@ namespace MeritMod.Core
                         catch (Exception dex) { clanDiag = "｜诊断异常=" + dex.Message; }
                     }
 
-                    // ⭐⭐ 2026-10-23 **修误报**（诊断读数定性后）：`clan.Heroes` 这个缓存读档期可能还没重建
+                    // ⭐⭐  **修误报**（诊断读数定性后）：`clan.Heroes` 这个缓存读档期可能还没重建
                     //   ⇒ 这时改用 `Hero.All` 按 `hero.Clan` **现数一遍**，取较大者。
                     //   ⚠️ 只在**读档体检**这一次用（`Hero.All` 是 O(全部英雄)，几千人一次可接受）；
                     //      热路径（每日 / 战斗）仍用 `clan.Heroes` —— 那时缓存早就稳了，没必要付这个代价。
-                    // ⭐⭐ 2026-10-24 **第二次修**（第一次只兜"缓存为 0"，不够）：真正的问题是**缓存只重建了一半** ——
+                    // ⭐⭐  **第二次修**（第一次只兜"缓存为 0"，不够）：真正的问题是**缓存只重建了一半** ——
                     //   原生 `Hero.PreAfterLoad`（Hero.cs:1546）只在 `Occupation == Occupation.Lord` 时调
                     //   `_clan.OnLordAdded(this)` 重建 `Clan._heroesCache` ⇒ 孩子（Occupation 还是兵种模板的 Soldier）
                     //   读档后**不进成员表**，于是"2 个大人"这种**非 0 但不完整**的读数把旧的 `heroes <= 0` 兜底整条绕开。

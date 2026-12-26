@@ -37,12 +37,12 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// **每帧驱动入口**（2026-09-19 修：晋升感谢对话自动不弹的根因就在这）。
+        /// **每帧驱动入口**（ 修：晋升感谢对话自动不弹的根因就在这）。
         ///
         /// ⚠️⚠️ **绝不能再只挂 `CampaignEvents.TickEvent`** —— 实测它在 v1.4.8 上**从不派发**：
         ///   全项目所有历史 rgl_log 里，本方法独有的日志标记（`下一帧重试` / `已开启…的感谢对话` /
         ///   `返航到位：进入…格参战半径`）**0 命中**，而 `OnTick` 上挂着的是「各类汇报 / 击溃重建 /
-        ///   战损撤退 / 晋升感谢」的**唯一驱动源** ⇒ 这一整批功能集体失效（2026-09-19 维护者报
+        ///   战损撤退 / 晋升感谢」的**唯一驱动源** ⇒ 这一整批功能集体失效（ 维护者报
         ///   「最近几次晋升侍从没有对话」时查出来的）。
         ///   现行改由 `SquireFollowTickPatch`（Postfix `Campaign.Tick()`）驱动：该方法是
         ///   **每帧无条件**被调用的（原生才在内部 `if (_dt > 0)` 分支），所以暂停时也走。
@@ -199,7 +199,7 @@ namespace MeritMod.Core
 
         private void OnSessionLaunched(CampaignGameStarter starter)
         {
-            // ⚠️⚠️ **顺序要紧：必须先恢复募兵任务，再跑 `RefreshAll`**（2026-09-17 实测踩到）。
+            // ⚠️⚠️ **顺序要紧：必须先恢复募兵任务，再跑 `RefreshAll`**（ 实测踩到）。
             //   `RefreshAll → TickHourly → RestoreFinishedModes` 是按「有 RecruitPrevMode 但没有任务」
             //   判定「任务已结束」并把侍从切回原模式的。若此时任务表还没加载（`_jobs` 是空的），
             //   读档就会把**正在跑的募兵任务**误判成已完成 ⇒ 侍从切回 Follow 跟着玩家跑，
@@ -283,8 +283,8 @@ namespace MeritMod.Core
 
                 // 清理点②：每小时按「模式是否仍在返航」+「部队是否还在 MobileParty.All」兜底清理避敌状态残留
                 //（覆盖：模式被别处改掉、部队已销毁、读档换存档 —— MobileParty 作 key 会阻止实例回收）
-                SquirePartyBrain.CleanupRecruitFleeStates();   // 返航避敌已停用（`内部归档`），这里只剩募兵避敌的清理
-                // ⭐ 2026-10-19 新增：**导航面体检**（只观察、不改行为）
+                SquirePartyBrain.CleanupRecruitFleeStates();   // 返航避敌已停用（`_废弃功能\09`），这里只剩募兵避敌的清理
+                // ⭐  新增：**导航面体检**（只观察、不改行为）
                 //   背景：玩家那次原生 AV（CrashDoctor 栈 = `SnapNavigable → GetNearestFaceCenterForPositionWithPath`）
                 //   的触发前提是「侍从队当前位置算不出有效网格面」。本地一直复现不出来，就因为看不到这个状态。
                 //   ⇒ 每小时数一次"有效 / 无效"，**只在数字变化时打一行**（进 rgl）⇒ 本机也能看到有没有接近危险状态。
@@ -328,9 +328,9 @@ namespace MeritMod.Core
                     SquireNavalHelper.EnsureShipsForParty(mp); // 每小时兜底：扩员后运力不足自动补船（未装战帆内部跳过）
                     // 在军团里：移动归军团，跳过本小时的全部自主指令（跟随/巡逻/募兵/劫掠…一律让位）
                     if (mp.Army != null) { SquirePartyBrain.EnsureArmyMove(mp); continue; }
-                    // 【2026-10-25 已移除「编制自检清退」】维护者拍板：募兵偏好权重**只管招什么人，不再丢弃任何士兵**。
+                    // 【 已移除「编制自检清退」】维护者拍板：募兵偏好权重**只管招什么人，不再丢弃任何士兵**。
                     //   原 `SquirePartyBrain.PurgeNonStandardTroops(mp, info)`（每小时把不在偏好树/任务树里的兵清退并记遣散）
-                    //   整块归档 ⇒ `内部归档`。
+                    //   整块归档 ⇒ `..\_废弃功能\08_编制自检清退_已停用.cs`。
                     //   ⚠️ 后果（维护者已知情并接受）：战斗收编的杂兵、救出的村民、手动拨给他的兵会**长期留在队里占带队名额**
                     //   ⇒ 自动募兵可能因「人数已达上限 × 0.8」而提前停手。
                     if (info.PartyMode == SquirePartyMode.Raid)
@@ -338,7 +338,7 @@ namespace MeritMod.Core
                     else if (!SquirePartyBrain.TryAutoRecruit(mp, info))
                     {
                         // Patrol/Harass/Idle 的实际移动由 GetBehaviors 每帧决策，这里仅每小时兜底重下一次模式指令
-                        // ⚠️⚠️ 例外（2026-09-27 修「侍从被挤出城镇、不停进出」）：
+                        // ⚠️⚠️ 例外（ 修「侍从被挤出城镇、不停进出」）：
                         //    「玩家在定居点内、侍从也已在同一城内」时**什么都不要做** ——
                         //    重下指令会走到 `SetMoveGoToPoint`，它内部 `Ai.AiBehaviorInteractable = null`
                         //    ⇒ 原生免死判据 `ShortTermTargetSettlement == CurrentSettlement` 失效
@@ -565,7 +565,7 @@ namespace MeritMod.Core
         /// ⚠️ 不能复用 CheckLossReports —— 那里被 NeedLossReport 门控，而返航携带的是
         /// NeedRaidReport / NeedAssassinateReport，根本进不去。
         /// ⚠️ 到位优先于避敌：编队点本身就在玩家身边，已进参战半径却还继续"逃"是反直觉的，
-        /// 且会与返航避敌（已停用 ⇒ `内部归档`）一起造出"贴着玩家来回抽动、永远进不来"的僵局。
+        /// 且会与返航避敌（已停用 ⇒ `_废弃功能\09`）一起造出"贴着玩家来回抽动、永远进不来"的僵局。
         /// 转 Follow 的同时必须清掉该队的避敌滞回状态，否则下次返航会带着旧状态进来。</summary>
         private void CheckReturnHomeArrivals()
         {
@@ -715,7 +715,7 @@ namespace MeritMod.Core
             if (mp == null || !mp.IsActive || mp == MobileParty.MainParty) return null;
             if (mp.LeaderHero != h)
             {
-                // 【归属自愈 2026-09-16】原生有多条路径会把队伍领袖置空且**都不会恢复**：
+                // 【归属自愈 】原生有多条路径会把队伍领袖置空且**都不会恢复**：
                 //   战败结算(MapEvent)、被俘(TakePrisonerAction)、传送(TeleportationCampaignBehavior)、
                 //   家族界面换领袖(ClanPartiesVM)、关部队界面时用「开界面那一刻的旧快照」覆盖(PartyScreenData)，
                 //   以及 **mod 自己的 Recall**（AddHeroToPartyAction 摘出英雄会让旧队伍的领袖变 null）。

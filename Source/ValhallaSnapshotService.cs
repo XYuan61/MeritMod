@@ -146,7 +146,7 @@ namespace MeritMod.Core
 
                 // ── 成长 ──
                 snap.Level = hero.Level;
-                // ⚠️⚠️ 【读值必须"跨实例归一"】（2026-09-25 第二轮修，勿回退）
+                // ⚠️⚠️ 【读值必须"跨实例归一"】（ 第二轮修，勿回退）
                 //   同一个 StringId 的**技能 / 属性**在内存里可能是**两批不同实例**：
                 //     · 对象管理器那批（`Skills.All` / `Attributes.All`）—— **原生与界面读的是它**；
                 //     · `DefaultSkills` / `DefaultCharacterAttributes` 静态那批 —— 老代码写过的。
@@ -157,7 +157,7 @@ namespace MeritMod.Core
                 Dictionary<string, int> skillTruth = HeroSkillMirror.ReadSkillTruth(hero);
                 foreach (KeyValuePair<string, int> kv in skillTruth) snap.Skills[kv.Key] = kv.Value;
 
-                // ── ⭐【采集体检门】（2026-09-25 新增，勿回退）──
+                // ── ⭐【采集体检门】（ 新增，勿回退）──
                 //   背景（实测事故）：曾出现"整条快照属性 + 熟练度全 0"的坏数据，被反复收录、反复召唤，
                 //   把本来数值正常的好英雄也带成 0（`英灵名录.json` 两条对比：好的一条技能 16 项非零，
                 //   坏的那条整片 0，而同一条里 `总经验` / `特长` 却是非零 —— 说明采到的**就是**一个坏英雄）。
@@ -358,7 +358,7 @@ namespace MeritMod.Core
                 catch (Exception rex) { MeritDebug.Log("英灵", "分级击杀对齐异常: " + rex.Message); }
                 MeritDataManager.Veterans.Add(record);
 
-                // 【英灵召唤 · 方案 A】找**原件**当模板源（维护者 2026-09-17 拍板）
+                // 【英灵召唤 · 方案 A】找**原件**当模板源（维护者  拍板）
                 //   入殿**不消耗原件**（`DepositSquireToValhalla` 的说明 + 实测日志都证实：他一直在队伍里活着），
                 //   原件身上带着性格 / 特质 / 三套装备 / 性别 / 血量 / 技能底子等**全套真实特征**。
                 //   用它当模板，快照没覆盖到的项也会自动与原人一致 —— 这才是"正确再生"的正解。
@@ -397,7 +397,7 @@ namespace MeritMod.Core
                 catch { identity = SquireManager.PromoteIdentity.Squire; }
 
                 Hero hero = SquirePromotionService.PromoteVeteran(
-                    record, record.CustomName, record.GivenName, null, null, identity, null, sourceHero);
+                    record, record.CustomName, record.GivenName, null, null, identity, null, sourceHero, consumeTroop: false);
                 if (hero == null)
                 {
                     // ⚠️ 失败必须回滚：上面的档案已经 Add 进名录了，不回滚就会留下一条
@@ -449,7 +449,7 @@ namespace MeritMod.Core
                         summoned.ValhallaSnapshotId = snap.SnapshotId;
                         // 下一次对话优先播"归来"台词（与晋升的 JustPromoted 同一套机制）
                         summoned.JustSummoned = true;
-                        // ⚠️⚠️ **必须清掉 `JustPromoted`**（2026-09-17 修「召唤后播的是晋升台词」）：
+                        // ⚠️⚠️ **必须清掉 `JustPromoted`**（ 修「召唤后播的是晋升台词」）：
                         //   召唤也走 `PromoteVeteran`，而它内部会 `squireInfo.JustPromoted = true`
                         //   （SquirePromotionService.cs:405）⇒ 两个标志位同时为真时，
                         //   对话按 Priority 取高者：`squire_thanks_promotion`(220) 会**压过**
@@ -790,7 +790,7 @@ namespace MeritMod.Core
         }
 
         // ───────── 成长层：技能经验 / 专精 / 未分配点 / 总经验 / 已解锁特长 ─────────
-        // 【为什么必须单独做】（2026-09-17 排查出的最大缺口）这些都在 `HeroDeveloper` 与
+        // 【为什么必须单独做】（ 排查出的最大缺口）这些都在 `HeroDeveloper` 与
         //   `Hero._heroPerks` 里、**不在 `Hero` 的可见属性上**，之前完全没采 ⇒ 跨档召唤出来是
         //   「技能熟练度对、专精格子空着、技能经验归零、未分配点归零、已解锁特长全没了」。
         //   原件活着时会被"原件当模板"掩盖，**跨档必然露出来**（跨档原件一定找不到）。
@@ -969,7 +969,7 @@ namespace MeritMod.Core
         {
             if (hero == null || g == null || !g.Captured)
             {
-                // ⚠️ 原来是**静默 return**（2026-09-22 加日志）：旧快照没有成长层时整层跳过，
+                // ⚠️ 原来是**静默 return**（ 加日志）：旧快照没有成长层时整层跳过，
                 //   技能经验/专精/未分配点会停留在晋升流程给的模板值上 —— 不留痕就没人知道为什么对不上。
                 MeritDebug.Log("英灵", g == null
                     ? "成长层还原跳过：快照里没有成长层（旧格式）⇒ 经验/专精/未分配点保持晋升时写入的值"
@@ -1261,7 +1261,7 @@ namespace MeritMod.Core
                 const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public
                     | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
-                // ⚠️ **必须沿继承链逐级找**（`DeclaredOnly` + 基类循环）—— 2026-09-17 实测踩过：
+                // ⚠️ **必须沿继承链逐级找**（`DeclaredOnly` + 基类循环）——  实测踩过：
                 //    `KnockbackResistance` / `KnockdownResistance` / `DismountResistance` 定义在**基类**
                 //    `BasicCharacterObject` 上、且 setter 是 private，而 `BindingFlags.NonPublic`
                 //    **只对当前类型自己的私有成员有效**（`FlattenHierarchy` 也只管 static 成员）
@@ -1328,7 +1328,7 @@ namespace MeritMod.Core
             }
             catch (Exception ex) { MeritDebug.Log("英灵", "还原外观异常: " + ex.Message); }
 
-            // ⭐【坏快照保护】（2026-09-25 新增，勿回退）：属性与熟练度**同时全 0** ⇒ 判定为坏快照，
+            // ⭐【坏快照保护】（ 新增，勿回退）：属性与熟练度**同时全 0** ⇒ 判定为坏快照，
             //   下面这两块**都跳过**（保留英雄现值）。宁可数值不还原，也**绝不能把一个好英雄打成 0** ——
             //   实测事故：一条全 0 的坏快照被反复收录/召唤，把原本数值正常的英雄也清零了
             //   （采集侧的"体检门"负责不放它进来，这里负责"万一已经进来了"的兜底）。
@@ -1368,7 +1368,7 @@ namespace MeritMod.Core
             catch (Exception ex) { MeritDebug.Log("英灵", "还原属性异常: " + ex.Message); }
 
             // 技能熟练度（数值）
-            // ⚠️⚠️ 2026-09-22 两处修改：
+            // ⚠️⚠️  两处修改：
             //   ① **必须打日志**（原来成功/失败都不打 —— 这是"静默用模板值"最典型的形态：
             //      `snap.Skills` 一旦是空字典就整块跳过，不抛异常、不留痕，玩家看到的正好是模板值）；
             //   ② 用**公开**的 `HeroDeveloper.SetInitialSkillLevel`（HeroDeveloper.cs:190）而不是裸 `SetSkillValue`
@@ -1416,7 +1416,7 @@ namespace MeritMod.Core
             // 特质
             try
             {
-                // ⚠️⚠️ **先把 `TraitObject.All` 里的特质全部清零，再按快照写入**（2026-09-17 修「性格对不上」）：
+                // ⚠️⚠️ **先把 `TraitObject.All` 里的特质全部清零，再按快照写入**（ 修「性格对不上」）：
                 //   只写"快照里有的项"是不够的 —— 召唤走的是晋升流程，而
                 //   `SquireBackgroundGenerator.ApplyTraits`（SquirePromotionService.cs:1324）会给新英雄
                 //   **写满 5 个人格特质**；快照里没有的项（原件该特质为 0、因而没被采集）就会**留着它写的值**。
@@ -1760,7 +1760,7 @@ namespace MeritMod.Core
         /// </summary>
         // ───────────────── 原生「可存档锻造物字典」的反射句柄（静态只探测一次） ─────────────────
         //
-        // 背景（2026-09-19，维护者报"召唤出来的英灵锻造武器读档后消失"）：
+        // 背景（，维护者报"召唤出来的英灵锻造武器读档后消失"）：
         //   · `ItemObject : MBObjectBase`，**没有 `[SaveableRootClass]`/`[SaveableField]`** ⇒ 物品本体不进存档，
         //     存档里只按 **StringId** 记引用；读档时必须有人**按配方把它原地补齐**。
         //   · 原生的"那个人"是 `CraftingCampaignBehavior`：
@@ -1995,7 +1995,7 @@ namespace MeritMod.Core
 
             int okCount = 0, missing = 0, rebuilt = 0;
 
-            // ⚠️⚠️ **先把 11 个真实槽位全部清空**（2026-09-17 修「侍从装备与保存时有出入」）：
+            // ⚠️⚠️ **先把 11 个真实槽位全部清空**（ 修「侍从装备与保存时有出入」）：
             //    快照只记「有物品的槽」，旧做法只遍历快照 ⇒ **快照里没有的槽会保留英雄"出生"时
             //    由兵种模板给的装备** ⇒ 玩家看到的是"我明明没给他盾，召唤出来却带着盾"。
             //    正确语义：这一套装备**完全由快照决定**（要么是快照那件、要么明确空着）。
@@ -2038,7 +2038,7 @@ namespace MeritMod.Core
                     {
                         // ⚠️ **必须显式清空这一槽**！不清的话，留着的是英雄"按兵种出生"时由
                         //    `Hero.SetInitialValuesFromCharacter` 从**兵种模板**抄来的默认装备
-                        //    ⇒ 玩家会看到「我的杖变成了一把剑」（2026-09-17 实测就是这个现象）。
+                        //    ⇒ 玩家会看到「我的杖变成了一把剑」（ 实测就是这个现象）。
                         //    正确语义：要么是快照里那件，要么明确空着。
                         try { equipment[(EquipmentIndex)s.Slot] = default(EquipmentElement); } catch { }
                         missing++;
@@ -2150,7 +2150,7 @@ namespace MeritMod.Core
         private static SkillObject FindSkill(string id)
         {
             // ⭐ 先走**对象管理器**（= `Skills.All` 那批，界面/原生读的就是它）——
-            //    2026-09-25 第二轮修：老代码只认 `DefaultSkills` 静态那批，写进去的值原生与界面都看不见。
+            //     第二轮修：老代码只认 `DefaultSkills` 静态那批，写进去的值原生与界面都看不见。
             SkillObject canonical = HeroSkillMirror.FindCanonicalSkill(id);
             if (canonical != null) return canonical;
             foreach (SkillObject s in SkillList)

@@ -157,7 +157,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 对**玩家部队里的英雄**（如刚晋升的侍从 / 召唤回来的英灵）发起对话；前置不满足返回 false。
         ///
-        /// 【2026-09-19 重写：照抄原生「队伍界面『交谈』按钮」的双分支】
+        /// 【 重写：照抄原生「队伍界面『交谈』按钮」的双分支】
         ///
         /// ⚠️⚠️ **旧实现为什么在定居点里永远不生效**：它有两道硬门控
         ///   （`ActiveState is MapState`、`MainParty.CurrentSettlement != null`），而它按的是
@@ -184,7 +184,7 @@ namespace MeritMod.Core
                 if (hero == null || !hero.IsAlive) { LogOpenFailure("英雄无效或已阵亡"); return false; }
                 if (Campaign.Current == null || MobileParty.MainParty == null) { LogOpenFailure("战役/玩家部队为空"); return false; }
                 if (MobileParty.MainParty.MapEvent != null) { LogOpenFailure("玩家在战斗中"); return false; }
-                // ⚠️ 不能把 `PlayerEncounter.Current != null` 一律当拦路虎（2026-09-19 修正）：
+                // ⚠️ 不能把 `PlayerEncounter.Current != null` 一律当拦路虎（ 修正）：
                 //   它代表"**队伍遭遇**进行中"（`PlayerEncounter.Start()` 才会 `new PlayerEncounter()`），
                 //   而定居点访问只建 `LocationEncounter`；原生 `GameMenuOverlay.cs:219` 更是把
                 //   `PlayerEncounter.Current != null` 当作"走 location 路"的条件之一。
@@ -198,7 +198,7 @@ namespace MeritMod.Core
                 if (hero.PartyBelongedTo != MobileParty.MainParty) { LogOpenFailure("英雄不在玩家部队"); return false; }
 
                 // ①【最轻、原生在"聚落菜单/大地图"下首选】当前状态就是 MapState 且没有 Mission 在跑
-                //   ⚠️ 关键事实（2026-09-19 二次调研纠正）：**聚落菜单本身就属于 MapState**
+                //   ⚠️ 关键事实（ 二次调研纠正）：**聚落菜单本身就属于 MapState**
                 //      （`MapState.cs:50-58` 的 GameMenuId、`MenuContext.cs:81`）⇒ 此时 `CampaignMapConversation.OpenConversation`
                 //      **是可用的**，而且这是原生的首选写法：
                 //        · `LordNeedsGarrisonTroopsIssueQuestBehavior.cs:676/708` —— 注册在 **`town` 菜单**上，直接开地图对话；

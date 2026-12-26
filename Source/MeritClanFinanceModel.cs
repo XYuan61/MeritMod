@@ -43,11 +43,11 @@ namespace MeritMod.Core
         private static readonly System.Collections.Generic.Dictionary<string, int> _lastTavernLogged =
             new System.Collections.Generic.Dictionary<string, int>();
 
-        /// <summary>**归附村分成日志去重表**（同上，2026-10-24 加）</summary>
+        /// <summary>**归附村分成日志去重表**（同上， 加）</summary>
         private static readonly System.Collections.Generic.Dictionary<string, int> _lastAllegianceLogged =
             new System.Collections.Generic.Dictionary<string, int>();
 
-        /// <summary>**附庸纳贡日志去重表**（同上，2026-10-03 加）</summary>
+        /// <summary>**附庸纳贡日志去重表**（同上， 加）</summary>
         private static readonly System.Collections.Generic.Dictionary<string, int> _lastTributeLogged =
             new System.Collections.Generic.Dictionary<string, int>();
 
@@ -97,7 +97,12 @@ namespace MeritMod.Core
             catch (Exception ex)
             {
                 MeritModSubModule.LogError("上家 ClanFinanceModel.CalculateClanIncome异常（回落原生）", ex);
-                return base.CalculateClanIncome(clan, includeDescriptions, applyWithdrawals, includeDetails);
+                try { return base.CalculateClanIncome(clan, includeDescriptions, applyWithdrawals, includeDetails); }
+                catch (Exception ex2)
+                {
+                    MeritModSubModule.LogError("回落原生 ClanFinanceModel.CalculateClanIncome仍异常（按 0 兜底）", ex2);
+                    return new ExplainedNumber(0f, includeDescriptions);
+                }
             }
             finally { _chainDepth--; }
         }
@@ -111,7 +116,12 @@ namespace MeritMod.Core
             catch (Exception ex)
             {
                 MeritModSubModule.LogError("上家 ClanFinanceModel.CalculateClanGoldChange异常（回落原生）", ex);
-                return base.CalculateClanGoldChange(clan, includeDescriptions, applyWithdrawals, includeDetails);
+                try { return base.CalculateClanGoldChange(clan, includeDescriptions, applyWithdrawals, includeDetails); }
+                catch (Exception ex2)
+                {
+                    MeritModSubModule.LogError("回落原生 ClanFinanceModel.CalculateClanGoldChange仍异常（按 0 兜底）", ex2);
+                    return new ExplainedNumber(0f, includeDescriptions);
+                }
             }
             finally { _chainDepth--; }
         }
@@ -310,7 +320,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 把**附庸家族的骑士领纳贡**加进财务结果
-        /// （2026-10-03 维护者要求：「纳贡能不能显示在大地图的收入悬浮窗里面」）。
+        /// （ 维护者要求：「纳贡能不能显示在大地图的收入悬浮窗里面」）。
         ///
         /// ⭐ **为什么这里加一行就够了**：大地图那个金币悬浮窗是
         ///   `CampaignUIHelper.GetDenarTooltip()`（反编译 `CampaignUIHelper.cs:912`），它内部就是
@@ -335,7 +345,7 @@ namespace MeritMod.Core
             {
                 if (clan == null || clan != Clan.PlayerClan) return;
 
-                var vassals = VassalClanManager.PlayerVassals;   // ⚠️ 2026-10-18 T6：家族财务只算玩家自己的附庸
+                var vassals = VassalClanManager.PlayerVassals;   // ⚠️  T6：家族财务只算玩家自己的附庸
                 if (vassals == null || vassals.Count == 0) return;
 
                 for (int i = 0; i < vassals.Count; i++)

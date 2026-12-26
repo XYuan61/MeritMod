@@ -6,7 +6,7 @@ using TaleWorlds.MountAndBlade;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【逐人战斗账本】（2026-10-21 · 0.6.0 · P1 真实记账的地基）
+    /// 【逐人战斗账本】（0.6.0 · P1 真实记账的地基）
     ///
     /// ── 它解决什么问题 ──
     /// 以前：采集侧（`MeritMissionBehavior.OnAgentRemoved`）**只按兵种**累计（`_sessionKills[troopId]++`），
@@ -14,7 +14,7 @@ namespace MeritMod.Core
     ///   （`ProcessKillsRealistic` 的多项分布），死亡更是"按战功升序排出来的"（`ProcessDeaths`）。
     ///   ⇒ 数字是真的，**归属是假的**。
     /// 现在：`OnAgentRemoved` 拿得到 `affectorAgent`（击杀者）与 `affectedAgent`（被杀者），
-    ///   而 `MeritVeteranBinder` 已经把 **Agent ⇄ VeteranRecord** 建好了（2026-10-21 起是**全员随机绑定**）
+    ///   而 `MeritVeteranBinder` 已经把 **Agent ⇄ VeteranRecord** 建好了（ 起是**全员随机绑定**）
     ///   ⇒ 当场就能把这笔账记到**具体某个兵**头上。本类就是那个账本。
     ///
     /// ── 三条铁律 ──
@@ -211,7 +211,7 @@ namespace MeritMod.Core
                 {
                     Tally t = kv.Value;
                     if (t == null || t.Record == null) continue;
-                    if (t.Record.TroopId != troopId) continue;
+                    if (MeritDataManager.GetEffectiveTroopId(t.Record) != troopId) continue;
                     if (locationId != null && t.Record.LocationId != locationId) continue;
                     list.Add(t);
                 }
@@ -261,7 +261,7 @@ namespace MeritMod.Core
                 {
                     VeteranRecord r = src[i];
                     if (r == null) continue;
-                    if (r.TroopId != troopId) continue;
+                    if (MeritDataManager.GetEffectiveTroopId(r) != troopId) continue;
                     if (locationId != null && r.LocationId != locationId) continue;
                     list.Add(r);
                 }

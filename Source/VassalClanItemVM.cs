@@ -10,7 +10,7 @@ using TaleWorlds.Library;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 家族界面「附庸家族」**顶层标签页**的一行（2026-10-03 由折叠头行改版；见 内部资料）。
+    /// 家族界面「附庸家族」**顶层标签页**的一行（ 由折叠头行改版；见 `内部资料\附庸家族面板_设计方案.md`）。
     ///
     /// 一个 VM 同时承载两处显示（与原生 `ClanPartyItemVM` 同款：列表行 + 右侧详情都读同一个 VM）：
     /// · **左侧列表行** = 首领头像 + `家族名（等级）` + `驻军 k/上限`；
@@ -30,7 +30,7 @@ namespace MeritMod.Core
 
         private bool _isSelected;
 
-        // ⭐⭐ 2026-10-04 新增：**成员头像网格**（照搬百科家族页的成员展示方式）与「选中成员」详情。
+        // ⭐⭐  新增：**成员头像网格**（照搬百科家族页的成员展示方式）与「选中成员」详情。
         private MBBindingList<VassalMemberItemVM> _memberRows = new MBBindingList<VassalMemberItemVM>();
         private VassalMemberItemVM _selectedMember;
 
@@ -93,10 +93,10 @@ namespace MeritMod.Core
             }
         }
 
-        // ══════════════════════ 成员网格（2026-10-04 新增，照百科家族页的做法） ══════════════════════
+        // ══════════════════════ 成员网格（ 新增，照百科家族页的做法） ══════════════════════
 
         /// <summary>
-        /// 点成员格子 ⇒ 右侧下方换成他的详情（维护者 2026-10-04 定的交互）。
+        /// 点成员格子 ⇒ 右侧下方换成他的详情（维护者  定的交互）。
         /// ⚠️ 这里只更新"选中成员"那几行，**不动家族列表的选中项**（两个选中态互不干扰）。
         /// </summary>
         public void SelectMember(VassalMemberItemVM row)
@@ -210,7 +210,7 @@ namespace MeritMod.Core
         [DataSourceProperty]
         public string DetailRelationText { get; private set; }
 
-        // ══════════════════════ 2026-10-04 新增：军事 / 成员网格 / 选中成员 ══════════════════════
+        // ══════════════════════  新增：军事 / 成员网格 / 选中成员 ══════════════════════
 
         /// <summary>详情 7：军事 —— **带兵栏位 k/N** + 配偶去向（本轮机制的状态窗口，维护者要求显示出来）</summary>
         [DataSourceProperty]
@@ -358,7 +358,7 @@ namespace MeritMod.Core
             DetailWealthText = string.Format("家族金库 {0}｜纳贡 {1}%（累计 {2}）",
                 gold.ToString("N0"), tributePct, _rec.TotalTribute.ToString("N0"));
 
-            // ── 详情 5：家族等级与家族战功（⭐ 2026-10-18：**等级跟随始祖军衔**，家族战功只作展示） ──
+            // ── 详情 5：家族等级与家族战功（⭐ ：**等级跟随始祖军衔**，家族战功只作展示） ──
             string nextRankName = VassalFamilyRankService.GetNextRankName(_rec.FamilyRank);
             DetailMeritText = nextRankName != null
                 ? string.Format("家族战功 {0}｜等级跟随始祖军衔：始祖升到「{1}」即晋「{2}」",
@@ -369,7 +369,7 @@ namespace MeritMod.Core
                     _rec.FamilyMerit.ToString("N0"),
                     VassalFamilyRankService.GetRankName(_rec.FamilyRank));
 
-            // ── 详情 6：与首领的关系 + 受封时间（⭐ 2026-10-03 维护者要求：**年月日**，用原生格式） ──
+            // ── 详情 6：与首领的关系 + 受封时间（⭐  维护者要求：**年月日**，用原生格式） ──
             int relation = 0;
             try
             {
@@ -392,7 +392,7 @@ namespace MeritMod.Core
 
             DetailRelationText = string.Format("关系 {0}｜受封于 {1}", relation, enfeoffDate);
 
-            // ══════════════════ 2026-10-04 新增：军事 / 成员网格 ══════════════════
+            // ══════════════════  新增：军事 / 成员网格 ══════════════════
 
             // ── 详情 7：军事（带兵栏位 + 住骑士领人数）──
             //    ⚠️ 栏位口径走**唯一出口** `MarriageSpouseService.GetPartySlotCount` ——

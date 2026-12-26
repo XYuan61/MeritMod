@@ -11,7 +11,7 @@ using TaleWorlds.Library;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【附庸外交与生存守卫】—— 2026-10-03 维护者反馈那一串问题的机制层兜底：
+    /// 【附庸外交与生存守卫】——  维护者反馈那一串问题的机制层兜底：
     ///
     /// 「在没有王国的情况下分封会导致家族没有归属，然后转头就加入其他帝国了，而且如果没有加入其他帝国
     ///   就有可能失踪覆灭，我们该怎么样让他们作为友方，而不是中立，我现在甚至可以和他们战斗。」
@@ -30,8 +30,8 @@ namespace MeritMod.Core
     ///        拦遭遇会连对话一起废掉（本轮踩过，见 `BlockHostileActionPrefix` 的注释）；
     ///     ④ **他们不会因领袖阵亡而覆灭**（拦 `DestroyClanAction`）。
     ///   ⭐ 玩家**有自己的王国**时一切照原生（分封时就把他们并入你的王国 ⇒ 原生的友军/外交全自动生效）。
-    ///   ⭐⭐ **2026-10-20 边界修正**：本类**只对「玩家的附庸」生效**（判据 `IsPlayerVassalClan` =
-    ///     记录 Active + 宗主 = 玩家家族）。AI 领主的附属家族（2026-10-18 T6 起同表登记）
+    ///   ⭐⭐ ** 边界修正**：本类**只对「玩家的附庸」生效**（判据 `IsPlayerVassalClan` =
+    ///     记录 Active + 宗主 = 玩家家族）。AI 领主的附属家族（ T6 起同表登记）
     ///     **完全按原生 + 跟随自己的宗主**，本类一律放行 —— 判据见 `IsPlayerVassalClan` 的注释（含实测后果）。
     /// </summary>
     public static class VassalDiplomacyGuard
@@ -95,7 +95,7 @@ namespace MeritMod.Core
                     new Type[] { typeof(Clan) }, nameof(BlockDestroyClanPrefix));
 
                 // ══════ ④ 拦「原生把附庸家族的无部队成员搬走」+「原生给附庸家族自动建队」══════
-                //   ⭐⭐ 2026-10-04 深夜（维护者实测「配偶蹲在村子里面会被原生拉走」⇒ 拍板 A + B）：
+                //   ⭐⭐  深夜（维护者实测「配偶蹲在村子里面会被原生拉走」⇒ 拍板 A + B）：
                 //   两处都长在 `HeroSpawnCampaignBehavior`（原生专门管"没有部队的英雄"的行为），**每日 tick 各跑一次**；
                 //   放行判据第一条就是 `hero.Clan != Clan.PlayerClan` ⇒ **只针对非玩家家族**，
                 //   而我们的附庸家族正好整个落在射程里。⚠️ 详见两个 Prefix 自己的注释（含反编译行号与判据原文）。
@@ -105,7 +105,7 @@ namespace MeritMod.Core
                 hooked += PatchPrefix(harmony, typeof(HeroSpawnCampaignBehavior), "ConsiderSpawningLordParties",
                     new Type[] { typeof(Clan), typeof(bool) }, nameof(BlockVassalPartySpawnPrefix));
 
-                // ⚠️ 2026-10-04 订正：**注册结果必须永远可见** ⇒ 走 `LogInfo`（原先是 `MeritDebug.Log`，
+                // ⚠️  订正：**注册结果必须永远可见** ⇒ 走 `LogInfo`（原先是 `MeritDebug.Log`，
                 //   而模块加载期调试门控还没打开 ⇒ 这行在日志里从来就没出现过，"守卫挂上没"无法自证）。
                 MeritModSubModule.LogInfo(string.Format(
                     "[附庸外交] 附庸外交守卫已注册（{0} 处）：拦加入他国 3 / 拦玩家遭遇 1 / 拦家族销毁 2 / 拦英雄被搬走 1 / 拦原生建队 1 / ★探针 3★（关系变化 1 + 遭遇建立 1 + 动武入口 1；不足 3 说明有补丁没挂上，往上翻「挂 ... 失败」）", hooked));
@@ -134,8 +134,8 @@ namespace MeritMod.Core
         /// <summary>
         /// 这个家族是不是**玩家的**附庸家族（本类所有拦截的唯一判据）。
         ///
-        /// ⚠️⚠️ **2026-10-20 修正（维护者实测：AI 附庸的阵营跟着玩家走）**：
-        ///   2026-10-18（T6）起 `VassalClanManager.Vassals` 里**同时装 AI 领主的附属家族**
+        /// ⚠️⚠️ ** 修正（维护者实测：AI 附庸的阵营跟着玩家走）**：
+        ///   （T6）起 `VassalClanManager.Vassals` 里**同时装 AI 领主的附属家族**
         ///   （`MeritAiVassalService` 登记，宗主 = AI 家族）—— `VassalClanManager` 里当时就写了规则：
         ///   「凡是按'我的附庸'结算/展示的地方一律走 `PlayerVassals`」。
         ///   本类原先只判「在表里 + Active」，**漏了宗主判据** ⇒ AI 附庸被当成"你的附庸"一起接管，实测后果：
@@ -177,7 +177,7 @@ namespace MeritMod.Core
         /// Prefix（三个「加入王国」入口共用，首个参数都是 `Clan clan`）。
         /// ⚠️ 返回 false = 跳过原生 ⇒ 附庸家族**永远不会**加入**别的**王国。
         ///
-        /// ⭐ **必须放行"加入玩家自己的王国"**（2026-10-03 深夜补）：
+        /// ⭐ **必须放行"加入玩家自己的王国"**（ 深夜补）：
         ///   玩家**建国之后**，附庸并入玩家王国才是**友方**的唯一正解（`FactionManager` 对"同 faction"
         ///   既不判交战也不判中立 ⇒ 显示友方）。而每日巡检用的正是 `ChangeKingdomAction.ApplyByJoinToKingdom`
         ///   ⇒ 如果这里一概拦死，**连"并入你自己的王国"都做不成**（本轮差点埋下这个坑）。
@@ -377,7 +377,7 @@ namespace MeritMod.Core
                     return false;
                 }
 
-                // ⭐⭐ 2026-10-21 修（维护者报「AI 侍从家读档后整族覆灭、成员已失踪」）：
+                // ⭐⭐  修（维护者报「AI 侍从家读档后整族覆灭、成员已失踪」）：
                 //   AI 领主的侍从家以前**没有被这段保护覆盖**（2.0ak 把本类收窄成"只对玩家附庸生效"时漏了这一侧），
                 //   于是原生 FactionDiscontinuationCampaignBehavior 那条规矩（无王国 + 无封地 ⇒ 28 天后整族抹掉）
                 //   一旦轮到它们，就是家族连同**全部成员**一起消失。
@@ -443,7 +443,7 @@ namespace MeritMod.Core
             catch { return "?"; }
         }
 
-        // ══════════════════════ ④ 位置与建队守卫（2026-10-04 深夜，维护者拍板 A + B）══════════════════════
+        // ══════════════════════ ④ 位置与建队守卫（ 深夜，维护者拍板 A + B）══════════════════════
 
         /// <summary>
         /// 【A】拦掉原生**每天把附庸家族的无部队成员传送走**。
@@ -554,7 +554,7 @@ namespace MeritMod.Core
         /// ⚠️ 只在**真的纠偏**时打日志（每日巡检不能刷屏）。
         /// </summary>
         /// <summary>
-        /// ⭐ **立即同步**（维护者 2026-10-04 要求）：玩家**转换阵营的当场**就把附庸一起带过去 ——
+        /// ⭐ **立即同步**（维护者  要求）：玩家**转换阵营的当场**就把附庸一起带过去 ——
         /// 否则会有"敌对真空期"：玩家进了新王国、附庸还挂旧王国，若新旧王国正交战，
         /// 附庸当场变成敌人，而要等**次日**每日巡检才纠正（那一整天的仗就白打了）。
         ///
@@ -585,7 +585,7 @@ namespace MeritMod.Core
                 if (pc == null) return;
 
                 int neutralFixed = 0, kingdomFixed = 0;
-                // ⚠️⚠️ 2026-10-20 修正：**只遍历 `PlayerVassals`**（= 宗主是玩家家族的记录）。
+                // ⚠️⚠️  修正：**只遍历 `PlayerVassals`**（= 宗主是玩家家族的记录）。
                 //   原先是 `VassalClanManager.Vassals`（里面同时装 AI 附庸）⇒ 下面的「王国归属纠偏」
                 //   会把 AI 附庸的 `expected` 算成**玩家王国**，于是把它们从自己的宗主王国里揪出来、
                 //   塞进玩家王国（玩家没王国时则强制脱离）—— 表现就是「附属家族的政治立场跟着玩家走」。

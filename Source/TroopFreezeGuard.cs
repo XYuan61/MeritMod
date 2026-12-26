@@ -91,8 +91,10 @@ namespace MeritMod.Core
             foreach (var v in MeritDataManager.Veterans)
             {
                 if (!v.IsAlive || v.IsPromoted || v.LocationId != MeritDataManager.PlayerPartyLocation) continue;
-                if (!fp.ContainsKey(v.TroopId)) fp[v.TroopId] = 0;
-                fp[v.TroopId] += 1;
+                string effectiveTroopId = MeritDataManager.GetEffectiveTroopId(v);
+                if (string.IsNullOrEmpty(effectiveTroopId)) continue;
+                if (!fp.ContainsKey(effectiveTroopId)) fp[effectiveTroopId] = 0;
+                fp[effectiveTroopId] += 1;
             }
             return fp;
         }

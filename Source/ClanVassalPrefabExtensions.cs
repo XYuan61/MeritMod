@@ -5,7 +5,7 @@ using Bannerlord.UIExtenderEx.Prefabs2;
 namespace MeritMod
 {
     /// <summary>
-    /// 家族界面「附庸家族」**顶层标签按钮**（2026-10-03；取代旧的「部队」页折叠头）。
+    /// 家族界面「附庸家族」**顶层标签按钮**（；取代旧的「部队」页折叠头）。
     ///
     /// 锚点（原生 `SandBox\GUI\Prefabs\Clan\ClanScreen.xml`）：
     /// 标签栏容器是一个**没有 Id 的 ListPanel**（原生 L206），里面四个按钮唯一的可锚定特征是
@@ -52,7 +52,7 @@ namespace MeritMod
     ///   ⇒ 用最后一个子页 `<ClanIncome>` 当锚点 **Append**，我们的页成为第 5 个兄弟。
     ///
     /// ⚠️⚠️ **一个 patch 注入多个节点 ⇒ 必须 `removeRootNode: true` + `<Children>` 包裹**
-    ///   （2026-10-03 家族界面崩溃 `There are multiple root elements` 就是这个：单根 patch 里塞了两个按钮）。
+    ///   （ 家族界面崩溃 `There are multiple root elements` 就是这个：单根 patch 里塞了两个按钮）。
     ///
     /// 布局（照原生 `ClanParties.xml` / `ClanPartiesLeftPanel.xml` / `ClanPartiesRightPanel.xml` 逐段仿写）：
     /// ```

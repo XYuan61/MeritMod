@@ -13,7 +13,7 @@ using TaleWorlds.Localization;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【村庄归附】（2026-10-24 · 维护者定案：「先按你说的做出来」）
+    /// 【村庄归附】（维护者定案：「先按你说的做出来」）
     ///
     /// 【为什么必须自己记一张表】
     /// 原生**结构上不允许"单独占领一个村庄"** —— 已逐条核实（反编译 v1.4）：
@@ -35,7 +35,7 @@ namespace MeritMod.Core
     ///     （不是从原生税收里扣，见 `VassalEstateIncomeService` 的既有注释）。
     ///   · 村庄被劫掠/围攻（`VillageState != Normal`）⇒ 当日归零，与骑士领口径一致。
     ///
-    /// 【2026-10-24 晚·六 · 维护者定案：只留一条路，而且必须真打】
+    /// 【 晚·六 · 维护者定案：只留一条路，而且必须真打】
     ///   · ⛔「要求归附（和平谈判）」这条路**整个取消**（菜单项已撤；`Mode = 0` 只留给旧档只读展示）。
     ///   · ✅「武力接管」= **走原版敌对行动那条路**：`BeHostileAction.ApplyEncounterHostileAction`（原生那个"敌对函数"，
     ///     内部含宣战与关系/犯罪后果）⇒ `PlayerEncounter.ForceRaid = true` ⇒ `GameMenu.SwitchToMenu("encounter")`
@@ -51,7 +51,7 @@ namespace MeritMod.Core
         /// <summary>宗主家族 id（= 玩家家族 `Clan.PlayerClan.StringId`）</summary>
         public string SuzerainClanId { get; set; }
 
-        /// <summary>归附方式：0=要求归附（和平）｜1=武力接管（2026-10-24 晚起 = 已与该村所属派系宣战）</summary>
+        /// <summary>归附方式：0=要求归附（和平）｜1=武力接管（ 晚起 = 已与该村所属派系宣战）</summary>
         public int Mode { get; set; }
 
         /// <summary>归附日（战役天数）</summary>
@@ -105,7 +105,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 归附方式常量。
-        /// ⚠️ **`ModePeaceful`（0）已不再产生新值**：2026-10-24 晚·六 维护者定案取消「要求归附」这条路
+        /// ⚠️ **`ModePeaceful`（0）已不再产生新值**： 晚·六 维护者定案取消「要求归附」这条路
         ///   （菜单项整个撤掉），但**旧档里可能还有 `Mode = 0` 的记录** ⇒ 常量保留、按旧记录只读展示用。
         /// ⛔ 别再写新的 0。
         /// </summary>
@@ -196,7 +196,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 能不能**武力接管**。
         ///
-        /// ⭐ 2026-10-24 晚·六【维护者点破「菜单的要求归附没有取消」「武力接管没有打架的过程」】后的新口径：
+        /// ⭐  晚·六【维护者点破「菜单的要求归附没有取消」「武力接管没有打架的过程」】后的新口径：
         ///   · 「要求归附」这条路**整个取消**（菜单项已撤，和平谈判不再存在）；
         ///   · 「武力接管」= **走原版敌对行动那条路**（宣战 + 强制劫掠），打架与劫掠全由原生跑，
         ///     **打完之后**才记到我名下（落账在 `VillageCaptureBehavior`）。
@@ -240,7 +240,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 执行「武力接管」—— **不是登记，是开打**（2026-10-24 晚·六 维护者定案）。
+        /// 执行「武力接管」—— **不是登记，是开打**（ 晚·六 维护者定案）。
         ///
         /// 落地顺序**照抄原生** `VillageHostileActionCampaignBehavior.StartHostileAction`（`:738-755`）：
         ///   ① `BeHostileAction.ApplyEncounterHostileAction(PartyBase.MainParty, 村.Party)` —— **原生那个"敌对函数"**
@@ -277,7 +277,7 @@ namespace MeritMod.Core
                 bool atWar = false;
                 try { atWar = FactionManager.IsAtWarAgainstFaction(mine, theirs); } catch { }
 
-                // ② **没有守军就没有架可打** ⇒ 直接占领（2026-10-24 晚·七 维护者口径："打完架就没事了"）
+                // ② **没有守军就没有架可打** ⇒ 直接占领（ 晚·七 维护者口径："打完架就没事了"）
                 //    ⚠️ 这里不进入遭遇、不产生 Raid MapEvent ⇒ 也绝不会掠夺。
                 // ⭐⭐ **判据换成原生自己的防守方清单**（维护者口径：「为什么会走到劫掠路径上」）。
                 //   ⚠️ 原来只看 `s.Militia`：实测 `Militia=53` 却**根本没接战**（`BattleState=None`、`DefenderSide.TroopCount==0`）
@@ -435,7 +435,7 @@ namespace MeritMod.Core
                 VillageDomainManager.Dirty();                 // ⭐ 主权判据表重建（V1）
                 SyncAllegianceBanner(s, true, "武力接管完成"); // ⭐ 挂玩家的旗
                 ClearPendingCapture(s);
-                // ⭐ 2026-10-24 晚·十二：判据表已重建 ⇒ 让**大地图号牌**当场重算关系色。
+                // ⭐  晚·十二：判据表已重建 ⇒ 让**大地图号牌**当场重算关系色。
                 //   ⛔ 不能靠原生事件：占领刻意不调 `ChangeOwnerOfSettlementAction`（对村无效且派假事件），
                 //      而 `SettlementNameplateVM._bindRelation` 只在事件里重算
                 //      ⇒ 不主动刷就会一直停在占领前那一帧的「敌对·红」。
@@ -456,7 +456,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// ⭐ **归附村挂 / 摘玩家家族的旗**（2026-10-24 旗帜机制调研后的落地，唯一出口）。
+        /// ⭐ **归附村挂 / 摘玩家家族的旗**（ 旗帜机制调研后的落地，唯一出口）。
         ///
         /// 【为什么是 `Party.CustomBanner` 而不是去 patch 显示层】
         ///   `Settlement.Banner`（`Settlement.cs:112-128`）的三个来源里 **第①优先级就是 `Party.CustomBanner`**；
@@ -552,7 +552,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// ⭐ **玩家可见文案：村被别人烧掉时的那一条局内消息**（2026-10-24 晚·十三 · 待维护者从候选中选定）。
+        /// ⭐ **玩家可见文案：村被别人烧掉时的那一条局内消息**（ 晚·十三 · 待维护者从候选中选定）。
         ///   · 候选 A（当前）：「你的村子「{0}」被{1}烧毁了，已经不再是你的。」
         ///   · 候选 B（叙事）：「{1}把你的村子「{0}」烧成了废墟 —— 这块地方不再属于你。」
         ///   · 候选 C（简短）：「失去村庄：{0}（被{1}烧毁）。」
@@ -562,7 +562,7 @@ namespace MeritMod.Core
         private const string LossNotifyFormat = "你的村子「{0}」被{1}烧毁了，已经不再是你的。";
 
         /// <summary>
-        /// ⭐ **夺走出口（2026-10-24 晚·十三）**：村子被**别人**烧成荒废（`Looted`）⇒ 直接收走。
+        /// ⭐ **夺走出口（ 晚·十三）**：村子被**别人**烧成荒废（`Looted`）⇒ 直接收走。
         ///
         /// 【维护者原话】「如果要自洽的话，我们缺少一个机制，怎么样算丢失这个村庄？挂载在敌方领主掠夺战之后吧，
         ///   打完掠夺后变成毁坏状态就直接收走。」
@@ -603,7 +603,7 @@ namespace MeritMod.Core
                 // ④ 大地图号牌当场刷回原生读数（红标回来）
                 VillageNameplateRefresh.Refresh(s, "被夺走");
 
-                // ⑤ 骑士领本轮**不动**（维护者 2026-10-24 明确"只收归附记录"）——
+                // ⑤ 骑士领本轮**不动**（维护者  明确"只收归附记录"）——
                 //    但要留可见痕迹，不能悄悄让附庸继续拿一份收入还查不到原因。
                 try
                 {
@@ -712,7 +712,7 @@ namespace MeritMod.Core
                     int income = GetDailyIncome(s, rec, out hearths);
                     if (income <= 0) { zeroed++; rec.LastSettleDay = day; continue; }
 
-                    // ⚠️ 2026-10-24 改口径：**钱不在这里发**。
+                    // ⚠️  改口径：**钱不在这里发**。
                     //   已接进 `MeritClanFinanceModel.CalculateClanGoldChange` ⇒ 原生每日结算会真的
                     //   `GiveGoldAction.ApplyBetweenCharacters(null, clan.Leader, num, true)`
                     //   （`ClanVariablesCampaignBehavior.cs:413-414`）。
@@ -807,7 +807,7 @@ namespace MeritMod.Core
                     if (!s.IsVillage) { notVillage++; continue; }
                     ok++;
 
-                    // ⭐ 2026-10-24 旗帜校正（幂等）：`Party.CustomBanner` 存的是 `Banner` **对象引用**，
+                    // ⭐  旗帜校正（幂等）：`Party.CustomBanner` 存的是 `Banner` **对象引用**，
                     //   读档后可能变成副本或丢失 ⇒ 每次读档把"归附村应当挂玩家家族旗"这件事重新对齐一次。
                     //   ⚠️ 已对齐就不动（`ReferenceEquals` 判），不会每读一次档就改一次存档。
                     try

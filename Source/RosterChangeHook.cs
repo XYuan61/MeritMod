@@ -85,6 +85,14 @@ namespace MeritMod.Core
                 if (!IsMainRoster(roster)) return;
                 if (IsGuarded()) return;
 
+                // 亲兵模板 merit_retainer 的纯增员（亲兵补回/战斗后归还）不是普通士兵；
+                // 绝不能走「途中收编」新建 IsRetainer=false 的幽灵档案。
+                if (countChange > 0 && string.Equals(c.StringId, MeritMod.Retainer.RetainerConstants.TroopId, StringComparison.Ordinal))
+                {
+                    MeritDebug.Log("底层兵变", string.Format("忽略亲兵模板纯增员 {0} x{1}（不新建普通档案）", c.StringId, countChange));
+                    return;
+                }
+
                 int day = MeritDataManager.GetCurrentDay();
                 string loc = MeritDataManager.PlayerPartyLocation;
                 int now = Environment.TickCount;
@@ -114,18 +122,18 @@ namespace MeritMod.Core
                     string recSettlement = SoldierChangeTracker.RecruitmentSettlementName;
                     if (!string.IsNullOrEmpty(recSettlement))
                     {
-                        origin = string.Format("在{0}招募", recSettlement);   // ⚠️ 2026-10-21 维护者定：来源**不带时间**，时间看 EnlistDay
+                        origin = string.Format("在{0}招募", recSettlement);   // ⚠️  维护者定：来源**不带时间**，时间看 EnlistDay
                     }
                     else
                     {
                         var cur = MobileParty.MainParty != null ? MobileParty.MainParty.CurrentSettlement : null;
                         origin = cur != null
-                            ? string.Format("在{0}招募",   // 2026-10-21：来源不带时间
+                            ? string.Format("在{0}招募",   // ：来源不带时间
                                 cur.Name != null ? cur.Name.ToString() : cur.StringId)
                             : "途中收编";
                     }
 
-                    // ⚠️ 2026-10-21：兜底来源必须留永久证据（维护者报「档案里出现途中收编」）。
+                    // ⚠️ ：兜底来源必须留永久证据（维护者报「档案里出现途中收编」）。
                     //   判据：这一行 + 下一行的「挂起减员 N 种」。若 N>0 却没配上对 ⇒ **升级配对失败**（老 bug 复发）。
                     if (origin == "途中收编")
                     {

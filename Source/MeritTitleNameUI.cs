@@ -11,9 +11,9 @@ namespace MeritMod.UI
     /// <summary>
     /// 【赐名】按钮的统一出口 —— 士兵功勋面板 / 侍从档案面板 / 战斗职位面板**共用这一份**。
     ///
-    /// ⚠️ **2026-10-23 口径再改（维护者定）**：按钮从「头衔」改名「赐名」，并且**真的会改游戏里的名字**。
-    ///   2026-10-05 那一版只写 `VeteranRecord.CustomName`、完全不碰 Hero ⇒ 玩家点完在面板里看见新称呼，
-    ///   可部队列表 / 对话 / 百科全书里还是原名 = "改了没反应"。维护者 2026-10-23 点破：
+    /// ⚠️ ** 口径再改（维护者定）**：按钮从「头衔」改名「赐名」，并且**真的会改游戏里的名字**。
+    ///    那一版只写 `VeteranRecord.CustomName`、完全不碰 Hero ⇒ 玩家点完在面板里看见新称呼，
+    ///   可部队列表 / 对话 / 百科全书里还是原名 = "改了没反应"。维护者  点破：
     ///   「功能为什么不直接套用原版的改名」。⇒ 现在照原生 `ClanLordItemVM.ExecuteRename` 那一套补齐。
     ///
     /// 【现在的行为】
@@ -39,15 +39,30 @@ namespace MeritMod.UI
         {
             try
             {
-                string reason;
-                if (!MeritCombatRoleService.CanEdit(record, allowPromoted, out reason))
+                // ：赐名不再借战斗职位权限（普通士兵也能赐名；战斗职位只归亲兵）。
+                if (record == null)
                 {
-                    MeritModSubModule.LogInfo("[赐名] 弹窗被挡：" + (reason ?? "未知"));
-                    if (record != null) InformationManager.DisplayMessage(new InformationMessage(reason));
+                    InformationManager.DisplayMessage(new InformationMessage("没有选中档案"));
                     return;
                 }
+                if (!string.IsNullOrEmpty(record.InstanceId)
+                    && record.InstanceId.StartsWith("display_", StringComparison.Ordinal))
+                {
+                    const string tempReason = "这条是读档自愈的临时展示档案，改了不会保存 ⇒ 先存/读一次档让他重新关联";
+                    MeritModSubModule.LogInfo("[赐名] 弹窗被挡：" + tempReason);
+                    InformationManager.DisplayMessage(new InformationMessage(tempReason));
+                    return;
+                }
+                if (!record.IsAlive)
+                {
+                    const string deadReason = "已阵亡的档案不能再赐名";
+                    MeritModSubModule.LogInfo("[赐名] 弹窗被挡：" + deadReason);
+                    InformationManager.DisplayMessage(new InformationMessage(deadReason));
+                    return;
+                }
+                _ = allowPromoted;
 
-                // ⭐ 2026-10-23 维护者指出并定：**预填必须是全名**。
+                // ⭐  维护者指出并定：**预填必须是全名**。
                 //   ⚠️ 原来用 `record.CustomName` 预填是错的 —— 那是"前缀 / 称谓"（例：米占），不是全名。
                 //   两个后果，第二个是硬 bug：
                 //     ① 玩家看到输入框里只有「米占」，会以为那就是他的全名；
@@ -87,7 +102,7 @@ namespace MeritMod.UI
                 if (record == null) return;
                 string trimmed = newName != null ? newName.Trim() : null;
 
-                // ① 留空 ⇒ 什么都不改（维护者 2026-10-23 定）。原版同样不允许空名，所以没有"清除"这条路。
+                // ① 留空 ⇒ 什么都不改（维护者  定）。原版同样不允许空名，所以没有"清除"这条路。
                 if (string.IsNullOrEmpty(trimmed))
                 {
                     MeritModSubModule.LogInfo("[赐名] 输入为空 ⇒ 不改名字（与原版一致：名字不能为空）");
@@ -127,7 +142,7 @@ namespace MeritMod.UI
                 }
 
                 // ⑤ 档案侧（权威源：英灵殿称号 / 家族界面服役记录页 / 酒馆面板）
-                //   ⚠️ 口径（2026-10-23 定）：`CustomName` 存**全名**（它显示在列表里，应当就是玩家看到的名字）；
+                //   ⚠️ 口径（ 定）：`CustomName` 存**全名**（它显示在列表里，应当就是玩家看到的名字）；
                 //      `CustomPrefix` 存**前名**（名字叫 Prefix，且 `MeritHallMaidService` 的注释写明它
                 //      "同时是 Hero 的 first name"）。在此之前两者都写同一个串，正是"前缀被当成全名"的根源。
                 record.CustomName = fullName;
@@ -155,7 +170,7 @@ namespace MeritMod.UI
         /// 弹窗里的**预填内容**：有绑定英雄时取 `Hero.Name`（游戏里真正的显示名 = 全名），
         /// 没有英雄（纯士兵）才退回档案里的 `CustomName`。
         ///
-        /// ⚠️ 这是 2026-10-23 维护者点出的 bug：原来用 `record.CustomName` 预填 —— 那是**前缀/称谓**
+        /// ⚠️ 这是  维护者点出的 bug：原来用 `record.CustomName` 预填 —— 那是**前缀/称谓**
         ///   （例：米占），不是全名。除了让人误以为那就是他的名字，更硬的问题是：
         ///   **不改动直接点确定**会把「米占 巴旦尼亚」写成「米占」，姓氏当场被抹掉。
         /// </summary>

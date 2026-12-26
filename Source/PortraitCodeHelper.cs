@@ -23,7 +23,7 @@ namespace MeritMod.Core
     /// ⚠️ **只影响我们自己画的界面**：不改游戏状态、不动 `InformationRestrictionModel`、
     ///   **不写 `Hero.IsKnownToPlayer`**（那会永久解锁百科 / 地图信息，等价作弊且进存档）。
     ///
-    /// ⚠️ 2026-10-04 由 `MarriageCandidateItemVM` 提取出来（婚配面板的候选人与附庸面板的成员网格**共用一份**）——
+    /// ⚠️  由 `MarriageCandidateItemVM` 提取出来（婚配面板的候选人与附庸面板的成员网格**共用一份**）——
     ///   这类"生成头像"的口径绝不允许各写一套（不然一处改了、另一处还是黑脸）。
     /// </summary>
     public static class PortraitCodeHelper

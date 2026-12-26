@@ -6,7 +6,7 @@ using TaleWorlds.CampaignSystem.Settlements;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【村庄扩展 V1 · 主权判据补丁】（2026-10-24 晚 维护者定案：「直接修改判据 / 加一个判据，让村庄划归到个人名下」）
+    /// 【村庄扩展 V1 · 主权判据补丁】（ 晚 维护者定案：「直接修改判据 / 加一个判据，让村庄划归到个人名下」）
     ///
     /// 两个 Postfix，**唯一的判据出口**是 `VillageDomainManager.GetEffectiveClan`（O(1) 字典查找）：
     ///   ① `Village.get_MapFaction`      —— 修 `Settlement.MapFaction`（`:293` 委托给组件）与

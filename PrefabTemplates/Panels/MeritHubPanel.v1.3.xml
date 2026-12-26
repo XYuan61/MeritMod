@@ -3,7 +3,7 @@
     <Constant Name="Panel.Width" Value="780" />
     <Constant Name="Panel.Height" Value="700" />
     <Constant Name="Card.Width" Value="340" />
-    <Constant Name="Card.Height" Value="150" />
+    <Constant Name="Card.Height" Value="125" />
     <Constant Name="CloseButton.Size" Value="40" />
   </Constants>
   <Window>
@@ -76,7 +76,7 @@
                           <Children>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="34" Brush.FontSize="26" Brush.TextVerticalAlignment="Center" Text="士兵功勋" Brush.FontColor="#FFD27FFF" />
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="22" MarginTop="6" Brush.FontSize="15" Brush.TextVerticalAlignment="Center" Text="全员军功档案" Brush.FontColor="#CCCCCCFF" />
-                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="13" Brush.TextVerticalAlignment="Top" Text="在役与老兵的军功、筛选与排序" Brush.FontColor="#999999FF" />
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="13" Brush.TextVerticalAlignment="Top" Text="在役士兵的军功、筛选与排序" Brush.FontColor="#999999FF" />
                           </Children>
                         </ListPanel>
                       </Children>
@@ -140,7 +140,24 @@
                           <Children>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="34" Brush.FontSize="26" Brush.TextVerticalAlignment="Center" Text="领地管理" Brush.FontColor="#90EE90FF" />
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="22" MarginTop="6" Brush.FontSize="15" Brush.TextVerticalAlignment="Center" Text="荣军院与骑士领" Brush.FontColor="#CCCCCCFF" />
-                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="13" Brush.TextVerticalAlignment="Top" Text="看主城与归属、管驻军与护民队、取货与押送" Brush.FontColor="#999999FF" />
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="13" Brush.TextVerticalAlignment="Top" Text="看主城与归属、管驻军与护民队" Brush.FontColor="#999999FF" />
+                          </Children>
+                        </ListPanel>
+                      </Children>
+                    </ButtonWidget>
+                  </Children>
+                </ListPanel>
+                <!-- 第四行：军械库（2026-12-26 新增第七张卡） -->
+                <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="!Card.Height" MarginTop="10" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                  <Children>
+                    <ButtonWidget Id="MhArmoryButton" DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Card.Width" SuggestedHeight="!Card.Height" Command.Click="ExecuteOpenArmory" Brush="MeritHub.Card" UpdateChildrenStates="true">
+                      <Children>
+                        <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="MeritHub.CardHover" />
+                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="100" MarginRight="16" MarginTop="12" MarginBottom="12" StackLayout.LayoutMethod="VerticalBottomToTop">
+                          <Children>
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="34" Brush.FontSize="26" Brush.TextVerticalAlignment="Center" Text="军械库" Brush.FontColor="#FFD27FFF" />
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="22" MarginTop="6" Brush.FontSize="15" Brush.TextVerticalAlignment="Center" Text="亲兵军械库 / 搬运与配装" Brush.FontColor="#CCCCCCFF" />
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="13" Brush.TextVerticalAlignment="Top" Text="左玩家背包 / 右军械库；按兵种组存取" Brush.FontColor="#999999FF" />
                           </Children>
                         </ListPanel>
                       </Children>

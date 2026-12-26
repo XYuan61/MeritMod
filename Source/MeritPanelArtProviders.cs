@@ -13,7 +13,7 @@ namespace MeritMod.UI
     ///
     /// ==================== 与军务台那张图的关系 ====================
     /// 同一张石纹材质（`mat-stone-warm`）、同一套暗角参数，只是按各面板比例 cover-crop，
-    /// **不是拉伸**。设计真源与生成脚本 ⇒ `内部资料`。
+    /// **不是拉伸**。设计真源与生成脚本 ⇒ `绘画\内部工具\make_panel_plates.py`。
     /// 图在 `Modules\MeritMod\GUI\Sprites\Panels\`（打包源 `Packaging\GUI\Sprites\Panels\`），
     /// 运行期镜像到 `Documents\Mount and Blade II Bannerlord\MeritMod\Sprites\Panels\`。
     /// ⚠️ 部署 PNG 全部做过 R/B 互换（引擎这条渲染路径按 BGR 采样），**设计真源不能直接对拷**。

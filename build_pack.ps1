@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $MyInvocation.MyCommand.Path
 $projDir=Join-Path $root 'Projects'
-$versions=@('v1.3.15','v1.4.5','v1.4.6','v1.4.7','v1.4.8','v1.5.7')
+$versions=@('v1.3.15','v1.4.5','v1.4.6','v1.4.7','v1.4.8')
 $resDirs=@('GUI','ModuleData')
 Write-Host '=== [1/4] Release 编译全部实现工程 ===' -ForegroundColor Cyan
 foreach($v in $versions){
@@ -31,16 +31,11 @@ foreach($pn in @('MeritPanel','SquireArchivePanel','ProficiencyAllocPanel','Squi
   $tf=Join-Path $panelTpl ($pn+'.v1.4.xml')
   if(Test-Path $tf){ Copy-Item $tf (Join-Path $panelDst ($pn+'.xml')) -Force }
 }
-Write-Host '=== [4/4] GameVersion 校验（可选） ===' -ForegroundColor Cyan
-$ilspy = Get-Command ilspycmd -ErrorAction SilentlyContinue
-if(-not $ilspy){
-  Write-Host '  未找到 ilspycmd（.NET 全局工具），跳过 GameVersion 反读校验。需要时: dotnet tool install --global ilspycmd' -ForegroundColor Yellow
-} else {
-  Get-ChildItem $binOut -Filter '*.dll'|Sort-Object Name|ForEach-Object{
-    $gv=ilspycmd $_.FullName 2>$null|Select-String -Pattern 'AssemblyMetadata\("GameVersion", "([^"]+)"\)'|Select-Object -First 1
-    $tag=if($gv){$gv.Matches[0].Groups[1].Value}else{'(loader/无GameVersion)'}
-    '  {0,-34} {1,7}KB  {2}' -f $_.Name,[math]::Round($_.Length/1kb,1),$tag
-  }
+Write-Host '=== [4/4] GameVersion 校验 ===' -ForegroundColor Cyan
+Get-ChildItem $binOut -Filter '*.dll'|Sort-Object Name|ForEach-Object{
+  $gv=ilspycmd $_.FullName 2>$null|Select-String -Pattern 'AssemblyMetadata\("GameVersion", "([^"]+)"\)'|Select-Object -First 1
+  $tag=if($gv){$gv.Matches[0].Groups[1].Value}else{'(loader/无GameVersion)'}
+  '  {0,-34} {1,7}KB  {2}' -f $_.Name,[math]::Round($_.Length/1kb,1),$tag
 }
 Write-Host "
 打包完成: $packRoot" -ForegroundColor Green

@@ -59,6 +59,7 @@ namespace MeritMod.UI
                     || MeritCombatRolePanelManager.IsOpen
                     || SquireCommandPanelManager.IsOpen
                     || TerritoryPanelManager.IsOpen
+                    || MeritArmoryPanelManager.IsOpen
                     || SquireRecruitPrefPanelManager.IsOpen;
             }
             catch (Exception ex)
@@ -238,7 +239,7 @@ namespace MeritMod.UI
 
         /// <summary>
         /// 关闭 Hub 能打开的全部子面板。
-        /// ⚠️ 口径（维护者 2026-10-14 定）：带队的侍从>0 **必然**要"四旧 + 调度台"。
+        /// ⚠️ 口径（维护者 定）：带队的侍从>0 **必然**要"四旧 + 调度台"。
         ///   `SquireRecruitPrefPanel`（募兵兵种比例）是**全局层**、属于"侍从对话"那条链，不是 Hub 的子面板 ——
         ///   这里只在"**它是 Hub 这一轮操作里打开的**"（打开时它就开着、或刷新后它开着）这种必要情况下才关，
         ///   免得把玩家从别处打开的面板强行拆掉。
@@ -284,6 +285,12 @@ namespace MeritMod.UI
             catch (Exception ex) { MeritModSubModule.LogError("[军务台] 关闭士兵功勋面板异常", ex); }
 
             // 募兵兵种比例：仅"必要"时关（它开着且本层是 Hub 这一轮的父层）
+            try
+            {
+                if (MeritArmoryPanelManager.IsOpen) { MeritArmoryPanelManager.Close(); closed += "军械库 "; }
+            }
+            catch (Exception ex) { MeritModSubModule.LogError("[军务台] 关闭军械库面板异常", ex); }
+
             try
             {
                 if (SquireRecruitPrefPanelManager.IsOpen)

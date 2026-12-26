@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json;
+using MeritMod.Retainer;
 
 namespace MeritMod.Core
 {
@@ -98,7 +99,7 @@ namespace MeritMod.Core
         public int BattleCount { get; set; }
 
         /// <summary>
-        /// 【重伤次数（2026-10-21 · 0.6.0 · 真实记账第一块地基）】
+        /// 【重伤次数（0.6.0 · 真实记账第一块地基）】
         /// 在战场上**被打晕**（`AgentState.Unconscious`）的累计次数。
         /// ⚠️ 与 `DeathDay` 完全分开：**打晕 = 人还活着、只是这场退场**；只有 `AgentState.Killed` 才算阵亡。
         ///    在此之前本 mod 根本区分不出"打死"和"打晕"（只能看 MapEvent 的总数），所以这个字段以前不存在。
@@ -111,13 +112,13 @@ namespace MeritMod.Core
         public int LastWoundDay { get; set; }
 
         /// <summary>
-        /// 【旧伤次数（⭐ 2026-10-21 · 0.6.0 批·五 · P2「老兵命硬」）】
+        /// 【旧伤次数（⭐  · 0.6.0 批·五 · P2「老兵命硬」）】
         ///
         /// 含义：**这一刀本来会死，被"命硬"救了下来**的次数（见 VeteranPlotArmor）。
         ///   ⚠️ 与 WoundCount 是两件事：WoundCount = 挨了多少次打晕（含本来就只是打晕的）——
         ///      **它才是判定生死时用的那一个**（SoldierSurvivalRules.WoundPenaltyFor：受伤越多真死概率越高）。
         ///      ScarCount 只数**"本来会死、被命硬救下"**的次数，目前**纯记录**，不参与任何衰减
-        ///      （2026-10-21 维护者改口径：「记录受伤次数、受伤越多越容易死」，衰减统一交给 WoundCount，避免两套打架）。
+        ///      （ 维护者改口径：「记录受伤次数、受伤越多越容易死」，衰减统一交给 WoundCount，避免两套打架）。
         ///   ⚠️ 只增不减（不随时间恢复）；老档没这个键 ⇒ 读出来 0，**不需要迁移**。
         /// </summary>
         public int ScarCount { get; set; }
@@ -161,7 +162,7 @@ namespace MeritMod.Core
         public bool IsHeroMeritArchive { get; set; }
 
         /// <summary>
-        /// 【职位种类 id】（2026-09-25 新增，战斗职位机制 P2 数据层）。
+        /// 【职位种类 id】（ 新增，战斗职位机制 P2 数据层）。
         /// 取值 = `MeritCombatRoleData.All` 里的 `Id`（`command` / `vanguard` / `bulwark` / `marksman` / `inspire`），
         /// **null / 空 = 未任命**（老档读出来就是 null，行为与以前完全一致）。
         ///
@@ -316,6 +317,28 @@ namespace MeritMod.Core
         /// <summary>是否已晋升为侍从</summary>
         [JsonIgnore]
         public bool IsPromoted => PromotedDay.HasValue;
+
+        // ── 制式亲兵团──
+        /// <summary>当前是否为亲兵（非 Hero 士兵；解编或晋升侍从后置 false）</summary>
+        public bool IsRetainer { get; set; }
+        /// <summary>编为亲兵的日子（null = 从未）</summary>
+        public int? RetainerDay { get; set; }
+        /// <summary>编为亲兵前的原兵种 StringId（解编退回用；TroopId 仍保持原兵种）</summary>
+        public string SourceTroopId { get; set; }
+        /// <summary>亲兵定位：infantry / archer / cavalry / horse_archer</summary>
+        public string RetainerRole { get; set; }
+        /// <summary>所属小组 id（空 = 未分组；四大兵种组看 RetainerRole）</summary>
+        public string RetainerGroupId { get; set; }
+        /// <summary>【亲兵背景】编为亲兵时生成的背景故事段落（0.7.0 起背景提前到亲兵；晋升侍从/领主/同伴直接沿用）。</summary>
+        public string RetainerBackgroundText { get; set; }
+        /// <summary>【亲兵背景】背景对应的五个人格倾向等级（BgTrait 序：慈悲/勇气/荣誉/慷慨/算计）；晋升时据此写原生特质。</summary>
+        public int[] RetainerBackgroundTraits { get; set; }
+        /// <summary>亲兵 8 项战斗技能等级（key = SkillObject.StringId）</summary>
+        public Dictionary<string, int> SkillLevels { get; set; }
+        /// <summary>亲兵 8 项战斗技能累计经验（升级用）</summary>
+        public Dictionary<string, float> SkillXps { get; set; }
+        /// <summary>亲兵身上装备（槽位 → ItemId + Modifier + 是否锁定）</summary>
+        public List<RetainerEquipSlot> RetainerEquipment { get; set; }
 
         public VeteranRecord()
         {

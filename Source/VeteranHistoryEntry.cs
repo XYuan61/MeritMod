@@ -14,7 +14,7 @@ namespace MeritMod.Core
     [Serializable]
     public class VeteranHistoryEntry
     {
-        /// <summary>履历类型：0=战斗, 1=晋升, 2=赐名, 3=遣散, 4=侍从阵亡, 5=英灵殿召唤</summary>
+        /// <summary>履历类型：0=战斗, 1=晋升, 2=赐名, 3=遣散, 4=侍从阵亡, 5=英灵殿召唤, 6=编为亲兵, 7=放回原兵种</summary>
         public int EntryType { get; set; }
 
         /// <summary>发生的游戏天数</summary>
@@ -51,13 +51,13 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 本场**领军击杀**（本队/全军战果）。
-        /// ⚠️ 只有「个人战绩 + 领军战绩**融合成一条**」的记录会填这里（2026-09-24 维护者要求：主角履历别一场出两行）；
+        /// ⚠️ 只有「个人战绩 + 领军战绩**融合成一条**」的记录会填这里（ 维护者要求：主角履历别一场出两行）；
         ///   **纯领兵记录**（侍从独立带队、本人本场无个人击杀）走 `Kills` 字段，这两个值恒为 0。
         /// </summary>
         public int LeadKills { get; set; }
 
         /// <summary>
-        /// 本场**这位士兵自己是否受伤退场**（0/1；2026-10-21 · 与击杀数并列展示，文案「受伤退场」）。
+        /// 本场**这位士兵自己是否受伤退场**（0/1； · 与击杀数并列展示，文案「受伤退场」）。
         /// ⚠️ 只统计**已绑定**的我方士兵；0 = 没受伤 ⇒ 履历里不写这一段（与"没获得就不写"同口径）。
         /// </summary>
         public int Wounds { get; set; }
@@ -72,7 +72,7 @@ namespace MeritMod.Core
         // ── 赐名记录字段 ──
         public string NamingPlayerName { get; set; }
         public string CustomName { get; set; }
-        /// <summary>赐名时选的职位种类显示名（2026-09-25 战斗职位机制；老档案为 null ⇒ 履历文本与原来一字不差）</summary>
+        /// <summary>赐名时选的职位种类显示名（ 战斗职位机制；老档案为 null ⇒ 履历文本与原来一字不差）</summary>
         public string NamingTitleKindName { get; set; }
 
         // ── 遣散记录字段 ──
@@ -112,7 +112,7 @@ namespace MeritMod.Core
             };
         }
 
-        /// <summary>创建赐名记录（`titleKindName` = 职位种类显示名，2026-09-25 战斗职位机制新增；老档案为 null ⇒ 文本与原样一致）</summary>
+        /// <summary>创建赐名记录（`titleKindName` = 职位种类显示名， 战斗职位机制新增；老档案为 null ⇒ 文本与原样一致）</summary>
         public static VeteranHistoryEntry CreateNaming(int day, string playerName, string customName, string titleKindName = null)
         {
             return new VeteranHistoryEntry
@@ -153,6 +153,28 @@ namespace MeritMod.Core
             {
                 EntryType = 5,
                 Day = day
+            };
+        }
+
+        /// <summary>创建「编为亲兵」记录（制式亲兵团；原兵种名存 PromotionFromTroop）</summary>
+        public static VeteranHistoryEntry CreateRetainerEnlist(int day, string sourceTroopName)
+        {
+            return new VeteranHistoryEntry
+            {
+                EntryType = 6,
+                Day = day,
+                PromotionFromTroop = sourceTroopName
+            };
+        }
+
+        /// <summary>创建「放回原兵种（解编）」记录</summary>
+        public static VeteranHistoryEntry CreateRetainerRelease(int day, string sourceTroopName)
+        {
+            return new VeteranHistoryEntry
+            {
+                EntryType = 7,
+                Day = day,
+                PromotionFromTroop = sourceTroopName
             };
         }
 
@@ -201,6 +223,18 @@ namespace MeritMod.Core
                 return string.Format("在{0}，自英灵殿召唤而来。", MeritDataManager.FormatDay(Day));
             }
 
+            if (EntryType == 6)
+            {
+                return string.Format("在{0}，编为亲兵（原兵种：{1}）。",
+                    MeritDataManager.FormatDay(Day), PromotionFromTroop ?? "未知兵种");
+            }
+
+            if (EntryType == 7)
+            {
+                return string.Format("在{0}，放回原兵种（{1}）。",
+                    MeritDataManager.FormatDay(Day), PromotionFromTroop ?? "未知兵种");
+            }
+
             // 斩将挪到句末，作为独立短句（TextWidget不支持行内颜色标签，故不再着色）
             string lordKillText = (KilledLords != null && KilledLords.Count > 0)
                 ? string.Format("此次战役阵斩敌将{0}。", string.Join("、", KilledLords))
@@ -212,13 +246,13 @@ namespace MeritMod.Core
             // 【巨大战功标记】先登 / 陷阵 / 夺旗 —— **没获得就不写**（斩将已由上面那句承担）
             string greatMeritText = BuildGreatMeritTags();
 
-            // 【受伤】2026-10-22 维护者改口径：这一段原来插在击杀数后面（「，受伤退场」），
+            // 【受伤】 维护者改口径：这一段原来插在击杀数后面（「，受伤退场」），
             //   现在改成**句末独立一句**「英勇作战，不幸负伤。」—— 先读完这一场的战果，最后补一句他挂了彩。
             // ⚠️ 不带次数：一个 Agent 一场只会被移除一次（身份层一场也只绑他一次）⇒ 单场最多 1 次。
             //   累计次数看履历面板统计行的「受伤 N」（`VeteranRecord.WoundCount`，也是判生死用的那个数）。
             string woundText = Wounds > 0 ? "英勇作战，不幸负伤。" : "";
 
-            // 【融合记录】个人战绩 + 领军战绩合成一条（2026-09-24 维护者要求：主角履历一场出两行太绕）。
+            // 【融合记录】个人战绩 + 领军战绩合成一条（ 维护者要求：主角履历一场出两行太绕）。
             // ⚠️ 判据 = 既是领兵记录、又带了领兵数值：**纯领兵记录**（侍从独立带队）这两个值恒为 0。
             if (IsLeadBattle && (LeadKills > 0 || LeadDeaths > 0))
             {

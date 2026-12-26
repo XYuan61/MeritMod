@@ -50,11 +50,11 @@ namespace MeritMod
     /// <summary>
     /// 「侍从部队」折叠按钮：Append 到 PartiesToggleButton(部队) 之后，与部队/商队/驻军折叠按钮同列。
     ///
-    /// ⚠️ 本条 XML 的 `removeRootNode: true` + `<Children>` 包裹来自 2026-10-03 那次崩溃修复，**保留**：
+    /// ⚠️ 本条 XML 的 `removeRootNode: true` + `<Children>` 包裹来自  那次崩溃修复，**保留**：
     ///   当时这里塞了第二个按钮（附庸家族）而用的是 `[PrefabExtensionXmlDocument]`（要求单根）
     ///   ⇒ UIExtenderEx 报 `There are multiple root elements` ⇒ **玩家一点家族界面就崩**。
     ///   ⭐ 教训：**一个 patch 里要注入多个节点，必须 removeRootNode + Children 包裹**（单节点才可以裸写）。
-    ///   ⭐ 2026-10-03 晚：附庸家族的按钮已迁到顶层标签栏（`ClanVassalPrefabExtensions`），这里只剩一个节点，
+    ///   ⭐  晚：附庸家族的按钮已迁到顶层标签栏（`ClanVassalPrefabExtensions`），这里只剩一个节点，
     ///     但包裹写法继续保留（安全、且将来若要加节点不必再踩一次）。
     /// </summary>
     [PrefabExtension("ClanPartiesLeftPanel", "descendant::PartyHeaderToggleWidget[@Id='PartiesToggleButton']")]

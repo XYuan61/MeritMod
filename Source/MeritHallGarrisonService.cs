@@ -16,7 +16,7 @@ namespace MeritMod.Core
     /// <summary>
     /// 模块 H：荣军院驻军（**第二版实现 —— 不再使用 `GarrisonPartyComponent`**）。
     ///
-    /// ⚠️⚠️ 为什么推翻了第一版（2026-09-15，三次 `0xC0000005` 换来的教训）：
+    /// ⚠️⚠️ 为什么推翻了第一版（，三次 `0xC0000005` 换来的教训）：
     ///   第一版用原生 `GarrisonPartyComponent` 把驻军挂在村庄上，结果**必崩**，且栈底是 `MonoMod.Utils`、
     ///   含 `TaleWorlds.Native`。反编译搜出根因：**原生到处假设 `IsGarrison == true` ⇒ 这支部队必在城镇里**，
     ///   于是直接裸访问 `CurrentSettlement.Town.xxx`，**没有任何 null 保护**：
@@ -51,7 +51,7 @@ namespace MeritMod.Core
     ///     「荣军院也该是不消耗，和其他对齐口径」）⇒ ⛔ 不从贮藏处扣粮、⛔ 没有「粮草不足」告警。
     ///     只保留 `KeepGarrisonFedDaily`：每天把 `RemainingFoodPercentage` 顶到 100 ——
     ///     那是**防原生 `IsStarving` 饿伤减员的二道保险，不是消耗**。
-    ///   · 退役实现（旧 `UpkeepDaily` / 扣粮 / 口粮保护）⇒ `内部归档`。
+    ///   · 退役实现（旧 `UpkeepDaily` / 扣粮 / 口粮保护）⇒ `_废弃功能\10_荣军院驻军粮草_已停用.cs`。
     /// </summary>
     internal static class MeritHallGarrisonService
     {
@@ -108,7 +108,7 @@ namespace MeritMod.Core
                 Settlement home = mp.HomeSettlement;
                 if (home == null) return false;
                 if (MeritHallManager.IsMeritHall(home)) return true;
-                // ⭐ 2026-10-03：**骑士领驻军**也走这里归位（同样是 CustomPartyComponent，`IsGarrison` 恒为 false）
+                // ⭐ ：**骑士领驻军**也走这里归位（同样是 CustomPartyComponent，`IsGarrison` 恒为 false）
                 return VassalClanManager.FindEstateByVillage(home.StringId) != null;
             }
             catch { return false; }
@@ -129,7 +129,7 @@ namespace MeritMod.Core
                 // ⛔ 原生任务队伍也挂在任务村上（牧场任务事故）⇒ 任务队 + 非本类命名都不认
                 if (mp.IsCurrentlyUsedByAQuest) return false;
                 if (!HasHallGarrisonMark(mp)) return false;
-                // ⚠️ 2026-09-16：同一座荣军院现在还有一支**同型**部队「巡逻队」，它同样是
+                // ⚠️ ：同一座荣军院现在还有一支**同型**部队「巡逻队」，它同样是
                 //    custom party + 同一个老家。若不排除，粮草 / 军饷 / 拆队 / 面板 / 场景巡逻 /
                 //    人数上限模型等全部调用点都会把它当成驻军（串味）。巡逻队归 MeritHallEscortService 管。
                 return !MeritHallEscortService.HasEscortMark(mp);
@@ -195,7 +195,7 @@ namespace MeritMod.Core
             try
             {
                 if (mp == null || !mp.IsCustomParty) return 0;
-                // ⚠️ 2026-09-16：同村庄的「巡逻队」判定条件与本方法完全重合，必须排除，
+                // ⚠️ ：同村庄的「巡逻队」判定条件与本方法完全重合，必须排除，
                 //    否则巡逻队会拿到**驻军**的满额上限（巡逻队走 GetEscortPartySizeLimit，是一半）。
                 if (MeritHallEscortService.HasEscortMark(mp)) return 0;
 
@@ -415,7 +415,7 @@ namespace MeritMod.Core
         ///   这一步是**二道保险**：`PartyBase.IsStarving => RemainingFoodPercentage < 0`，
         ///   顶满后任何路径（含别的 mod 换掉粮草模型）都不会把驻军判成饿 ⇒ 不会每天饿伤减员。
         /// ⛔ 别在这里加任何"扣贮藏处食物"的逻辑（旧 `UpkeepDaily` 就是这么干的，已退役到
-        ///   `内部归档`）。
+        ///   `_废弃功能\10_荣军院驻军粮草_已停用.cs`）。
         /// </summary>
         public static void KeepGarrisonFedDaily()
         {

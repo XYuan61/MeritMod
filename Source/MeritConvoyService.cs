@@ -13,10 +13,10 @@ using TaleWorlds.Localization;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【押送车队】（2026-10-15 维护者定案新增）—— 从荣军院取货后**自建一支队伍**把物资送到玩家处，卸完返航。
+    /// 【押送车队】（ 维护者定案新增）—— 从荣军院取货后**自建一支队伍**把物资送到玩家处，卸完返航。
     ///
     /// 【与旧机制的关系】旧机制是把护民队的兵**塞进原生村民队伍**护航（`MeritHallEscortDispatchBehavior`，
-    ///   2026-10-15 已停用拨兵）。本类改成**自建队伍**：不碰原生村民队，队伍形态与识别方式照搬
+    ///    已停用拨兵）。本类改成**自建队伍**：不碰原生村民队，队伍形态与识别方式照搬
     ///   项目已验证的 `CustomPartyComponent` 那套（见 `MeritHallEscortService.EnsureEscort`）。
     ///
     /// 【维护者拍板的口径】
@@ -45,7 +45,7 @@ namespace MeritMod.Core
     internal static class MeritConvoyService
     {
         /// <summary>
-        /// 押运最低兵力（维护者 2026-10-15 定：不足 50 名就拒绝押运）。
+        /// 押运最低兵力（维护者  定：不足 50 名就拒绝押运）。
         /// ⚠️ 已知副作用（**已如实告知维护者**）：护民队编制上限 = 一级 25 / 二级 50 / 三级 100
         ///   （`MeritHallEscortService.GetEscortTroopCap`）⇒ **一级院永远凑不够 50 人，无法押运**；
         ///   二级院需要满编才刚好够。若要改口径，只需改这一个常量。
@@ -224,7 +224,7 @@ namespace MeritMod.Core
                 MobileParty escort = MeritHallEscortService.GetEscort(hall);
                 int moved = MoveTroops(escort, convoy, MaxConvoySoldiers);
 
-                // ⭐ 2026-10-15：家徽设为**玩家家族旗**。
+                // ⭐ ：家徽设为**玩家家族旗**。
                 //   ⚠️ 不设的话 `MobileParty.Banner` 会落到 `MapFaction.Banner`，玩家入国后就是**王国旗**
                 //     （`CustomPartyComponent.GetDefaultComponentBanner()` 硬返回 null，见 `MeritPartySelfProtection`）。
                 MeritPartySelfProtection.ApplyClanBanner(convoy);

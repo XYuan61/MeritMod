@@ -1,8 +1,8 @@
 // =====================================================================================
-//  崩溃诊断（CrashDiag）—— 全工作区统一模板（v2 · 2026-10-19）
+//  崩溃诊断（CrashDiag）—— 全工作区统一模板（v2 · ）
 //  ---------------------------------------------------------------------------------
 //  ⚠️ 这是**模板**，不是可直接编译的源文件。复制到某个 mod 时（或直接用
-//     `内部资料` 生成）：
+//     `_工具\crashdiag-rollout\gen-per-mod.ps1` 生成）：
 //      1) 类名        MeritModCrashDiag        -> <Mod>CrashDiag      （例如 MountModCrashDiag）
 //      2) const string ModName            -> 该 mod 的显示名
 //      3) const string ModVersion         -> 与该项目 `ModVersion` **保持一致**
@@ -13,7 +13,7 @@
 //             MeritModCrashDiag.Install(null);
 //             MeritModNativeCrashGuard.Install(null);      // 原生崩溃取证（小 dump）
 //
-//  ⭐⭐ 【全工作区统一口径 —— 2026-10-19 维护者定案】
+//  ⭐⭐ 【全工作区统一口径 ——  维护者定案】
 //  · **每个 mod 各写自己的一份**（`logs\<Mod>_crash.log`），**不搞"汇报主/单写者"** ——
 //    玩家从任意一个 mod 的 logs 目录拿出来的日志都该看得懂，不用猜"该找谁要"。
 //  · 因此**日志里的信息必须逐字一致**：时间/类型/消息/抛出处/责任方/完整栈/已加载 mod 清单
@@ -28,7 +28,7 @@
 //    `TaskScheduler.UnobservedTaskException`（任务闷雷）+ `AppDomain.FirstChanceException`
 //    （**已被人 catch 掉的**，白名单 + 限流）。前两个不够：被上层吞掉的异常
 //    （UIExtenderEx 注入 XML 出错、Model 反射失败…）永远到不了 Unhandled ⇒ 表现成
-//    "界面打不开/面板空白，日志里一条都没有"（2026-10-19 家族界面实测）。
+//    "界面打不开/面板空白，日志里一条都没有"（ 家族界面实测）。
 //    ☠️ 抓不到原生（C++）崩溃 —— 那由 `MeritModNativeCrashGuard`（小 dump）负责。
 //  · **责任方判定** = 遍历堆栈帧取类型全名 → 按命名空间前缀 / 程序集位置匹配 →
 //    输出**模块 id**。这是 CrashDoctor 的同一套思路（它拿报告里那句
@@ -60,7 +60,7 @@ namespace MeritMod
     {
         // ── 由复制者改写的项 ───────────────────────────────────────────────
         private const string ModName = "MeritMod 士兵功勋";                 // 例如 "MountMod 骑兵增强"
-        private const string ModVersion = "0.6.14";          // 必须与该项目 ModVersion 一致
+        private const string ModVersion = "0.7.0";          // 必须与该项目 ModVersion 一致
         /// <summary>
         /// 模块 id（= 游戏里 <c>Modules\&lt;id&gt;\</c> 的文件夹名）。
         /// ⚠️ 它是「责任方」那行的**字面量来源** ⇒ 全工作区各 mod 写出的同一行完全相同。
@@ -133,13 +133,13 @@ namespace MeritMod
 
                 AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
                 System.Threading.Tasks.TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
-                // ⭐ 2026-10-19 新增：首次机会异常（FirstChance）—— 见 OnFirstChanceException 的注释
+                // ⭐  新增：首次机会异常（FirstChance）—— 见 OnFirstChanceException 的注释
                 AppDomain.CurrentDomain.FirstChanceException += OnFirstChanceException;
 
                 CollectInstalledMods();
                 WriteHeader();
 
-                // ⭐ 2026-10-20：ButterLib 的异常报告器会把「真正那个异常」吞掉 —— 抢在它前面抄下来
+                // ⭐ ：ButterLib 的异常报告器会把「真正那个异常」吞掉 —— 抢在它前面抄下来
                 InstallButterLibGuard();
             }
             catch
@@ -159,7 +159,7 @@ namespace MeritMod
         //   父进程一退（Steam / 启动器关掉了）就抛 ArgumentException ⇒ 整个 Show 崩掉
         //   ⇒ **真正那个原始异常被一起带走**，玩家手里只剩一句
         //   「Process with an Id of … is not running」，排查彻底瞎掉。
-        //   （2026-10-20 玩家实测：`<Mod>_crash.log` 里只剩这条二次异常，原始异常一条都没有。）
+        //   （ 玩家实测：`<Mod>_crash.log` 里只剩这条二次异常，原始异常一条都没有。）
         //
         // 【怎么做】给 `Show` 挂 Prefix + Finalizer：
         //   · Prefix    ：`Show` 的**入参 exception 就是原始异常**（由 ButterLib 的 BEWPatch.Finalizer 传进来）
@@ -318,7 +318,7 @@ namespace MeritMod
                 if (!string.IsNullOrEmpty(_logDir) && !Directory.Exists(_logDir))
                     Directory.CreateDirectory(_logDir);
 
-                // ⭐ 2026-10-19：**轮转**（原来这里是"跨进程保留"，实测攒到 102 次启动、77 KB 还在长）。
+                // ⭐ ：**轮转**（原来这里是"跨进程保留"，实测攒到 102 次启动、77 KB 还在长）。
                 //   规范要求「固定文件名 + 每次启动清空重建 ⇒ 永远只有最新一份」，
                 //   但崩溃日志全清会让"上一次到底崩没崩"没处查 ⇒ 折中：**保留最近 3 次运行**。
                 //   · 启动时：.2 删掉，.1 → .2，本次 → .1，然后新建本次的 .log
@@ -556,7 +556,7 @@ namespace MeritMod
             catch { }
         }
 
-        // ⭐⭐ 首次机会异常（FirstChance）—— 2026-10-19 新增
+        // ⭐⭐ 首次机会异常（FirstChance）——  新增
         //
         // 【为什么必须补这一条】（维护者实测：打开家族界面崩溃，CrashDoctor 抓到、我们一条没有）
         //   · 我们原来只挂 `UnhandledException`：**只有异常逃到线程顶部、进程要死了才触发**；
@@ -568,7 +568,7 @@ namespace MeritMod
         // 【⚠️ 为什么不能照抄"全记"】`FirstChanceException` 在游戏里**极其频繁**（大量 try/catch 控制流），
         //   每次取 `StackTrace` 都很贵。所以这里做三层限流，命中一层才付代价：
         //     ① **类型白名单**（只关心"会坏事"的那几类，字符串比较，零成本）；
-        //     ② **同类型最多取 `FcMaxStackPerType` 次栈**（纯成本闸门；⚠️ 2026-10-19 前它是
+        //     ② **同类型最多取 `FcMaxStackPerType` 次栈**（纯成本闸门；⚠️  前它是
         //        "同类型最多记 3 条"，会把真崩溃饿掉 —— 见常量区注释）；
         //     ③ **同"类型 + 首个非钩子帧"只记一次**（同一错误重复抛出只留一条，并注明重复次数）。
         //   另外还有总量上限 `FcMaxTotal`，防止某个循环异常把日志刷爆。
@@ -586,7 +586,7 @@ namespace MeritMod
             = new System.Collections.Generic.HashSet<string>();
         private static int _fcTotal;
 
-        // ⚠️⚠️ 2026-10-19 修正（代价：真机崩溃的真栈被自己的日志吃掉）：
+        // ⚠️⚠️  修正（代价：真机崩溃的真栈被自己的日志吃掉）：
         //   原来是 `FcMaxPerType = 3` 且**在取栈之前**就判 —— 意思是"**同一异常类型一局最多处理 3 条**"。
         //   于是 pid=26544 那次：开局的 3 条 NRE 全是第三方噪声（HybridForgeMod 宣布 / ProwessMod
         //   `GetEncounterKey` / 原生 `MapEvent.PlayerMapEvent`）⇒ 名额用光 ⇒ **18:54:38 真正把游戏搞崩的
@@ -645,7 +645,7 @@ namespace MeritMod
                 try { stack = new System.Diagnostics.StackTrace(false).ToString(); } catch { }
                 if (string.IsNullOrEmpty(stack)) return;
 
-                // ⚠️ 2026-10-19 修：原来这里是 `if (!StackHasOurNamespace(stack)) return;` ——
+                // ⚠️  修：原来这里是 `if (!StackHasOurNamespace(stack)) return;` ——
                 //   但**首帧就是我们自己的钩子**（OnFirstChanceException）⇒ 这个过滤永远为 true（假过滤）。
                 //   现在改成：指纹取**首个非钩子帧**（真正的抛出处），责任方也由这一帧判定。
                 string culprit = FirstNonHookFrame(stack);
@@ -697,7 +697,7 @@ namespace MeritMod
         }
 
         /// <summary>
-        /// ⚠️ **本类自己的方法在栈上时的标识**（2026-10-19 修 bug 引入）。
+        /// ⚠️ **本类自己的方法在栈上时的标识**（ 修 bug 引入）。
         /// 为什么需要它：首机会异常的「抛出时刻栈」里，**首帧就是我们自己的钩子**
         /// （`OnFirstChanceException`），于是
         ///   ① `StackHasOurNamespace` 永远为 true ⇒ 第三方 mod 的异常也全被当成"我们的"记进来；
@@ -918,7 +918,7 @@ namespace MeritMod
                 if (string.IsNullOrEmpty(main) && owners.Count > 0)
                     main = owners[0];
 
-                // ⭐ 统一口径（2026-10-19 维护者定案）：责任方**一律写模块 id / 游戏本体**，
+                // ⭐ 统一口径（ 维护者定案）：责任方**一律写模块 id / 游戏本体**，
                 //    绝不写"本 mod"这类相对措辞 ⇒ 11 个 mod 各自写出的这一段**逐字相同**，
                 //    玩家从任意一个 mod 的 logs 目录拿出来的日志都对得上。
                 if (string.IsNullOrEmpty(main))
@@ -1071,13 +1071,13 @@ namespace MeritMod
             return null;
         }
 
-        // ── 界面异常（⚠️ 2026-10-19 新增，**不受 FirstChance 配额限制**）────────────
+        // ── 界面异常（⚠️  新增，**不受 FirstChance 配额限制**）────────────
         //
         // 【为什么单开一条通道】`Common.InvokeWithLog` 是 GauntletUI **所有绑定读写 + 命令执行的唯一漏斗**
         //   （`GetPropertyValue` / `SetPropertyValue` / `ExecuteCommand` 全走它）。原生实现是
         //   `try { methodInfo.Invoke(...) } catch (Exception e) { PrintDynamicInvokeDebugInfo(...); throw; }`
         //   —— 打完**照抛**，于是异常一路穿出 `ScreenManager.Update`，**直接把游戏搞崩**
-        //   （2026-10-19 真机：`PartyVM.ExecuteDone` 里的 NRE ⇒ `crashes\2026-10-19_10.54.40\dump.dmp`）。
+        //   （ 真机：`PartyVM.ExecuteDone` 里的 NRE ⇒ `crashes\_10.54.40\dump.dmp`）。
         //
         // ⚠️ 这类异常本该由 `OnFirstChanceException` 抓到，但那次被"同类型配额"饿掉了（见常量区注释）。
         //   ⇒ 这里从 `MeritViewModelGuard` 的 **Harmony Finalizer** 直接送进来：**该通道永不受配额影响**，

@@ -9,7 +9,7 @@ using TaleWorlds.CampaignSystem.ViewModelCollection.Map.MapNotificationTypes;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【只读探针】地图通知的执行链（2026-10-05 维护者报的「投票报错」）。
+    /// 【只读探针】地图通知的执行链（ 维护者报的「投票报错」）。
     ///
     /// 【现象】打开王国界面时日志抛：`Exception occurred inside invoke: ExecuteAction`
     ///   Target type = `KingdomVoteNotificationItemVM`，Inner = NullReferenceException。

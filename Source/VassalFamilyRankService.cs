@@ -7,12 +7,12 @@ namespace MeritMod.Core
 {
     /// <summary>
     /// 【附庸家族 · 等级 1~3】—— 家族等级**跟随始祖军衔派生** + 升级公告。
-    /// （2026-10-03 立；⭐ **2026-10-18 T2 换血**，依据 `内部资料` §2.3）
+    /// （ 立；⭐ ** T2 换血**，依据 `_计划书_侍从体系2.0改造.md` §2.3）
     ///
     /// 【⭐ 现行口径】
     ///   · **家族等级 = 始祖军衔 − 2**（范围 **1~3**）：始祖见习骑士(3) ⇒ 1 级「**村贵族**」、
     ///     熟练骑士(4) ⇒ 2 级「**男爵**」、传奇骑士(5) ⇒ 3 级「**子爵**」（顶点）；
-    ///   · ⚠️ **不再按"成员个人战功之和"判定等级**（维护者 2026-10-18：「家族等级就是你说的跟随」）：
+    ///   · ⚠️ **不再按"成员个人战功之和"判定等级**（维护者 ：「家族等级就是你说的跟随」）：
     ///     等阶阈值本身已是 MCM 滑块（侍从 1~5 级），家族这边**再设一套门槛只会两处打架** ⇒ 全部删掉；
     ///   · `FamilyMerit`（= 成员个人战功之和）**仍然每日重算、只增不减**，但**只用于面板展示与纳贡显示**，
     ///     **不再驱动等级**；
@@ -31,7 +31,7 @@ namespace MeritMod.Core
         /// <summary>日志标签（搜 `[家族等级]`）</summary>
         public const string LogTag = "家族等级";
 
-        /// <summary>等级名（下标 = 等级 - 1）—— ⭐ 2026-10-18 维护者定案三档</summary>
+        /// <summary>等级名（下标 = 等级 - 1）—— ⭐  维护者定案三档</summary>
         public static readonly string[] RankNames = { "村贵族", "男爵", "子爵" };
 
         /// <summary>最高等级（顶点，**硬封 3**）</summary>
@@ -189,7 +189,7 @@ namespace MeritMod.Core
         {
             try
             {
-                List<VassalClanRecord> list = VassalClanManager.PlayerVassals;   // ⚠️ 2026-10-18 T6：只同步玩家自己的附庸
+                List<VassalClanRecord> list = VassalClanManager.PlayerVassals;   // ⚠️  T6：只同步玩家自己的附庸
                 if (list == null || list.Count == 0) return;
 
                 foreach (VassalClanRecord rec in new List<VassalClanRecord>(list))
@@ -200,7 +200,7 @@ namespace MeritMod.Core
                     Clan clan = VassalClanManager.ResolveClan(rec.ClanId);
                     if (clan == null) continue;   // 家族没了 ⇒ 交给读档体检去作废
 
-                    // ⚠️ 战功只用于**展示**（面板/纳贡），**不再驱动等级**（2026-10-18 T2）
+                    // ⚠️ 战功只用于**展示**（面板/纳贡），**不再驱动等级**（ T2）
                     int computed = ComputeFamilyMerit(rec);
                     if (computed > rec.FamilyMerit) rec.FamilyMerit = computed;   // ⭐ 只增不减
 
@@ -258,7 +258,7 @@ namespace MeritMod.Core
                 catch { }
 
                 int want = Math.Max(min, Math.Min(max, min + rank - 1));
-                // ⭐ 2026-10-18 T2：**原生 Tier 硬封 3**（维护者定：家族最高 = 3 档 ⇒ 原生也只到 Tier 3）
+                // ⭐  T2：**原生 Tier 硬封 3**（维护者定：家族最高 = 3 档 ⇒ 原生也只到 Tier 3）
                 if (want > MaxRank) want = MaxRank;
                 var field = typeof(Clan).GetField("_tier",
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);

@@ -9,7 +9,7 @@ using TaleWorlds.ObjectSystem;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【英雄外观 + 装备体检】—— 量具，用来定位"角色模型部件透明 / 缺部件"（维护者 2026-10-04 报）。
+    /// 【英雄外观 + 装备体检】—— 量具，用来定位"角色模型部件透明 / 缺部件"（维护者  报）。
     ///
     /// ⚠️ 为什么要它：维护者实测「衣服部分变成透明的，模型脑袋还在，其他部位有的在有的不在」，
     ///   而且**每个场景都是**、**新建英雄与原生转来的都可能**、**玩家自己从没出过错**。
@@ -35,7 +35,7 @@ namespace MeritMod.Core
         /// `eq[i]` 里的 `i` 就是 `(int)EquipmentIndex`（反编译 `Equipment.cs:56`：`this[int index] → _itemSlots[index]`；
         /// `:69`：`this[EquipmentIndex index] → _itemSlots[(int)index]`）。
         ///
-        /// ⚠️⚠️ **2026-10-04 订正（本数组原来整体错位一格，害我误判了两轮）**：
+        /// ⚠️⚠️ ** 订正（本数组原来整体错位一格，害我误判了两轮）**：
         ///   `EquipmentIndex` 真实顺序 = `0~3 武器0-3` / **`4 ExtraWeaponSlot`（备用 = 旗帜位）** / `5 Head` / `6 Body` /
         ///   `7 Leg` / `8 Gloves` / `9 Cape` / `10 Horse` / `11 HorseHarness`；
         ///   而旧数组写成 `武器0-3, 头, 身, 腿, 手, 披风, 马, 马具, 备用` ⇒ **从 index 4 起全体错位一格**：
@@ -43,7 +43,7 @@ namespace MeritMod.Core
         ///   实证（`rgl_log_10480.txt` 第五十一轮那次测试）：受封族长在「建家族后」多出来的那一件被显示成「头」，
         ///   而它真身是 `Hero.BannerItem` = `BattleEquipment[EquipmentIndex.ExtraWeaponSlot]`（`Hero.cs:779-789`）
         ///   —— 也就是"多了一件头"其实是"原生给族长补了一面旗"。
-        /// ⚠️ 由这一处错位引发的错误归因已订正 ⇒ `内部资料` 2026-10-04（第十一批·订正）。
+        /// ⚠️ 由这一处错位引发的错误归因已订正 ⇒ `内部经验记录` （第十一批·订正）。
         /// </summary>
         private static readonly string[] SlotNames =
         {
@@ -98,7 +98,7 @@ namespace MeritMod.Core
                 if (sbp.KeyPart6 == 0) zeros += "6,"; else nz++;
                 if (sbp.KeyPart7 == 0) zeros += "7,"; else nz++;
                 if (sbp.KeyPart8 == 0) zeros += "8,"; else nz++;
-                // ⭐⭐ 2026-10-04（第五十八轮）：维护者指出「**只有我们额外家族的角色有这个 bug**，怀疑是我们的建立流程
+                // ⭐⭐ （第五十八轮）：维护者指出「**只有我们额外家族的角色有这个 bug**，怀疑是我们的建立流程
                 //   不被原生认可」⇒ 这一条正好有一个一直没做对照的字段：**静态体型**。
                 //   ⚠️ 原生建英雄时静态体型是**生成**出来的（`HeroCreator.cs:306`：
                 //     `hero.StaticBodyProperties = Campaign.Current.Models.HeroCreationModel.GetStaticBodyProperties(hero, …)`）；
@@ -131,7 +131,7 @@ namespace MeritMod.Core
                     sb.Append("｜模板军用[").Append(DescribeEquipment(co.FirstBattleEquipment)).Append("]");
                     sb.Append("｜模板民用[").Append(DescribeEquipment(co.FirstCivilianEquipment)).Append("]");
 
-                    // ⭐⭐ 2026-10-04（量具乙）：**头像 / 面板 / 百科读的那一份** ——
+                    // ⭐⭐ （量具乙）：**头像 / 面板 / 百科读的那一份** ——
                     //   `CharacterViewModel.FillFrom`（`CharacterViewModel.cs:474-490`）用的是 `character.Equipment`，
                     //   而 `BasicCharacterObject.Equipment => _equipmentRoster.DefaultEquipment`（`:94-103`），
                     //   `MBEquipmentRoster.DefaultEquipment => _equipments.FirstOrDefault()`（`:32-42`）
@@ -256,7 +256,7 @@ namespace MeritMod.Core
                         {
                             hasCount++;
                             if (has.Length > 0) has.Append('/');
-                            // ⭐ 2026-10-04（方案 C）：**"有/空"不够用** —— 已经知道"民用是齐的"却仍然透明，
+                            // ⭐ （方案 C）：**"有/空"不够用** —— 已经知道"民用是齐的"却仍然透明，
                             //   就必须看**槽里到底是哪件物品**（材质/网格对不上、或是个"看不见"的道具都会这样）。
                             has.Append(name).Append('(').Append(SafeId(el.Item));
                             try
@@ -272,7 +272,7 @@ namespace MeritMod.Core
                                     has.Append("~cos:").Append(SafeId(el.CosmeticItem));
                             }
                             catch { }
-                            // ⭐⭐ 2026-10-04（量具乙）：**标出 Banner 类型的物品**（`⚑`）。
+                            // ⭐⭐ （量具乙）：**标出 Banner 类型的物品**（`⚑`）。
                             //   ⚠️ 原生自己在建对话模型前会**专门把 Banner 类型的槽清成 Invalid**
                             //     （`MapConversationTableau.cs:330-336`：`if (item.Type == ItemObject.ItemTypeEnum.Banner) equipment[i] = Invalid;`），
                             //   而**头像那条路（`CharacterViewModel.FillFrom`）不清** ⇒ 这是"头像 vs 对话表现不一致"的头号嫌疑。
@@ -322,15 +322,15 @@ namespace MeritMod.Core
             catch { return "读id异常"; }
         }
 
-        // ══════════════════════ 装备变更审计（只读探针 · 2026-10-04 方案 B）══════════════════════
+        // ══════════════════════ 装备变更审计（只读探针 ·  方案 B）══════════════════════
 
         /// <summary>
-        /// 【装备变更审计】—— 维护者 2026-10-04 拍板：查「角色变成透明」这条线时，
+        /// 【装备变更审计】—— 维护者  拍板：查「角色变成透明」这条线时，
         /// **先把"装备到底有没有被改、被谁改"钉死**，再谈修法（"没有现场数据无法凭空定位"）。
         ///
         /// ⚠️ **本方法挂的两个 Prefix 都只读**：只打日志、**绝不返回 false**、绝不改任何字段 ⇒ 原生行为一字不变。
         ///
-        /// ⚠️ 为什么只盯这两个方法（2026-10-04 把"我们调用的原生路径"逐条核过之后的结论）：
+        /// ⚠️ 为什么只盯这两个方法（ 把"我们调用的原生路径"逐条核过之后的结论）：
         ///   · `Hero.ResetEquipments()`（`Hero.cs:2287-2292`）= **全项目唯一**会把英雄"整套装备"换成
         ///     兵种模板装备的地方：`_battleEquipment = Template.FirstBattleEquipment.Clone()`、
         ///     `_civilianEquipment = Template.FirstCivilianEquipment.Clone()`；
@@ -375,7 +375,7 @@ namespace MeritMod.Core
                 else MeritModSubModule.LogError("装备审计：找不到 RemoveCompanionAction.ApplyInternal（探针未挂）",
                     new MissingMethodException("RemoveCompanionAction.ApplyInternal(Clan, Hero, RemoveCompanionDetail)"));
 
-                // ⚠️⚠️ 2026-10-04 订正：**注册行必须走 `LogInfo`（永远可见），不能走 `MeritDebug.Log`**。
+                // ⚠️⚠️  订正：**注册行必须走 `LogInfo`（永远可见），不能走 `MeritDebug.Log`**。
                 //   实证（`rgl_log_10480.txt`）：模块加载期调试门控**还没打开**（同一窗口内 `[调试]` 只有 2 行、
                 //   且都在会话启动之后）⇒ 原先这行走 `MeritDebug.Log` ⇒ **整行在日志里根本不存在**，
                 //   于是"探针挂上没"**无法自证**，`[装备审计]` 一条都没有时也说不清是"没发生"还是"没挂上"。

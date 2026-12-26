@@ -98,7 +98,7 @@ namespace MeritMod.Core
             var squireRootLine = starter.AddDialogLine("squire_root_line", "squire_root", "squire_root",
                 "{=!}{PLAYER_TITLE}，听候您的差遣。",
                 IsSquireConversation, null);
-            // ⭐⭐ 2026-10-04 深夜（维护者报「换个身份 → 返回上一级 ⇒ 被自动带进分封，来回循环出不来」）：
+            // ⭐⭐  深夜（维护者报「换个身份 → 返回上一级 ⇒ 被自动带进分封，来回循环出不来」）：
             //   根因（反编译 + 原生日志双向确认）：
             //     · `ConversationManager.cs:265`：**进入任何节点时**引擎会调
             //       `GetSentenceOptions(onlyPlayer:false, processAfterOneOption:false)` 并**直接执行第一条匹配的行**
@@ -117,7 +117,7 @@ namespace MeritMod.Core
                 "[侍从] 对话根节点 squire_root 的 AI 行 Priority=200（默认 100）：防「返回上一级」被自动带进分封入口");
 
 
-                // ⭐ 2026-10-03：给侍从安排亲事（分封前也有；与附庸对话共用同一份实现）
+                // ⭐ ：给侍从安排亲事（分封前也有；与附庸对话共用同一份实现）
                 // ⚠️ 第 5 个参数 = **成婚前的遭遇收尾**：侍从侧**没有**订阅 `CampaignEvents.ConversationEnded`，
                 //    收尾只挂在每条 `close_window` 选项的 consequence 上 ⇒ 面板成婚时必须自己补这一步，
                 //    否则 `PlayerEncounter` 残留 ⇒ 掉进敌对遭遇菜单（本项目踩过的老坑）。
@@ -125,7 +125,7 @@ namespace MeritMod.Core
                     () => IsSquireConversation(), OnSquireConversationLeave);
 
             // ④-0【募兵状态】任务在跑时，这个侍从的对话**只给两个选项**：「中止任务」和「没事了」
-            //（维护者 2026-09-17 指定）。做法是截获到独立节点，而**不是**给下面二十来个选项逐个加条件 ——
+            //（维护者  指定）。做法是截获到独立节点，而**不是**给下面二十来个选项逐个加条件 ——
             // 那样漏一个就会把选项漏进募兵状态。
             // 优先级 205：低于各类汇报（210~220，先让汇报说完），高于普通入口（200）。
             var recruitRoot = starter.AddDialogLine(
@@ -152,7 +152,7 @@ namespace MeritMod.Core
             // 已够格带队但玩家在定居点内：不开分兵界面，走"城内不便"台词（避免城镇内开PartyState锁键盘）
             starter.AddPlayerLine("squire_menu_create_intown", "squire_root", "squire_in_town",
                 "我想让你带领一支部队。", ConditionCanLeadPartyInTown, null);
-            // ⭐ 2026-10-18（计划书 T7 · 维护者定案）：**传奇骑士可受领地级封地**（城镇/城堡）。
+            // ⭐ （计划书 T7 · 维护者定案）：**传奇骑士可受领地级封地**（城镇/城堡）。
             //    ⚠️ 入口只在"军衔 ≥ 5 且已有自己的附庸家族"时出现；真正落地走 `SquireDomainGrantService`（唯一写入口）。
             // 大定居点分封入口不单独放在根节点：已按维护者要求收进「我有一件大事与你商议」
             // （`VassalEnfeoffDialogBehavior` 的 `merit_enfeoff_choice` 子选项，和村庄分封同一套话术）。
@@ -183,7 +183,7 @@ namespace MeritMod.Core
             starter.AddPlayerLine("squire_station_as_commoner", "squire_station_identity", "close_window",
                 "当个平民头人吧。", null, DoStationAsCommoner);
             // 贵族名分：**条件满足才直接封**；不满足走一段委婉劝阻的对话，
-            // ⚠️ 不再用"弹个提示然后结束对话"的做法（2026-09-15 维护者指定）。
+            // ⚠️ 不再用"弹个提示然后结束对话"的做法（ 维护者指定）。
             starter.AddPlayerLine("squire_station_as_noble", "squire_station_identity", "close_window",
                 "给你个贵族名分。", ConditionCanBeNoble, DoStationAsNoble);
             starter.AddPlayerLine("squire_station_as_noble_denied", "squire_station_identity", "squire_noble_denied",
@@ -225,7 +225,7 @@ namespace MeritMod.Core
                 "管理你的装备。", IsIndependentLeaderOutside, OpenManageEquipment);
             starter.AddPlayerLine("squire_menu_equip_intown", "squire_root", "squire_in_town",
                 "管理你的装备。", IsIndependentLeaderInTown, null);
-            // 【解散部队】（与「召回部队」并列，2026-09-17 新增）
+            // 【解散部队】（与「召回部队」并列， 新增）
             //   召回 = 部队**保留**、避敌返航回来；解散 = 部队**销毁**、编制名额释放、侍从本人回队。
             //   不可逆 ⇒ 走二次确认节点；真正执行在 `DoDisbandParty`（先开给兵界面，关界面才收尾）。
             starter.AddPlayerLine("squire_menu_disband_party", "squire_root", "squire_disband_confirm",
@@ -719,7 +719,7 @@ namespace MeritMod.Core
         /// 对话「给你个贵族名分」——贵族：军事增益，但三级荣军院才有贵族栏位。
         /// ⚠️ 条件检查已**前移到选项条件**（`ConditionCanBeNoble`）：不满足时玩家根本走不到这里，
         ///   而是落到 `squire_noble_denied` 那段委婉劝阻的对话里
-        ///   （2026-09-15 维护者指定，不再"弹提示然后结束对话"）。
+        ///   （ 维护者指定，不再"弹提示然后结束对话"）。
         /// </summary>
         private void DoStationAsNoble()
         {
@@ -740,7 +740,7 @@ namespace MeritMod.Core
             try
             {
                 Settlement s = Settlement.CurrentSettlement;
-                // ⭐ 2026-10-09 收口：判据改调**唯一出口**（原先这里自己算栏位，与村庄菜单那份重复）
+                // ⭐  收口：判据改调**唯一出口**（原先这里自己算栏位，与村庄菜单那份重复）
                 string reason;
                 return MeritHallStationService.CanBeNobleHeadman(s, out reason);
             }
@@ -759,7 +759,7 @@ namespace MeritMod.Core
             {
                 Hero hero = Hero.OneToOneConversationHero;
                 string reason;
-                // ⭐ 2026-10-09 收口：改用**带身份**的重载 —— 「驻留 + 设身份」一次事务。
+                // ⭐  收口：改用**带身份**的重载 —— 「驻留 + 设身份」一次事务。
                 //   ✅ 本方法因此**不再自己写 `info.IsNobleHeadman`**：那一步的栏位校验 / 日志 / 屏幕提示
                 //   全在 `MeritHallStationService.SetHeadmanIdentity` 里，与村庄菜单、头人管理面板**同源**。
                 //   ⚠️ 旧写法在这里直接赋值且**无任何校验**（贵族栏位满了也照写）⇒ 已删除。
@@ -847,7 +847,7 @@ namespace MeritMod.Core
             Hero h = Hero.OneToOneConversationHero;
             if (h == null) return;
 
-            // ⭐ 2026-10-04（维护者报「战功够了也不能带队，点了直接关闭对话回大地图，没触发劝阻对话」）：
+            // ⭐ （维护者报「战功够了也不能带队，点了直接关闭对话回大地图，没触发劝阻对话」）：
             //   本条选项的目标节点是 `close_window` ⇒ **对话先被关掉**，之后本方法若在任何一步 return，
             //   玩家看到的就只有"对话没了"，失败反馈仅是屏幕角落一条 `DisplayMessage` ⇒ 表现成"点了没反应"。
             //   ⇒ 按日志纪律：把**全部判据的原始值打在同一行**（只记原始量、不写场景推断），一次即可定位。
@@ -866,7 +866,7 @@ namespace MeritMod.Core
 
             // 所有侍从均可独立带队，不再限制 rank < 1
 
-            // ⭐ 2026-10-14：位阶 / 支数上限 / 城内限制**全部改读共享守卫**（`SquireCommandService.GetBlockedReason`）——
+            // ⭐ ：位阶 / 支数上限 / 城内限制**全部改读共享守卫**（`SquireCommandService.GetBlockedReason`）——
             //   上面那两行本地判据保留为"先出声的具体文案"（与共享守卫同阈值、同口径），
             //   真正的拦截以共享出口为准 ⇒ 面板与对话**不可能分叉**。走 `OpenNative` 打开原生建队界面。
             string blocked = SquireCommandService.GetBlockedReason(h, SquireCommandService.Create);
@@ -889,7 +889,7 @@ namespace MeritMod.Core
         {
             Hero h = Hero.OneToOneConversationHero;
             OnSquireConversationLeave();
-            // ⭐ 2026-10-14：转调共享出口（内部 `CancelSuppressNextOverlay` + 原生 `OpenScreenAsManageTroops`）
+            // ⭐ ：转调共享出口（内部 `CancelSuppressNextOverlay` + 原生 `OpenScreenAsManageTroops`）
             if (h != null) SquireCommandService.OpenNative(h, SquireCommandService.Troops);
         }
 
@@ -911,7 +911,7 @@ namespace MeritMod.Core
             }
 
             OnSquireConversationLeave();
-            // ⭐ 2026-10-14：转调共享出口（含"是否已有待收尾解散流程"的单例守卫）——
+            // ⭐ ：转调共享出口（含"是否已有待收尾解散流程"的单例守卫）——
             //   对话自己的二次确认节点 `squire_disband_confirm` **保持不动**（那是对话专属的话术）。
             if (!SquireCommandService.OpenNative(h, SquireCommandService.Disband))
             {
@@ -920,7 +920,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>【募兵状态】该侍从正在跑募兵任务（招募中 / 返航中 / 待交付）⇒ 他的对话只给
-        /// 「中止任务」和「没事了」两个选项（维护者 2026-09-17 指定）。
+        /// 「中止任务」和「没事了」两个选项（维护者  指定）。
         /// ⚠️ 判据用 `HasActiveJob` 而**不是** `PartyMode == Recruit`：新口径招满后模式会切成 `ReturnHome`
         ///    避敌返航，到位后又被切成 `Follow`，那时候 PartyMode 早就不是 Recruit 了。</summary>
         private bool IsRecruitMissionActive()
@@ -976,7 +976,7 @@ namespace MeritMod.Core
             Hero h = Hero.OneToOneConversationHero;
             OnSquireConversationLeave();
             // 左=侍从角色装备，右=玩家背包：rightParty传玩家主力，leftParty传侍从部队，character为侍从本人
-            // ⭐ 2026-10-14：转调共享出口（含城内限制与"有没有独立部队"的共享守卫）
+            // ⭐ ：转调共享出口（含城内限制与"有没有独立部队"的共享守卫）
             if (h != null) SquireCommandService.OpenNative(h, SquireCommandService.Equipment);
         }
 
@@ -1209,7 +1209,7 @@ namespace MeritMod.Core
         {
             Hero h = Hero.OneToOneConversationHero;
             if (h == null) return;
-            // ⭐ 2026-10-14：切换逻辑原样搬进 `SquireCommandService.AutoRecruit`（那里同时处理
+            // ⭐ ：切换逻辑原样搬进 `SquireCommandService.AutoRecruit`（那里同时处理
             //   `PLAYER_TITLE` 变量），本方法只转调 —— **不再持有第二份实现**。
             SquireCommandService.Execute(h, SquireCommandService.AutoRecruit);
         }
@@ -1261,7 +1261,7 @@ namespace MeritMod.Core
             Hero h = Hero.OneToOneConversationHero;
             OnSquireConversationLeave();
             MeritScreenHelper.CancelSuppressNextOverlay();   // 要主动开界面 ⇒ 先撤掉「拦界面恢复」标记
-            // ⭐ 2026-10-14：转调共享出口（含"该侍从是否可下指令"的统一守卫），**不再持有第二份判据**
+            // ⭐ ：转调共享出口（含"该侍从是否可下指令"的统一守卫），**不再持有第二份判据**
             if (h != null) SquireCommandService.Execute(h, SquireCommandService.RecruitPrefs);
         }
 
@@ -1272,7 +1272,7 @@ namespace MeritMod.Core
         {
             Hero h = Hero.OneToOneConversationHero;
             OnSquireConversationLeave();
-            // ⭐ 2026-10-14：转调共享出口（内部 = `SquireRecruitPartyService.OpenTroopPicker`，
+            // ⭐ ：转调共享出口（内部 = `SquireRecruitPartyService.OpenTroopPicker`，
             //   自带"已有募兵任务就提示并退出"的守卫）
             if (h != null) SquireCommandService.Execute(h, SquireCommandService.Recruit);
         }
@@ -1325,7 +1325,7 @@ namespace MeritMod.Core
             // 侍从对话用RestartPlayerEncounter建立了遭遇，退出时标记已会面并Finish清理。
             if (PlayerEncounter.Current != null)
             {
-                // ⚠️⚠️ 判据是"是否在定居点内"，不是"遭遇是不是我们建的"（走过一次弯路，见经验记录 6.1.1）：
+                // ⚠️⚠️ 判据是"是否在定居点内"，不是"遭遇是不是我们建的"（走过一次弯路，见内部经验记录 6.1.1）：
                 //  · 大地图（含我们自建的主动汇报遭遇、以及原生的 encounter_meeting 会面遭遇）：
                 //    必须 Finish() 收尾。否则 PlayerEncounter 残留 → 原生
                 //    game_menu_encounter_meeting_on_init 会因为 MeetingDone 而
@@ -1362,7 +1362,7 @@ namespace MeritMod.Core
             }
             catch (Exception ex) { MeritModSubModule.LogError("OnSquireConversationLeave 解除锁定异常", ex); }
 
-            // ⭐⭐ 2026-10-04 深夜（维护者实测「面板还是得手动关闭」）：
+            // ⭐⭐  深夜（维护者实测「面板还是得手动关闭」）：
             //   **对话一结束就关掉盖在大地图上的界面** —— 原生会在对话结束时把"**发起这次对话的那个界面**"
             //   （部队界面 / 家族界面）**恢复出来**（日志实证：`Conversation End` 紧跟
             //   `NavalGauntletClanScreen::HandleActivate`），而婚配 / 分封自己的收尾还要**等过场**，
@@ -1370,7 +1370,7 @@ namespace MeritMod.Core
             //   ⚠️ 侍从侧**没有**订阅 `CampaignEvents.ConversationEnded`（本项目既有情况：只在每条
             //      `close_window` 选项的 consequence 里手动收尾）⇒ 只能补在这个统一收尾点上。
             //   ⚠️ `CloseMapOverlays()` 自带安全闸（遭遇中 / 定居点内一律不动），幂等，失败只记日志。
-            // ⭐⭐ 2026-10-04 深夜（维护者报「两个界面一个都没解决」+ 给出正解思路）：
+            // ⭐⭐  深夜（维护者报「两个界面一个都没解决」+ 给出正解思路）：
             //   **先打「开启渠道封锁窗」，再关界面** —— 界面（`ClanState`/`PartyState`）一直躺在
             //   GameState 栈里，对话只是盖在它上面的 `MissionState`；对话一结束引擎 Pop 掉 `MissionState`
             //   ⇒ **栈顶又轮回到那个界面** ⇒ 靠"事后关"永远慢一拍（实测只差 67ms）。

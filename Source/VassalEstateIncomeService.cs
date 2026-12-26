@@ -4,7 +4,7 @@ using TaleWorlds.CampaignSystem.Settlements;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【骑士领收入】—— **纯函数，只算不给钱**（2026-10-03，骑士领 MVP 第二步）。
+    /// 【骑士领收入】—— **纯函数，只算不给钱**（，骑士领 MVP 第二步）。
     ///
     /// ⚠️ 与 `MeritTavernIncomeService` 完全同款的纪律：**本类绝不改钱**。
     ///   · 骑士领的钱是**附庸家族**的钱 —— 原生口径 `Clan.Gold => Leader?.Gold ?? 0`（`Clan.cs:280`）
@@ -12,7 +12,7 @@ namespace MeritMod.Core
     ///     （那个是玩家家族的收入模型，且会被 UI 反复调用 ⇒ 在那里给钱必然重复给）；
     ///   · 给钱只在 `VassalEstateDailyService.DailyTick()` 里做，**一天一次**。
     ///
-    /// 【两项收入口径（2026-10-03 维护者拍板）】
+    /// 【两项收入口径（ 维护者拍板）】
     ///   ① **小酒馆** = 户数 × `VassalTavernIncomeRatio`（默认 0.5 = 荣军院酒馆的一半）。
     ///      荣军院那边还有"每名工作人员 +10%"，骑士领没有头人/侍女概念 ⇒ 这里不加。
     ///   ② **村庄税收分成** = **凭空口径**（维护者选 B）：

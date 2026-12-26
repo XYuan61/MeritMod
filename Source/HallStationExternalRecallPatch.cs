@@ -7,7 +7,7 @@ using TaleWorlds.CampaignSystem.Party;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【驻留英雄被"外部路径"带回队伍】的看守（2026-10-05 维护者报的 bug）。
+    /// 【驻留英雄被"外部路径"带回队伍】的看守（ 维护者报的 bug）。
     ///
     /// 【现象】维护者在村里时，用原生那个「接受英雄入队」把侍女 / 头人带回部队 ⇒ 人确实回队了，
     ///   但**我们的状态没刷新**：`SquireInfo` 还挂着 `StationedHallId`、`PartyModeRaw` 还是 `Stationed`

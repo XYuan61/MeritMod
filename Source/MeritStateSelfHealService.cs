@@ -101,7 +101,7 @@ namespace MeritMod.Core
                     }
                 }
 
-                // 2026-12-10：被清空的非归属部队若成了 0 人空壳，立即回收 ——
+                // ：被清空的非归属部队若成了 0 人空壳，立即回收 ——
                 // 空壳无队长、无成员，原生遭遇它会走 GetConversationCharacterPartyLeader 返回 null 的路径（会见崩溃）。
                 for (int i = 0; i < emptied.Count; i++)
                 {

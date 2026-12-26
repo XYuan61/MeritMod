@@ -10,9 +10,9 @@ using TaleWorlds.ObjectSystem;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【装备守卫】—— 2026-10-04 维护者拍板（方案 A：**检测 + 修正**）。
+    /// 【装备守卫】——  维护者拍板（方案 A：**检测 + 修正**）。
     ///
-    /// ⚠️ 为什么挂在**这里**、而不是"写入侧"（2026-10-04 查证后的结论）：
+    /// ⚠️ 为什么挂在**这里**、而不是"写入侧"（ 查证后的结论）：
     ///   · 场景里 agent 的装备**只有一个出口** —— `Mission.cs:4232`：
     ///     `Equipment.GetRandomEquipmentElements(agent.Character, …, Civilian/Battle, seed)`；
     ///     实现见 `Equipment.cs:549-595`：**头 / 身 / 腿 / 手 / 披风全部"逐槽"取自【随机挑中的那一套】**
@@ -139,13 +139,13 @@ namespace MeritMod.Core
             }
         }
 
-        // ══════════════════════ 装备套整理（真修复 · 2026-10-04 维护者「修一下看看」）══════════════════════
+        // ══════════════════════ 装备套整理（真修复 ·  维护者「修一下看看」）══════════════════════
 
         /// <summary>专属 roster 的 id 前缀 —— 兼作"已整理过"的幂等标记</summary>
         public const string OwnRosterPrefix = "merit_own_";
 
         /// <summary>
-        /// 【受管英雄装备整理 · 真修复】（2026-10-04 第五十七轮）—— **直接改英雄自己那两套**。
+        /// 【受管英雄装备整理 · 真修复】（ 第五十七轮）—— **直接改英雄自己那两套**。
         ///
         /// ⚠️ 为什么**不再**动 roster（第五十五/五十六那版已撤）：`CharacterObject` 对**英雄**把装备读取**全部重写**
         ///   成 `HeroObject.BattleEquipment` / `HeroObject.CivilianEquipment`（`CharacterObject.cs:100-172`）：
@@ -309,7 +309,7 @@ namespace MeritMod.Core
                 }
                 catch { }
 
-                // ⭐ 2026-10-04 深夜（第六十轮）：这两行从 `MeritDebug.Log`（**调试门控**）提到 `LogInfo`
+                // ⭐  深夜（第六十轮）：这两行从 `MeritDebug.Log`（**调试门控**）提到 `LogInfo`
                 //   —— "刷新了没"是**维护者验收"透明有没有修好"的唯一判据**，放门控里 = 不开调试就零留痕
                 //   （与本项目铁律"静默让位必须留永远可见的日志"相违）。
                 //   ⚠️ 不刷屏：`RefreshHeroVisual` 只在"数据真的改了"之后被调用（`SanitizeHeroEquipment` 无事即早返回）。

@@ -7,7 +7,7 @@ using TaleWorlds.Core;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【村庄原生产出 · 贮藏处复制】维护者 2026-09-16 口径：
+    /// 【村庄原生产出 · 贮藏处复制】维护者  口径：
     ///   荣军院村庄产出时，**贮藏处额外再收一份完全相同的产出**；
     ///   而**村民库房（`Settlement.ItemRoster`）那份照旧保留** —— 不减少、不覆盖、不改数量。
     ///

@@ -7,7 +7,7 @@ using TaleWorlds.Library;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【界面护栏】（⭐ 2026-10-19 新建，维护者要求「不要靠游戏自己的报错」的同一批治本动作）
+    /// 【界面护栏】（⭐  新建，维护者要求「不要靠游戏自己的报错」的同一批治本动作）
     ///
     /// 【要解决什么】
     ///   本项目有 **287 个 `[DataSourceProperty]`**，它们几乎**全都没有 try/catch**。而原生的
@@ -78,7 +78,7 @@ namespace MeritMod.Core
             }
             catch (Exception ex)
             {
-                // ⚠️ 2026-10-19 实测修正：这里原来用 `MeritDebug.Log`，而它受 MCM「调试日志总开关」门控 ——
+                // ⚠️  实测修正：这里原来用 `MeritDebug.Log`，而它受 MCM「调试日志总开关」门控 ——
                 //    `OnSubModuleLoad` 阶段 `MeritModSettings.Instance` 还没就绪 ⇒ 门控判为关闭 ⇒
                 //    **成败都静默**（真机日志里一条都没有，无法判断护栏到底装没装）。
                 //    ⇒ 装载/挂载这类"必须留下到达证据"的行一律走**不受门控**的 `LogInfo` / `LogError`。
@@ -98,7 +98,7 @@ namespace MeritMod.Core
                 //    `HarmonyInstance.PatchAll(...)` —— 带特性的类会被自动扫到，再加上这里的显式安装
                 //    就有"同一前缀被挂两次"的隐患（执行两遍、日志翻倍）。手工挂只有一条路径，确定。
                 //
-                // ⭐ 2026-10-19 补：同一个目标上再挂一个 **Finalizer**（见 Finalizer 的注释）——
+                // ⭐  补：同一个目标上再挂一个 **Finalizer**（见 Finalizer 的注释）——
                 //    前缀只护自家 VM；Finalizer 负责「**不管谁的 VM 抛了，都要留下真栈**」。
                 //    起因：真机 pid=26544 崩在 `PartyVM.ExecuteDone`（**原生 VM**，前缀按铁律放行），
                 //    而首机会异常那一路又被"同类型配额"饿掉 ⇒ 崩溃日志里只剩外壳、没有真栈。
@@ -168,7 +168,7 @@ namespace MeritMod.Core
                 if (_reported.Add(key))
                 {
                     // 首次：带完整堆栈，便于一次定位
-                    // ⚠️ 2026-10-19：改走**永久级**（`LogError` ⇒ 进 rgl + 带堆栈）。原来走 `MeritDebug.Log`
+                    // ⚠️ ：改走**永久级**（`LogError` ⇒ 进 rgl + 带堆栈）。原来走 `MeritDebug.Log`
                     //    （调试级、受 MCM 门控）⇒ 维护者真机崩溃时"界面异常"这一类证据在 rgl 里一条都没有。
                     // ⚠️ `MeritModSubModule.LogError` **不解空**（内部直接读 `ex.Message`）⇒ 这里必须自己判空。
                     if (real != null)
@@ -227,7 +227,7 @@ namespace MeritMod.Core
         /// <summary>
         /// Harmony **finalizer**：`Common.InvokeWithLog(MethodInfo, object, object[])`。
         ///
-        /// 【它解决什么】2026-10-19 真机崩溃（pid=26544）：`PartyVM.ExecuteDone` 里抛了 NRE ⇒ 原生
+        /// 【它解决什么】 真机崩溃（pid=26544）：`PartyVM.ExecuteDone` 里抛了 NRE ⇒ 原生
         ///   `InvokeWithLog` 只打一行 `Exception occurred inside invoke: ExecuteDone`（**没有栈**）就照抛
         ///   ⇒ 异常穿出 `ScreenManager.Update` ⇒ 游戏崩（dump 1.03 GB）。
         ///   而我们的首机会异常那一路当时被"同类型配额"饿掉了 ⇒ **崩溃日志里彻底没有真栈**。

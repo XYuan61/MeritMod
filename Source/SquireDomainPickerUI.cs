@@ -8,7 +8,7 @@ using TaleWorlds.Library;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【领地级分封 · 据点选择器】（⭐ 2026-10-18 计划书 T7）
+    /// 【领地级分封 · 据点选择器】（⭐  计划书 T7）
     ///
     /// 照 `MeritCombatRolePickerUI` 的写法：`MultiSelectionInquiry` 单选 + 确定/取消。
     /// ⚠️ 失败**不静默**：被拒原因原样进日志 + 一句屏幕提示；成功才提示一句。
@@ -89,6 +89,9 @@ namespace MeritMod.Core
                 string detail;
                 if (SquireDomainGrantService.GrantDomain(squire, s, out detail))
                 {
+                    // 无地家族重试封城：补上出列/建队/配偶随迁（与首次受封同一套收尾）
+                    try { VassalClanService.FinalizeAfterDomainGrant(squire, s); }
+                    catch (Exception fx) { MeritModSubModule.LogError("领地：补封收尾失败", fx); }
                     InformationManager.DisplayMessage(new InformationMessage(
                         string.Format("已把「{0}」封给{1}", SafeName(s),
                             squire.Name != null ? squire.Name.ToString() : "他")));

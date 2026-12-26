@@ -151,7 +151,7 @@ namespace MeritMod.Core
                 __instance.UpdateCustomDrivenProperties();  // 推给 native（Postfix 跑在原生推送之后）
                 _applying = false;
 
-                // ⭐【实装校验】2026-09-27 维护者问"属性是不是没生效" ⇒ 给一个**量具**：
+                // ⭐【实装校验】 维护者问"属性是不是没生效" ⇒ 给一个**量具**：
                 //   只对**玩家本人**打一行，且**值变了才打**（不刷屏），把"写完之后的实际数值"摊开
                 //   —— 这样"到底写进去了没有、写了多少"在日志里一眼可查，不用靠感觉。
                 if (__instance.IsMainAgent) LogAppliedForPlayer(__instance, props, buff);
@@ -201,7 +201,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 【护佑者】把某单位的**血量上限**调到"基础值 + 加成值"（维护者 2026-09-26：固定减伤改成"加 5 血量"）。
+        /// 【护佑者】把某单位的**血量上限**调到"基础值 + 加成值"（维护者 ：固定减伤改成"加 5 血量"）。
         ///
         /// ⚠️⚠️ 三条硬事实（反编译实证）：
         /// · 血量**不在** `AgentDrivenProperties` 里（那 98 个字段没有 MaxHealth）⇒ 只能直接写 `Agent`：

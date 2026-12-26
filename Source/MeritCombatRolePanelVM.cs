@@ -12,7 +12,7 @@ using TaleWorlds.Library;
 namespace MeritMod.UI
 {
     /// <summary>
-    /// 【战斗职位】面板（2026-09-27 维护者要求：「显示当前的总职位加成」）。
+    /// 【战斗职位】面板（维护者要求：「显示当前的总职位加成」）。
     ///
     /// - 母本 = `MeritCombatRolePanel.v1.3/.v1.4.xml`（**从英雄功勋母本复制**，只改了标题/空列表文案/控件 Id 前缀），
     ///   ⇒ 样式与英雄功勋、侍从档案 **1:1**：左列列表（筛选 + 排序）、右列三块详情，履历复用 `MeritHistoryVM`。
@@ -274,7 +274,7 @@ namespace MeritMod.UI
         }
 
         /// <summary>
-        /// 【战斗职位】按钮（2026-10-05 维护者要求：这个面板里也要能**管理**，不能只"查看履历"）。
+        /// 【战斗职位】按钮（维护者要求：这个面板里也要能**管理**，不能只"查看履历"）。
         /// ⚠️ 判据与写入全在 `MeritCombatRolePickerUI` → `MeritCombatRoleService`（唯一写入口）。
         /// ⚠️ 两个面板的入口同款；本面板同时列**在役老兵**与**已晋升的侍从** ⇒ 传 `allowPromoted: true`。
         /// </summary>

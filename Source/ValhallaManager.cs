@@ -9,7 +9,7 @@ namespace MeritMod.Core
     /// <summary>
     /// 英灵殿数据管理：英灵名录的增删查 + 存储。
     ///
-    /// 【存储三处】（2026-09-17 改为「全局唯一真源」，语义照 SmithMod 的配方走）
+    /// 【存储三处】（ 改为「全局唯一真源」，语义照 SmithMod 的配方走）
     ///   ① **全局档案** `Configs\MeritMod\valhalla\英灵名录.json`（每行一条紧凑 JSON）—— **唯一真源**，跨存档通用一份
     ///   ② 存档内嵌 `Merit_Valhallas` —— **纯备份，不参与读取**；只用于首次迁移 + MCM 手工恢复
     ///   ③ 存档内嵌 `Merit_ValhallaSummon` —— **跟档的召唤状态**小表（每行 `snapshotId|heroStringId|day`）
@@ -23,7 +23,7 @@ namespace MeritMod.Core
     ///     ⇒ 写外部时把 `SummonedHeroStringId` 清空；从外部补进来的也一律置空
     ///
     /// 【语义】录入英灵 = **复制快照**、**不消耗原侍从**；
-    ///   取出英灵 = **新建英雄 + 新档案**，不夺舍、不替换任何现有 NPC（维护者 2026-09-14 拍板）。
+    ///   取出英灵 = **新建英雄 + 新档案**，不夺舍、不替换任何现有 NPC（维护者  拍板）。
     /// </summary>
     public static class ValhallaManager
     {
@@ -39,7 +39,7 @@ namespace MeritMod.Core
         /// <summary>英灵名录</summary>
         public static List<ValhallaHero> Heroes { get; private set; } = new List<ValhallaHero>();
 
-        /// <summary>【自检结果】属性与熟练度**同时全 0** 的坏档案描述（2026-09-25 新增，见 `RunStatsSelfCheck`）</summary>
+        /// <summary>【自检结果】属性与熟练度**同时全 0** 的坏档案描述（ 新增，见 `RunStatsSelfCheck`）</summary>
         public static List<string> CorruptNames { get; private set; } = new List<string>();
 
         /// <summary>
@@ -138,7 +138,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>导出为字符串列表（**内嵌备份**用）。顺带体检单条长度 —— 原生存档器对单个字符串用
-        /// `WriteShort((short)len)` 写入，**硬上限 32767**，超了就是保存即坏档（内部资料 铁律 9）。
+        /// `WriteShort((short)len)` 写入，**硬上限 32767**，超了就是保存即坏档（内部开发规范 铁律 9）。
         /// ⚠️ 写出去的是**纯净版**：临时清掉召唤状态 —— 那个另走 `SaveKeySummon` 跟档小表，也存在内嵌里。</summary>
         public static List<string> SaveToStrings()
         {
@@ -465,7 +465,7 @@ namespace MeritMod.Core
             }
         }
 
-        // ⚠️ 原 `MergeArchive()`（内嵌 ∪ 外部的**并集**）已于 2026-09-17 **删除**。
+        // ⚠️ 原 `MergeArchive()`（内嵌 ∪ 外部的**并集**）已于  **删除**。
         //    并集语义正是「在 A 档删掉的英灵，一开 B 档又冒出来」的根因 —— B 档自己的内嵌里还留着那条，
         //    一并就复活。现在读取**只认全局档案**（见 `LoadAll`）；首次迁移与手工恢复分别走
         //    `LoadAll` 的内嵌迁移分支与 `RestoreFromInnerBackup`。

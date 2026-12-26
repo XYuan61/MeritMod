@@ -164,7 +164,7 @@ namespace MeritMod.UI
         }
 
         /// <summary>
-        /// 右栏**第二行**：选中者的岗位（2026-09-16 维护者要求「名字和状态分两行写」）。
+        /// 右栏**第二行**：选中者的岗位（ 维护者要求「名字和状态分两行写」）。
         /// ⚠️ 原先名字和岗位挤在 `SelectedNameText` 一行里（`{名字}　当前：{岗位}`），
         ///   而且中间用的是**全角空格** `　` —— 游戏字体里未必有该字形，可能显示成空白/方框。
         ///   现在名字归 `SelectedNameText`、岗位归本属性，各占一行。
@@ -275,7 +275,7 @@ namespace MeritMod.UI
 
                 Rows = rows;
                 // ⚠️ 分隔符用 **ASCII `|`**：全角 `｜`(U+FF5C) 在游戏字体里是**方框**
-                //    （`TerritoryPanelVM` 已经踩过一次，见 内部交接记录 §2.0s B）。
+                //    （`TerritoryPanelVM` 已经踩过一次，见 `内部交接记录` §2.0s B）。
                 //    （日志里的 `｜` 不受影响 —— 日志是写文件给维护者用编辑器看的。）
                 SummaryText = _hall != null
                     ? string.Format("{0} | 驻留侍从 {1} 人", _hall.Name != null ? _hall.Name.ToString() : _hall.StringId, stationed)
@@ -322,7 +322,7 @@ namespace MeritMod.UI
                     ? RoleName(info.TavernRoleRaw)
                     : "未指派";
                 // ⚠️ 分隔符用 **ASCII `|`**：全角 `｜`(U+FF5C) 在游戏字体里是**方框**
-                //    （`TerritoryPanelVM` 已经踩过一次，见 内部交接记录 §2.0s B）。
+                //    （`TerritoryPanelVM` 已经踩过一次，见 `内部交接记录` §2.0s B）。
                 return string.Format("{0} | 岗位：{1}", identity, post);
             }
             catch { return "—"; }
@@ -399,7 +399,7 @@ namespace MeritMod.UI
         }
 
         /// <summary>岗位名（⚠️ 走 `MeritHallTavernService.GetRoleName` **唯一出口**，
-        /// 本类不再自留一份 switch —— 那份重复表 2026-10-15 已删除）。</summary>
+        /// 本类不再自留一份 switch —— 那份重复表  已删除）。</summary>
         private static string RoleName(int raw)
         {
             return MeritHallTavernService.GetRoleName(raw);

@@ -75,10 +75,10 @@ namespace MeritMod.Core
             catch { return false; }
         }
 
-        // ───────────────── 驻留身份：头人栏位 vs 只当岗位（2026-10-15 维护者定案，彻底解耦）─────────────────
+        // ───────────────── 驻留身份：头人栏位 vs 只当岗位（ 维护者定案，彻底解耦）─────────────────
         // 【背景】解耦之前：驻留 = 头人，"侍女"这个职位不是头人 ⇒ 凡"数头人"的地方都要
         //   调 `MeritHallMaidService.IsActiveMaid` 逐个把她挑出去（`GetStationedHeadmen` /
-        //   `CountStationed` / 头人管理 UI / 酒馆面板各特判一次）。维护者 2026-10-15 选定**彻底解耦**：
+        //   `CountStationed` / 头人管理 UI / 酒馆面板各特判一次）。维护者  选定**彻底解耦**：
         //     · **头人**   = 驻留 ∧ 占**头人栏位**（进 Notables、吃平民+10% 产业 / 贵族军事增益、进头人管理 UI）；
         //     · **岗位人员** = 驻留 ∧ 只占**酒馆岗位**（站酒馆、出收入），**不占头人栏位**；
         //     · 两者**可独立**（只当头人 / 只当岗位 / 两者兼）。
@@ -213,7 +213,7 @@ namespace MeritMod.Core
                 foreach (SquireInfo info in SquireManager.Squires)
                 {
                     if (info == null || !IsStationed(info)) continue;
-                    // ⭐ 2026-10-15 解耦后：只有**占头人栏位**的人才是权贵，才要保支持者；
+                    // ⭐  解耦后：只有**占头人栏位**的人才是权贵，才要保支持者；
                     //   只当酒馆岗位的人（如侍女）不进 Notables ⇒ 没有 SupporterOf 这回事。
                     if (!HasHeadmanSlot(info)) continue;
                     Hero hero = MeritDataManager.FindBoundHero(info.HeroStringId);
@@ -308,7 +308,7 @@ namespace MeritMod.Core
             }
         }
 
-        // ───────────────────── 头人身份（**唯一出口** · 2026-10-09 收口）─────────────────────
+        // ───────────────────── 头人身份（**唯一出口** ·  收口）─────────────────────
 
         /// <summary>
         /// 本院现在还能不能再封一位**贵族**头人（= 三级院 + 贵族栏位未满）。
@@ -328,7 +328,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 切换某位驻留头人的身份（平民 ⇄ 贵族）—— **身份的唯一出口**（2026-10-09 收口）。
+        /// 切换某位驻留头人的身份（平民 ⇄ 贵族）—— **身份的唯一出口**（ 收口）。
         ///
         /// 【为什么要收口】改之前"设/换身份"写在**两处**：驻留那一刻在侍从对话行为里直接
         ///   `info.IsNobleHeadman = _pendingNobleStation`（**无任何校验**），切换那一刻在村庄菜单的私有方法里
@@ -382,7 +382,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 驻留（**带身份**版本）—— 2026-10-09 起**所有入口都用它**。
+        /// 驻留（**带身份**版本）——  起**所有入口都用它**。
         /// ⚠️ 与三参版 `Station` 的唯一区别：把「驻留 + 设身份」做成**一次事务**，
         ///   且**贵族栏位不可行时直接拒绝、不驻留**（避免产生"人进来了、身份却没落上"的中间态）。
         /// </summary>
@@ -407,7 +407,7 @@ namespace MeritMod.Core
 
         /// <summary>召回：把驻留的侍从恢复成普通侍从（回到玩家队伍）。
         /// 反向执行：清头人身份 → 离开定居点 → 加回玩家队伍 → 落库 Follow。
-        /// ⚠️ 侍女也**允许被召回**（维护者 2026-09-27：「玩家也可以把她带在身边，带走的话就取消一切限制，
+        /// ⚠️ 侍女也**允许被召回**（维护者 ：「玩家也可以把她带在身边，带走的话就取消一切限制，
         ///   作为普通侍女侍从」）⇒ 带走之后她不再当值：酒馆 +10% 与酒馆侍女位自动失效（判据都是
         ///   `MeritHallMaidService.IsMaidPostActive`），她也恢复成能带队/能跟随/能改派的普通侍从。
         ///   唯一保留的一条：**那座院全局只出过这一位**（`MaidHeroStringId` 不因召回而清空 ⇒ 不会再招第二个）。
@@ -448,7 +448,7 @@ namespace MeritMod.Core
                 // ⚠️ 必须用**官方 Action**：`MemberRoster.AddToCounts(heroCharacter, 1)` 对英雄
                 //    只加名册计数、**不会建立 PartyBelongedTo 绑定**，会留下"游离英雄"——
                 //    表现为 SquireInfo 说 Follow、但 PartyBelongedTo/StayingInSettlement 都是 null，
-                //    家族界面状态异常、英雄点不动、不可用（2026-09-14 实测踩过）。
+                //    家族界面状态异常、英雄点不动、不可用（ 实测踩过）。
                 if (hero.CharacterObject != null && MobileParty.MainParty != null
                     && MobileParty.MainParty.MemberRoster.GetTroopCount(hero.CharacterObject) > 0)
                 {
@@ -489,7 +489,7 @@ namespace MeritMod.Core
         }
         /// <summary>召回收尾（**内部共用**）：清掉"驻留"标记并落库 Follow。
         /// ⚠️ `Recall`（正门）与 `FinishExternalRecall`（外部路径补做）共用这一处 ⇒ 口径唯一。
-        /// ⚠️ 2026-10-15：身份位 `IsStaffOnly` **必须一并清掉** —— 他回到玩家队伍后就是普通侍从；
+        /// ⚠️ ：身份位 `IsStaffOnly` **必须一并清掉** —— 他回到玩家队伍后就是普通侍从；
         ///   下次再从「选派」进院时由 `Station` 重新落位（占栏位的头人）。
         ///   忘了清会留下"他还是只当岗位的人"的脏身份，下次驻留不进栏位（典型静默错）。</summary>
         private static void ClearStationFlags(SquireInfo info)
@@ -501,7 +501,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 【外部路径召回】的收尾（2026-10-05 维护者报的 bug）：
+        /// 【外部路径召回】的收尾（ 维护者报的 bug）：
         /// 英雄被**我们之外的入口**带回队伍时（原生 `AddHeroToPartyAction.Apply` —— 例如大地图上下文菜单
         /// 的「接受英雄入队」），原生**不会**碰我们的 `SquireInfo` ⇒ 档案里 `StationedHallId` 还挂着、
         /// `PartyModeRaw` 还是 `Stationed`，系统一直以为他还在村里当值（维护者原话："英雄状态没有刷新"）。
@@ -540,7 +540,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 【每日兜底对账】（2026-10-05 维护者要求）：遍历所有侍从档案，凡是"**档案说驻留、人却已经不在
+        /// 【每日兜底对账】（ 维护者要求）：遍历所有侍从档案，凡是"**档案说驻留、人却已经不在
         /// 定居点、而且已经在某支部队里**"的 ⇒ 判定为被外部路径带走了，就地补一次召回收尾。
         /// 为什么要有它：补丁只覆盖走 `AddHeroToPartyAction` 的路径；万一还有别的写法（兵役结算 / 囚禁
         /// 释放之类），这道扫描能兜住，而且**命中必留正面日志**（铁律：长期结论要落进代码并留下痕迹）。

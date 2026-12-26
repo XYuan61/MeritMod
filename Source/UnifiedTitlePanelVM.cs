@@ -78,7 +78,7 @@ namespace MeritMod.UI
                         if (!(string.IsNullOrEmpty(t) || t == def)) continue;
                     }
                     var hero = SafeFindHero(info.HeroStringId);
-                    var rec = SquireArchivePanelVM.ResolveDisplayRecord(info, hero);
+                    var rec = SquireRank.ResolveDisplayRecord(info, hero);
                     if (rec == null) continue;
                     var ch = hero != null && hero.CharacterObject != null ? hero.CharacterObject : GetCharacterObject(rec.TroopId);
                     if (ch == null) continue;

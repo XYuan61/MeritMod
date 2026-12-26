@@ -8,12 +8,12 @@ using TaleWorlds.CampaignSystem.Settlements;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// **我方「非玩家直接控制」的部队一律不消耗粮食**（2026-10-24 晚·八 维护者定案）。
+    /// **我方「非玩家直接控制」的部队一律不消耗粮食**（ 晚·八 维护者定案）。
     ///
     /// 【维护者原话】「我们侍从体系下面的所有部队取消饿晕这个东西，侍从部队也是，
     ///   就是说**非玩家直接控制的部队都不消耗粮食**，来避免原生的笨蛋 ai 导致的打架全饿晕的情况」。
     ///
-    /// 【为什么必须拦】（2026-09-15 实测"驻军会饿伤"的根因，本轮扩大到我方全部部队）
+    /// 【为什么必须拦】（ 实测"驻军会饿伤"的根因，本轮扩大到我方全部部队）
     ///   `DefaultMobilePartyFoodConsumptionModel.DoesPartyConsumeFood` 的排除名单是
     ///   **garrison / caravan / bandit / militia / patrol —— 没有 `IsCustomParty`，也没有我们任何一支部队**
     ///   ⇒ 我们自己造的部队被当普通部队，每天从**自己背包**扣食物
@@ -115,7 +115,7 @@ namespace MeritMod.Core
                     try { if (MeritHallManager.FindHall(home) != null) return true; } catch { }
                     try { if (VassalClanManager.FindEstateByVillage(home.StringId) != null) return true; } catch { }
 
-                    // ⑥ **普通玩家村的驻军**（2026-10-24 晚·九：普通村只有这 50 人驻军，同样免粮）
+                    // ⑥ **普通玩家村的驻军**（ 晚·九：普通村只有这 50 人驻军，同样免粮）
                     try { if (VillageGarrisonService.IsPlainVillageGarrison(mp, home)) return true; } catch { }
 
                     // ⑦ ⭐ **普通玩家村的护民队**同样免粮。

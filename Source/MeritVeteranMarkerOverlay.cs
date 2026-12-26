@@ -10,7 +10,7 @@ namespace MeritMod.Core
     /// <summary>
     /// 【老兵头顶标记层】—— **我们自己建的 Gauntlet 层**，复用原生名牌的 VM 与 prefab。
     ///
-    /// ⚠️⚠️ **为什么必须自建层（2026-09-25 实测，勿回退）**：
+    /// ⚠️⚠️ **为什么必须自建层（ 实测，勿回退）**：
     ///   原生的"个体名牌"系统（`MissionGauntletNameMarkerView`）**只在特定场景被创建** ——
     ///   `SandBoxMissionViews.cs` 里 `CreateMissionNameMarkerUIHandler` 只出现在
     ///   **城镇中心 / 酒馆 / 劫狱 / 村庄 / 退隐 / 城镇商人 / 藏身处伏击 / 跟踪 / 伪装** 这几种任务里，
@@ -86,7 +86,7 @@ namespace MeritMod.Core
                     if (_layer == null) return;
                 }
 
-                // ① **显示时机 = 按住 Alt**（维护者 2026-09-26 第三轮拍板："按 alt 就显示"）
+                // ① **显示时机 = 按住 Alt**（维护者  第三轮拍板："按 alt 就显示"）
                 //    —— 判据与原生 `MissionGauntletNameMarkerView` 完全一致：
                 //    `MissionScreen.SceneLayer.Input.IsGameKeyDown(5)`（游戏键 5 = `ShowIndicators` = 左 Alt）。
                 //    ⚠️ 中间试过两版都被维护者否掉：① 只在 Alt 时显示（第一版，维护者以为"什么都没显示"）
@@ -97,7 +97,7 @@ namespace MeritMod.Core
                 _vm.IsEnabled = alt;
 
                 // ② 绑定表 / 标识开关变了 ⇒ 让原生的 VM 重建标记列表（原生做差集：不再产出的点就地摘掉）
-                // ⭐⭐ 2026-09-30 修（维护者报「局内关掉『显示老兵标识』后场上绿点还在，没变化」）：
+                // ⭐⭐  修（维护者报「局内关掉『显示老兵标识』后场上绿点还在，没变化」）：
                 //    开关**不体现在** `Binder.Version` / `Count` 上 ⇒ 以前关开关**根本不触发重建**，
                 //    已经产出的绿点 target 原封不动留在 `_vm.Targets` 里、按住 Alt 照旧显示。
                 //    ⇒ 把**开关指纹**并进这一处变化探测（**唯一出口** `ComputeDotMask()`）。
@@ -148,7 +148,7 @@ namespace MeritMod.Core
             }
             catch (Exception ex)
             {
-                // ⚠️⚠️ **自愈保险（2026-09-25 崩溃后加）**：标记层的异常大多来自"我们往原生 brush 里注入的样式"
+                // ⚠️⚠️ **自愈保险（ 崩溃后加）**：标记层的异常大多来自"我们往原生 brush 里注入的样式"
                 //    （原生名牌面板每次设 `NameType` 都会 `Brush.Clone()` → 逐样式读写属性）。
                 //    一旦这里出错，就**立刻撤回注入的样式并收起这一层**，下一帧会用原生样式重建 ——
                 //    宁可"没有金边"，也绝不带着半坏的 UI 状态继续跑（实测那条路会 0xC0000005 崩游戏）。
@@ -269,7 +269,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 【是否还要这一层】= 指纹非 0（战斗职位系统总开关开 且 **两个标识开关至少开一个**）
-        /// （2026-09-27 维护者：拆成「显示老兵标识」/「显示职位标识」两个；两个都关才收层，单关一种时层要留着）。
+        /// （ 维护者：拆成「显示老兵标识」/「显示职位标识」两个；两个都关才收层，单关一种时层要留着）。
         /// ⚠️ 正因如此，**单关一种不会收层** ⇒ 那批点必须靠 ② 里的"重建 + 差集"摘掉。
         /// </summary>
         private static bool IsMarkerVisible()

@@ -7,7 +7,7 @@ using TaleWorlds.CampaignSystem.Settlements;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【附庸约束】禁止附庸家族**成为领地接收者**（维护者 2026-10-03 拍板）。
+    /// 【附庸约束】禁止附庸家族**成为领地接收者**（维护者  拍板）。
     ///
     /// 需求原话：「他不参与选举占位，但是可以投票给玩家。就是禁止领地申请」
     ///   ⇒ **保留投票权**（因此**绝不碰** `KingdomDecision.DetermineSupporters`），

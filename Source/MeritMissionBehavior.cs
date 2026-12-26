@@ -18,7 +18,7 @@ namespace MeritMod.Core
     {
         public override MissionBehaviorType BehaviorType => MissionBehaviorType.Logic;
 
-        // ══════════ 2026-10-21 探针：IAgentStateDecider（"老兵命硬"的唯一正规入口）══════════
+        // ══════════  探针：IAgentStateDecider（"老兵命硬"的唯一正规入口）══════════
         private static bool _loggedAgentStateProbe;
 
         // ── 每场统计（实例字段：本 behavior 每场一个）──
@@ -28,7 +28,7 @@ namespace MeritMod.Core
         private int _agentStateHero;       // 其中英雄
         private bool _agentStateSummaryLogged;
 
-        // ── 老兵命硬（P2 · 2026-10-21）本场统计 ──
+        // ── 老兵命硬（P2 · ）本场统计 ──
         private int _plotArmorDecisions;   // 我们插手判了多少次生死（我方、已绑定、够格的兵）
         private int _plotArmorSaves;       // 其中"本来会死、被救下来"的次数
 
@@ -68,7 +68,7 @@ namespace MeritMod.Core
                         deathProbability));
                 }
 
-                // ⭐⭐ 2026-10-21（**全体士兵**的受伤/命硬，见 `SoldierSurvivalRules`）：有修正项就由我们判生死，
+                // ⭐⭐ （**全体士兵**的受伤/命硬，见 `SoldierSurvivalRules`）：有修正项就由我们判生死，
                 //   其余（敌人 / 英雄 / 没绑定 / 受伤 0 且无保护）一律 None 交还原生。
                 //   ⚠️ 必须在返回 None 之前 —— 一旦返回 None 原生就自己掷骰了，没我们的事了。
                 try
@@ -95,7 +95,7 @@ namespace MeritMod.Core
                                     deathProbability,
                                     deathProbability * (1f - protect) * woundPenalty));
 
-                                // 【救回横幅】2026-10-22 维护者：「这个战场横幅加一条救回播报。触发我们的救活的话」
+                                // 【救回横幅】 维护者：「这个战场横幅加一条救回播报。触发我们的救活的话」
                                 // ⚠️ **只在 saved（本来会死、被命硬救下）时弹**：普通打晕本来就不会死，弹了会刷屏。
                                 // ⚠️ 横幅只是氛围 ⇒ 单独 try-catch，任何异常都不许影响生死判定本身的返回值。
                                 try
@@ -224,7 +224,7 @@ namespace MeritMod.Core
         private int _rawProbe = 0;
 
         /// <summary>
-        /// 【武器探针结论 · 2026-10-22 已归档】
+        /// 【武器探针结论 ·  已归档】
         /// 原 `_weaponProbe` 字段与 `OnAgentRemoved` 里的采集代码**已删除**（不该进发布版），
         /// 结论保留在这里，免得后人再摸一遍：
         ///   · ⭐ **25/25 条都能拿到真名**（`affectorAgent.WieldedWeapon.Item.Name`），
@@ -254,7 +254,7 @@ namespace MeritMod.Core
                 base.OnMissionTick(dt);
                 MeritHallPatrolService.TickFormation(dt);
 
-                // ⭐ 2026-10-21（真实记账）：**身份层的驱动放在这里**，不放在战斗职位光环那边。
+                // ⭐ （真实记账）：**身份层的驱动放在这里**，不放在战斗职位光环那边。
                 //   原因：`MeritVeteranBinder` 以前只由光环/名牌两条链驱动，而那两条都受「战斗职位总开关」影响；
                 //   记账是所有人都要的，不该被一个"要不要显示头顶圆点"的开关决定绑不绑人。
                 //   本类始终被注册（`MeritModSubModule:329`），而且 `EnsureBuilt` 自带三重节流（1 秒 / 连续空转即停 / 有兵生成就唤醒）。
@@ -262,13 +262,13 @@ namespace MeritMod.Core
 
                 TickFirstOverWall();   // 先登检测（内部三重节流，非攻城/非攻方一次判死）
                 TickCaptainSampling(); // 队长身份采样（内部 1 秒节流；补救"结算时阵型已拆、抓不到队长"）
-                // ⛔ 2026-10-23 停用：战场喊话（原 `MeritBattleShout.Tick()`）。
+                // ⛔  停用：战场喊话（原 `MeritBattleShout.Tick()`）。
                 //   维护者要求「把队长和职位喊话去掉，放入废弃功能之中」⇒ 整块喊话已抽离到
-                //   `内部归档`，这里不再每帧轮询移动指令。
+                //   `_废弃功能\06_战场喊话_MeritBattleShout.cs`，这里不再每帧轮询移动指令。
                 //   ⚠️ 上一行 `TickCaptainSampling()` **保留** —— 它是**战功结算**用的队长身份采样，不属喊话。
                 FlushIfDirty();        // ⚠️ 实时落盘：判定成立后还会清场数秒，靠它把那段击杀也收进 CurrentBattle
 
-                // ⭐⭐ 2026-10-04 深夜（维护者报「你连对话本身都没关闭」）—— **补第二条"下一帧待办"驱动**。
+                // ⭐⭐  深夜（维护者报「你连对话本身都没关闭」）—— **补第二条"下一帧待办"驱动**。
                 //
                 //   根因：`MeritDeferredAction` 原来只挂 `Campaign.Tick()` 的 Postfix，而
                 //   **`Campaign.Tick` 在 Mission（对话 tableau / 场景）期间根本不跑** ⇒ 队列整个冻结。
@@ -310,13 +310,13 @@ namespace MeritMod.Core
                 // 若此刻还拿不到 MapEvent，则延迟到首次 OnAgentRemoved 时懒建立。
                 EnsureBattleReady();
 
-                // ⭐ 2026-10-21（0.6.0 · 真实记账）：开一本新的逐人账本。
+                // ⭐ （0.6.0 · 真实记账）：开一本新的逐人账本。
                 // ⚠️ 幂等：同一个 Mission 重复调用不清数据（`Begin` 内部判实例）；换了 Mission 才重置。
                 BattleLedger.Begin(Mission.Current, MeritDataManager.GetCurrentDay());
 
-                // ⭐ 2026-10-22【四大战功横幅】：每场清零（弹出条数 / 同文案去重 / 逐人击杀计数）
+                // ⭐ 【四大战功横幅】：每场清零（弹出条数 / 同文案去重 / 逐人击杀计数）
                 MeritBattleNotification.BeginBattle();
-                // ⛔ 2026-10-23 停用：`MeritBattleShout.BeginBattle()`（原清喊话计数/限流/职位已喊表）
+                // ⛔  停用：`MeritBattleShout.BeginBattle()`（原清喊话计数/限流/职位已喊表）
             }
             catch (System.Exception ex)
             {
@@ -333,7 +333,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// Agent 生成（含我方增援 / 分批入场）⇒ 立刻把这个人绑到档案上。
-        /// ⚠️ 2026-10-21（真实记账）：以前只有光环行为在 `OnAgentBuild` 里 `NotifyAgentSpawned()`（唤醒节流的那套），
+        /// ⚠️ （真实记账）：以前只有光环行为在 `OnAgentBuild` 里 `NotifyAgentSpawned()`（唤醒节流的那套），
         ///   现在在**这里**也立刻试绑一次单兵 —— 因为记账要的是"第一刀就认得人"，
         ///   等 1 秒节流的下一次扫描会丢掉开场那几秒的击杀归属（那几刀只能落进估算）。
         /// ⚠️ 全程 try-catch：这是每生成一个 Agent 都会走的热路径。
@@ -372,7 +372,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 【实时落盘】（2026-09-24 新增，勿回退）
+        /// 【实时落盘】（ 新增，勿回退）
         /// ⚠️⚠️ 根因（实测 33 只算到 21）：`OnMissionResultReady` 是**唯一**有效的落盘点，而它在"战斗判定成立的那一刻"
         ///   就打（`Mission.cs:4786-4801`，`CheckMissionEnded` 命中后 `MissionEnded = true`、后续检查直接 return ⇒ 只触发一次），
         ///   之后玩家还要继续清场好几秒；另一个落盘点 `OnBattleEnded` **永远不会被调用**（只挂在撤退/放弃战斗弹窗上）。
@@ -401,7 +401,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 把本场session的击杀/阵亡写入CurrentBattle
         /// 参考ProwessMod FlushSessionKills
-        /// ⚠️ 2026-09-24：`quiet = true` 用于**每帧实时落盘**（`FlushIfDirty`）—— 只搬数据、不打逐条明细，
+        /// ⚠️ ：`quiet = true` 用于**每帧实时落盘**（`FlushIfDirty`）—— 只搬数据、不打逐条明细，
         ///   且**不清 `_processedAgents`**（清了就等于给"同一 Agent 被重复 OnAgentRemoved"重开计数）
         ///   也不跑 `CollectCaptainBattles`（队长身份改由 `TickCaptainSampling` 每秒采样）。
         /// </summary>
@@ -575,7 +575,7 @@ namespace MeritMod.Core
                 // 只认玩家主力里的英雄当队长；独立带队走"领军"线，不在此统计
                 if (GetTrackedPartyKey(cap) != MeritDataManager.PlayerPartyLocation) continue;
                 Hero h = GetHeroFromAgentCached(cap);
-                // ⚠️ 2026-09-24 改：原判据是 `SquireManager.IsSquire`（只认侍从）⇒ **玩家/家族/同伴当队长一律不计**。
+                // ⚠️  改：原判据是 `SquireManager.IsSquire`（只认侍从）⇒ **玩家/家族/同伴当队长一律不计**。
                 //    现在放宽为"英雄功勋追踪范围内的英雄"（玩家/家族/同伴/侍从），与击杀统计同一口径。
                 if (h != null && HeroMeritArchiveService.IsHeroMeritTarget(h) && !string.IsNullOrEmpty(h.StringId))
                 {
@@ -657,7 +657,7 @@ namespace MeritMod.Core
             return null;
         }
 
-        // ══════════ 2026-10-17 需求 1：世界领主"可记账英雄"缓存 ══════════
+        // ══════════  需求 1：世界领主"可记账英雄"缓存 ══════════
 
         /// <summary>
         /// 本场**有英雄功勋档案**的英雄 id 集合（懒建）。用来回答"这个英雄击杀该不该记战功"。
@@ -754,7 +754,7 @@ namespace MeritMod.Core
                         else
                             _sessionDeaths[troopId] = 1;
 
-                        // ⭐ 2026-10-21（真实记账）：**逐人**记下"谁倒下了"。
+                        // ⭐ （真实记账）：**逐人**记下"谁倒下了"。
                         //   `agentState` 就是这名士兵的最终去向（反编译 `BattleAgentLogic.cs:99-125`）：
                         //     `Unconscious` ⇒ `Origin.SetWounded()`（打晕，人还活着）
                         //     `Killed`      ⇒ `Origin.SetKilled()`  （真死）
@@ -772,7 +772,7 @@ namespace MeritMod.Core
                     }
                 }
 
-                // ⭐⭐ 2026-10-21（维护者：「侍从英雄单位也要，这些是统一的」）：
+                // ⭐⭐ （维护者：「侍从英雄单位也要，这些是统一的」）：
                 //   **英雄/侍从的"受伤"也要进同一套账**（WoundCount + 履历）。我们**不改**英雄的生死
                 //   （那由 Hero.IsAlive + SyncPromotedSquires 负责），但"他这一场被打晕了"是事实，必须记。
                 if (affectedAgent != null && affectedAgent.IsHero
@@ -791,13 +791,13 @@ namespace MeritMod.Core
                     catch { }
                 }
 
-                // ⭐⭐ 2026-10-23（维护者报「玩家自己触发没有横幅？」）—— 修一个**从未接线**的分支：
+                // ⭐⭐ （维护者报「玩家自己触发没有横幅？」）—— 修一个**从未接线**的分支：
                 //   下面的士兵段入口有 `!affectorAgent.IsHero`，而玩家 `Mission.Current.MainAgent`
-                //   **本身就是英雄** ⇒ 2026-10-22 深夜加的 `isMainPlayer` 分支写在闸门里面，
+                //   **本身就是英雄** ⇒  深夜加的 `isMainPlayer` 分支写在闸门里面，
                 //   **一次都进不去**（代码写了、注释也说"已加"，但永远走不到）。
                 //   日志实证：19:04—19:07 那一场整场只有 1 条横幅，还是士兵的（`「楚里格·日丹诺夫」…`）。
-                //   ⇒ 这里单独开一条，**只发横幅、绝不碰记账**（玩家没有 VeteranRecord，
-                //      战功账仍只走士兵，⛔ 不能把玩家的击杀混进 `_sessionKills` / `BattleLedger`）。
+                //   ⇒ 这里单独开一条，**只发玩家横幅**；玩家本人的英雄击杀记账统一走下方
+                //      「统计侍从（英雄）击杀」段（玩家 MainAgent 也有英雄功勋档案，不再排除）。
                 if (affectorAgent != null
                     && Mission.Current != null
                     && affectorAgent == Mission.Current.MainAgent
@@ -876,7 +876,7 @@ namespace MeritMod.Core
                             MeritDebug.Log("斩将", string.Format("  {0} 斩杀 {1}", killerTroopId, lordName));
                         }
 
-                        // ⭐ 2026-10-21（真实记账）：击杀者若已绑定到具体档案 ⇒ **当场记到这个人头上**。
+                        // ⭐ （真实记账）：击杀者若已绑定到具体档案 ⇒ **当场记到这个人头上**。
                         //   · 绑定没认出来（开场几秒 / 非主队 / 该兵种还没建档）⇒ 进 `UnassignedKills`，
                         //     结算时并进该兵种的估算余量，**绝不丢账**；
                         //   · `session` 那本"按兵种"的总账照旧写 —— 它是 roster 对平时的总账，不能动。
@@ -886,22 +886,22 @@ namespace MeritMod.Core
                         else
                             BattleLedger.AddUnassignedKill(killerTroopId);
 
-                        // ⭐ 2026-10-22【四大战功横幅】（维护者：「头像+士兵名字+兵种名字+触发XXXX，斩将加敌将名、
+                        // ⭐ 【四大战功横幅】（维护者：「头像+士兵名字+兵种名字+触发XXXX，斩将加敌将名、
                         //   陷阵加杀敌数」）：斩将 / 夺旗 / 陷阵三条都在这里，`killerRec` 已在上面拿到，
                         //   人不认得（开场几秒未绑定）时前缀退回兵种名，横幅照弹。
                         try
                         {
-                            // ⚠️ 2026-10-22 探针实测：`OnAgentRemoved` 也会因**马匹**死亡触发
+                            // ⚠️  探针实测：`OnAgentRemoved` 也会因**马匹**死亡触发
                             //   （日志里出现过「目标=马匹」）⇒ 马匹绝不播报，否则文案会变成"XX 的马被射穿"。
                             if (affectedAgent == null || !affectedAgent.IsMount)
                             {
-                                // 武器短语 + 远近判定（2026-10-22 维护者：「其他战功也得加上武器名」）
+                                // 武器短语 + 远近判定（ 维护者：「其他战功也得加上武器名」）
                                 //   `ResolveWeaponName` 保证非空；`blow.IsMissile` 是**唯一**可靠的远近判据
                                 //   （⛔ 远程时 `blow.WeaponClass` 给的是弹药 `Arrow`）。
                                 string weapon = MeritBattleNotification.ResolveWeaponName(affectorAgent, blow);
                                 bool isRanged = blow.IsMissile;
 
-                                // ⚠️ 2026-10-23：**玩家本人的横幅已移到本方法前面**独立处理（见「玩家横幅」块）。
+                                // ⚠️ ：**玩家本人的横幅已移到本方法前面**独立处理（见「玩家横幅」块）。
                                 //   原来这里有一段 `if (isMainPlayer) {...}`，但它写在 `!affectorAgent.IsHero`
                                 //   这道闸里面 —— 而玩家 MainAgent 就是英雄 ⇒ **一次都进不去**（死分支，已删除）。
                                 string meritLabel = MeritBattleNotification.LabelForSoldier(killerRec, affectorAgent);
@@ -911,8 +911,8 @@ namespace MeritMod.Core
                                     MeritBattleNotification.NotifyBanner(affectorAgent, meritLabel, weapon, isRanged);
                                 MeritBattleNotification.CountKillForBreakFormation(affectorAgent, killerRec, meritLabel, weapon, isRanged);
 
-                                // ⛔ 2026-10-23 停用：战场喊话**整块**（指令喊话 / 职位喊话 / 战功表彰三类）
-                                //   已抽离到 `内部归档`，这里不再触发任何喊话。
+                                // ⛔  停用：战场喊话**整块**（指令喊话 / 职位喊话 / 战功表彰三类）
+                                //   已抽离到 `_废弃功能\06_战场喊话_MeritBattleShout.cs`，这里不再触发任何喊话。
                                 //   ⚠️ 四大战功横幅（上面几行的 `NotifyLordKill` / `NotifyBanner`）**不受影响**，
                                 //      它们是独立功能，照旧正常推送。
                             }
@@ -921,16 +921,17 @@ namespace MeritMod.Core
                     }
                 }
 
-                // 统计侍从（英雄）击杀：玩家方英雄击杀/击晕敌人
+                // 统计侍从（英雄）击杀：玩家方英雄（含玩家本人 MainAgent）击杀/击晕敌人
+                // ⚠️ 玩家 MainAgent 也要进「英雄击杀」账：HeroMeritArchiveService 已给玩家建英雄功勋档案，
+                //    不能再排除（否则玩家自己的击杀永远不进英雄击杀计数）。
+                //    玩家横幅由上方「玩家横幅」块发；下方横幅处按 isMainPlayer 去重。
                 if (affectorAgent != null &&
                     affectorAgent.IsHero &&
                     IsAgentOnPlayerSide(affectorAgent) &&
                     affectedAgent != null &&
-                    !IsAgentOnPlayerSide(affectedAgent) &&
-                    // ⚠️ 2026-10-22：玩家本人已在上面的士兵击杀段走专属分支（`LabelForPlayer`），
-                    //    这里必须排除，否则同一次击杀会弹两条不同文案（`_shownTexts` 按文本去重，挡不住）。
-                    !(Mission.Current != null && affectorAgent == Mission.Current.MainAgent))
+                    !IsAgentOnPlayerSide(affectedAgent))
                 {
+                    bool isMainPlayerKill = Mission.Current != null && affectorAgent == Mission.Current.MainAgent;
                     Hero killerHero = GetHeroFromAgentCached(affectorAgent);
                     if (killerHero != null && HeroMeritArchiveService.IsHeroMeritTarget(killerHero) &&
                         GetTrackedPartyKey(affectorAgent) == MeritDataManager.PlayerPartyLocation)
@@ -963,23 +964,27 @@ namespace MeritMod.Core
                                 MeritDebug.Log("侍从斩将", string.Format("  {0} 斩杀 {1}", killerHero.Name, lordName));
                             }
 
-                            // ⭐ 2026-10-22【四大战功横幅】侍从/英雄版：斩将 + 夺旗。
-                            //   ⚠️ 英雄没有"兵种"，人话前缀只写名字（`「协作者」`）——
+                            // ⭐ 【四大战功横幅】侍从/英雄版：斩将 + 夺旗。
+                            //   ⚠️ 英雄没有"兵种"，人话前缀只写名字（`「维护者」`）——
                             //     硬拼兵种名会把同一个名字重复两遍。
                             //   ⚠️ 英雄**没有陷阵/先登**这两条（结算侧只按士兵档案的 `row.Kills` 判）
                             //     ⇒ 这里也绝不编，保持与账本同口径。
                             try
                             {
-                                string heroLabel = MeritBattleNotification.LabelForHero(
-                                    killerHero.Name != null ? killerHero.Name.ToString() : null);
-                                // 2026-10-22：侍从/英雄也带武器名 + 远近分池
-                                string hWeapon = MeritBattleNotification.ResolveWeaponName(affectorAgent, blow);
-                                bool hRanged = blow.IsMissile;
-                                if (IsBannerBearer(affectedAgent))
-                                    MeritBattleNotification.NotifyBanner(affectorAgent, heroLabel, hWeapon, hRanged);
-                                if (affectedAgent.IsHero && affectedAgent.Character != null)
-                                    MeritBattleNotification.NotifyLordKill(affectorAgent, heroLabel,
-                                        affectedAgent.Character.Name?.ToString() ?? "未知敌将", hWeapon, hRanged);
+                                // 玩家本人的斩将/夺旗横幅已由上方玩家块发过 ⇒ 这里只给非玩家英雄发，避免重复。
+                                if (!isMainPlayerKill)
+                                {
+                                    string heroLabel = MeritBattleNotification.LabelForHero(
+                                        killerHero.Name != null ? killerHero.Name.ToString() : null);
+                                    // ：侍从/英雄也带武器名 + 远近分池
+                                    string hWeapon = MeritBattleNotification.ResolveWeaponName(affectorAgent, blow);
+                                    bool hRanged = blow.IsMissile;
+                                    if (IsBannerBearer(affectedAgent))
+                                        MeritBattleNotification.NotifyBanner(affectorAgent, heroLabel, hWeapon, hRanged);
+                                    if (affectedAgent.IsHero && affectedAgent.Character != null)
+                                        MeritBattleNotification.NotifyLordKill(affectorAgent, heroLabel,
+                                            affectedAgent.Character.Name?.ToString() ?? "未知敌将", hWeapon, hRanged);
+                                }
                             }
                             catch { }
                         }
@@ -998,7 +1003,7 @@ namespace MeritMod.Core
                             && GetTrackedPartyKey(capAgent) == MeritDataManager.PlayerPartyLocation)
                         {
                             Hero capHero = GetHeroFromAgentCached(capAgent);
-                            // ⚠️ 2026-09-24 改：原判据是 `SquireManager.IsSquire`（只认侍从）⇒ **玩家/家族/同伴当队长的小队击杀全丢**。
+                            // ⚠️  改：原判据是 `SquireManager.IsSquire`（只认侍从）⇒ **玩家/家族/同伴当队长的小队击杀全丢**。
                             //    放宽为"英雄功勋追踪范围内的英雄"，与击杀统计、队长身份采样三处口径一致。
                             if (capHero != null && HeroMeritArchiveService.IsHeroMeritTarget(capHero) && !string.IsNullOrEmpty(capHero.StringId))
                             {
@@ -1060,7 +1065,7 @@ namespace MeritMod.Core
                     }
                 }
 
-                // ⭐⭐ 2026-10-17 需求 1：**全部领主纳入战功机制** —— 双向记录（补第 ③ 类人）
+                // ⭐⭐  需求 1：**全部领主纳入战功机制** —— 双向记录（补第 ③ 类人）
                 //   段 A（玩家主队英雄）与段 B（家族带队侍从）已覆盖两类，这里补：
                 //     · 我方/盟友军中**非玩家主队**的英雄（附庸领主、随军团出战的家族领主）；
                 //     · **敌方英雄**击杀我方/盟友（对方领主的战功同样要涨，世界战功榜才有意义）。
@@ -1234,7 +1239,7 @@ namespace MeritMod.Core
                     _firstOverWallRecorded = true;
                     MeritDebug.Log("先登", string.Format("本场先登：{0}（我方第一个进入城内）", troopId));
 
-                    // ⭐ 2026-10-22【四大战功横幅】先登：认到"是谁"时立刻弹一条（本场最多 1 次，天然不刷屏）
+                    // ⭐ 【四大战功横幅】先登：认到"是谁"时立刻弹一条（本场最多 1 次，天然不刷屏）
                     try
                     {
                         VeteranRecord wallRec;

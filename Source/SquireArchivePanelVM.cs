@@ -137,27 +137,8 @@ namespace MeritMod.UI
         }
 
         /// <summary>
-        /// 【战斗职位】按钮（2026-10-05 维护者要求：拆成两个独立入口）。
-        /// ⚠️ 只管**战斗职位**（`MeritCombatRoleKind`：9 种、有战场效果、占「2 × 家族等级」名额）；
-        ///    称呼那条线走旁边的「头衔」按钮（`MeritTitleNameUI`）—— 两者**完全分开**。
-        /// ⚠️ 侍从传 `allowPromoted: true`（侍从本身就是 `IsPromoted`，不能拿它当阻挡判据）。
-        /// </summary>
-        public void ExecuteChangeCombatRole()
-        {
-            try
-            {
-                VeteranRecord r = _selectedSquire != null ? _selectedSquire.Record : null;
-                if (r == null)
-                {
-                    InformationManager.DisplayMessage(new InformationMessage("先选一位侍从"));
-                    return;
-                }
-                MeritCombatRolePickerUI.Show(r, true, Refresh);
-            }
-            catch (System.Exception ex) { MeritModSubModule.LogError("侍从档案：战斗职位入口异常", ex); }
-        }        /// <summary>
-        /// 【修改头衔】按钮（2026-10-05 维护者要求：要一个和「服役记录（查看履历）」一样的按钮）。
-        /// ⚠️ 2026-10-05 改版：原来我在右列放的是"头衔下拉"，维护者指出要的是**按钮** ⇒ 下拉已撤，
+        /// 【修改头衔】按钮（维护者要求：要一个和「服役记录（查看履历）」一样的按钮）。
+        /// ⚠️ 改版：原来我在右列放的是"头衔下拉"，维护者指出要的是**按钮** ⇒ 下拉已撤，
         ///    改走 `MeritCombatRolePickerUI`（与士兵功勋面板**共用同一份**弹窗，口径唯一）。
         /// ⚠️ 侍从传 `allowPromoted: true`（侍从本身就是 `IsPromoted`，不能拿它当阻挡判据）。
         /// ⚠️ 失败绝不静默：被拒原因在 `MeritCombatRolePickerUI` 里写日志；按维护者要求**不弹屏幕通知**。
@@ -326,7 +307,7 @@ namespace MeritMod.UI
             else if (!hero.IsAlive) state = "已阵亡";
             else state = string.Format("等级 {0}", hero.CharacterObject != null ? hero.CharacterObject.Level : 0);
 
-            // ⭐ 侍女（荣军院职位）：她没有"入伍/服役"这回事（维护者 2026-09-27：「只有介绍」）
+            // ⭐ 侍女（荣军院职位）：她没有"入伍/服役"这回事（维护者 ：「只有介绍」）
             //   ⇒ 兵种那几行换成"侍女职位"，服役天数整行不显示。
             bool isHallMaid = false;
             try { isHallMaid = hero != null && MeritHallMaidService.IsHallMaid(hero); } catch { }

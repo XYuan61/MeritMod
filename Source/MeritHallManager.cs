@@ -134,7 +134,7 @@ namespace MeritMod.Core
             {
                 int n = Halls != null ? Halls.Count : 0;
                 Halls = new List<MeritHallRecord>();
-                PendingMoveSourceId = null;                         // 2026-09-22：待搬迁源也必须清（原先漏了）
+                PendingMoveSourceId = null;                         // ：待搬迁源也必须清（原先漏了）
                 MeritHallLoyaltyService.Clear();                    // 忠诚度缓存同理（静态字段不随战役重置）
                 if (n > 0)
                     MeritDebug.Log("荣军院", string.Format("[新战役] 已清空残留的荣军院 {0} 座（防跨战役串档）", n));
@@ -179,7 +179,7 @@ namespace MeritMod.Core
         }
 
         // ───────────────────────── 模块 D：升级体系 ─────────────────────────
-        // 口径（维护者 2026-09-15 拍板）：改造 10天·1w ＋ 升2级 20天·5w ＋ 升3级 30天·20w。
+        // 口径（维护者  拍板）：改造 10天·1w ＋ 升2级 20天·5w ＋ 升3级 30天·20w。
         // ⚠️ 本批只做「升级」（1→2、2→3）；**改造当前仍免费**（1w/10天 那条暂未启用）。
         // ⚠️ 物资消耗（原木/铁矿石等，按文化特产浮动）待物品 ID 实查后再接，接口位留在 CanUpgrade 里。
 
@@ -194,7 +194,7 @@ namespace MeritMod.Core
             return 15;
         }
 
-        /// <summary>升到目标等级所需金钱：1→2 = 10w，2→3 = 40w（2026-09-15 维护者要求翻倍）</summary>
+        /// <summary>升到目标等级所需金钱：1→2 = 10w，2→3 = 40w（ 维护者要求翻倍）</summary>
         public static int GetUpgradeGold(int targetLevel)
         {
             return targetLevel <= 2 ? 100000 : 400000;
@@ -208,10 +208,10 @@ namespace MeritMod.Core
 
         // ───────────────────────── 模块 B：生产系统 ─────────────────────────
 
-        /// <summary>各等级的贵族栏位数：一级/二级 0 个，三级 3 个（维护者 2026-09-15 定）</summary>
+        /// <summary>各等级的贵族栏位数：一级/二级 0 个，三级 3 个（维护者  定）</summary>
         public static int GetNobleSlots(int level)
         {
-            // 2026-09-16 维护者定案：贵族栏位**每级一个**（原为「三级才有 3 个」）。
+            //  维护者定案：贵族栏位**每级一个**（原为「三级才有 3 个」）。
             // 影响面：只有「调整头人身份」用它校验栏位是否已满，改完自动生效；
             // 老存档里 1-2 级本来就不可能有贵族头人 ⇒ 无兼容问题。
             if (level <= 0) return 0;
@@ -222,7 +222,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 该荣军院的**驻留头人**（走 SquireManager，不依赖 SquireIds 是否被维护）。
         ///
-        /// <para>⚠️ 2026-10-15 维护者定案**彻底解耦**：本方法现在只返回**占头人栏位**的驻留者
+        /// <para>⚠️  维护者定案**彻底解耦**：本方法现在只返回**占头人栏位**的驻留者
         /// （判据 = `MeritHallStationService.HasHeadmanSlot`）。只当酒馆岗位的人（侍女等）
         /// **不占头人栏位**，因此不在这份列表里 —— 解耦前这里靠 `IsActiveMaid` 特判侍女，
         /// 现在换成通用的身份判据，不再认人。</para>
@@ -277,7 +277,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>平民头人数（= 该荣军院的生产增益来源，每人 +10%）
-        /// ⚠️ 2026-10-15 解耦后：**只当岗位**的驻留者不是头人 ⇒ 由 `GetStationedHeadmen`
+        /// ⚠️  解耦后：**只当岗位**的驻留者不是头人 ⇒ 由 `GetStationedHeadmen`
         /// 按 `HasHeadmanSlot` 统一排除，这里不用再判（也不再认侍女这个身份）。</summary>
         public static int CountCommonerHeadmen(Settlement s)
         {
@@ -319,7 +319,7 @@ namespace MeritMod.Core
         /// TODO（模块C）：平民头人每人 +10% 产量 —— 接口位在 amount 的计算处。
         /// </summary>
         /// <summary>
-        /// 【产出分流 · **交给村民售卖版**】（2026-09-25 维护者拍板，替换上一轮的"直接变现"）
+        /// 【产出分流 · **交给村民售卖版**】（ 维护者拍板，替换上一轮的"直接变现"）
         ///
         /// 【为什么改】维护者要求"把直接给钱的机制去掉"，改成**按比例把产出交给村民、让村民自己去卖**。
         ///   上一轮之所以放弃这条路，是**旧实现的封顶线踩错了**：旧版按 `村庄库房容量 × 0.9` 封顶，
@@ -336,9 +336,9 @@ namespace MeritMod.Core
         ///
         /// ⚠️ **绝不派发 `OnItemProduced`**：本项目 `MeritHallVillageOutputCopy` 正在监听那个事件
         ///    （收到就往 `Stash` 复制一份）⇒ 派发等于自我复制。这里只 `AddToCounts`，不碰事件。
-        /// ⚠️ **不给库房设上限**（2026-09-25 维护者定案：有多少投多少）。代价知情并接受：库房长期超
+        /// ⚠️ **不给库房设上限**（ 维护者定案：有多少投多少）。代价知情并接受：库房长期超
         ///    `容量 × 1.5` 时原生村庄**自己的产出**会停摆（`VillageGoodProductionCampaignBehavior.cs:149`）。
-        /// ⚠️ **不再有口粮保护**（驻军不吃粮 ⇒ 食物类产出照常按比例交给村民；旧逻辑已退役到 `内部归档`）。
+        /// ⚠️ **不再有口粮保护**（驻军不吃粮 ⇒ 食物类产出照常按比例交给村民；旧逻辑已退役到 `_废弃功能\10_荣军院驻军粮草_已停用.cs`）。
         /// </summary>
         /// <param name="marketTotal">输出：本次投进村庄库房（交给村民）的件数</param>
         /// <param name="stashTotal">输出：进荣军院贮藏处的件数</param>
@@ -388,7 +388,7 @@ namespace MeritMod.Core
 
             // ④ 可投总量与"要交给村民"的件数
             //    ⚠️ 绝不能"逐项算 amount×share/100" —— 小数量会被向下取整吃光：
-            //       比例 10%、产出 hardwood×6 + jewelry×2 + wine×3 ⇒ 各项 0.6/0.2/0.3 ⇒ **全 0**（2026-09-17 实测）。
+            //       比例 10%、产出 hardwood×6 + jewelry×2 + wine×3 ⇒ 各项 0.6/0.2/0.3 ⇒ **全 0**（ 实测）。
             int marketableTotal = total;
             int toMarket = (share > 0 && marketableTotal > 0) ? marketableTotal * share / 100 : 0;
 
@@ -732,7 +732,7 @@ namespace MeritMod.Core
                 return false;
             }
 
-            // ⚠️ 物资消耗已取消（2026-09-15 维护者拍板）：扩建只看**钱 + 等待天数**。
+            // ⚠️ 物资消耗已取消（ 维护者拍板）：扩建只看**钱 + 等待天数**。
             //    `GetUpgradeMaterials` / `CheckMaterials` / `ConsumeMaterials` 三个方法保留在文件里
             //    备将来复用，但**不再参与任何流程**。
             return true;
@@ -760,12 +760,12 @@ namespace MeritMod.Core
                 TaleWorlds.CampaignSystem.Actions.GiveGoldAction.ApplyBetweenCharacters(
                     Hero.MainHero, null, gold, true);
 
-                // 物资消耗已取消（2026-09-15 维护者拍板）
+                // 物资消耗已取消（ 维护者拍板）
 
                 rec.Level = target;
                 rec.LastUpgradeDay = MeritDataManager.GetCurrentDay();
 
-                // ⚠️ 2026-10-19：这行原来走 `MeritDebug.Log`（受 MCM「调试日志总开关」门控 ⇒ 真机默认看不到），
+                // ⚠️ ：这行原来走 `MeritDebug.Log`（受 MCM「调试日志总开关」门控 ⇒ 真机默认看不到），
                 //    维护者报崩溃时**完全无法判断升级到底成没成功**。⇒ 升级是"玩家可见的状态变化"，
                 //    必须走不受门控的 `LogInfo`，并带上判定用的实际值（钱 / 旧→新等级 / 栏位）。
                 MeritModSubModule.LogInfo(string.Format(
@@ -790,7 +790,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 该村是不是附庸家族的**骑士领**（是则返回骑士领记录，否则 null）。
-        /// ⭐ 2026-10-03 维护者拍板：**骑士领与荣军院是同一种建筑、互斥、不能共存**
+        /// ⭐  维护者拍板：**骑士领与荣军院是同一种建筑、互斥、不能共存**
         ///   ⇒ 本方法是**荣军院侧**判断"这个村被骑士领占了"的**唯一出口**（`CanConvert` 与 `MoveHall` 共用）。
         /// ⚠️ 反向判据在 `VassalClanService.CanEnfeoffVillage`（那边查 `IsMeritHall`）—— 两处互为对方的检查，
         ///   别在任何一边再写第三份判据（同一概念多处判据 = 口径分裂，跨项目铁律）。
@@ -813,7 +813,7 @@ namespace MeritMod.Core
             if (!s.IsVillage) { reason = "只有村庄可以改造为荣军院"; return false; }
             if (IsMeritHall(s)) { reason = "这里已经是荣军院了"; return false; }
 
-            // ⭐ 2026-10-03 维护者：骑士领与荣军院不能共存 ⇒ 已有骑士领的村庄**不给改造**
+            // ⭐  维护者：骑士领与荣军院不能共存 ⇒ 已有骑士领的村庄**不给改造**
             //    （村庄菜单据此**置灰**那一项、并把本句当悬浮说明 ⇒ 玩家能知道为什么点不动，而不是莫名消失）
             KnightEstateRecord knightEstate = GetKnightEstateAt(s);
             if (knightEstate != null)
@@ -827,7 +827,7 @@ namespace MeritMod.Core
             if (playerClan == null) { reason = "玩家家族无效"; return false; }
 
             // ⚠️ 必须比较【家族】而不是【派系】：MapFaction 是王国级，同王国的友方封臣也会相等。
-            // ⭐ 2026-10-24【村庄归附】：归属判据**统一走唯一出口**（原生归玩家家族 **或** 已归附玩家）。
+            // ⭐ 【村庄归附】：归属判据**统一走唯一出口**（原生归玩家家族 **或** 已归附玩家）。
             //   ⚠️ 四处归属门必须一起调（CanConvert / MoveHall / SyncDisplayNames / PurgeOrphan），
             //      少改一处就会出现"改造能点、读档又被自愈删掉"的半死状态。
             if (!VillageAllegianceManager.IsPlayerControlledVillage(s))
@@ -970,7 +970,7 @@ namespace MeritMod.Core
                 return false;
             }
 
-            // ⚠️⚠️ 2026-09-22：**名字一清掉就立刻摘记录**（原来放在方法最后）。
+            // ⚠️⚠️ ：**名字一清掉就立刻摘记录**（原来放在方法最后）。
             //   否则中途任何一步抛异常（`Halls.Remove` 走不到）⇒ 记录留在静态表里、村庄却已恢复原名
             //   ⇒ `IsMeritHall` 仍为 true ⇒ 普通村庄被判成荣军院、村庄菜单被写成荣军院菜单、
             //   `SyncDisplayNames` 还会把荣军院名字写回这个村的 `Party.CustomName`（维护者报的现象）。
@@ -1002,7 +1002,7 @@ namespace MeritMod.Core
             }
             catch (Exception mex) { MeritDebug.Log("荣军院", "撤销：召回侍女异常: " + mex.Message); }
 
-            // ⚠️ 先回收**外派在村民队伍里**的护民队兵（2026-09-18 修，与搬迁同一个坑）：
+            // ⚠️ 先回收**外派在村民队伍里**的护民队兵（ 修，与搬迁同一个坑）：
             //   不先收回来就拆护民队的话，那些人会留在村民队伍里、而外派登记被当"悬空"销账
             //   ⇒ 档案销了、人还在（数据不一致）。先收回护民队，随后 `RemoveEscort` 会把他们一并解散 ——
             //   这符合「撤销是彻底收回」的语义。
@@ -1024,7 +1024,7 @@ namespace MeritMod.Core
                     "撤销荣军院 {0}：拆除驻军异常（记录已摘除；请人工确认村里是否还留着驻军部队）", s.StringId), gex);
             }
 
-            // 2026-09-16：巡逻队同理 —— 荣军院没了，它作为"驻扎在村里的部队"也一并解散。
+            // ：巡逻队同理 —— 荣军院没了，它作为"驻扎在村里的部队"也一并解散。
             // ⚠️ 必须先拆外派登记（`MeritHallEscortDispatchBehavior`），否则村民队伍里那些兵的
             //    登记会悬空；该行为自己会在每日巡检里清理失效村庄的登记。
             try { MeritHallEscortService.RemoveEscort(s, "荣军院离开该村庄"); }
@@ -1103,7 +1103,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 第二段：完成搬迁。**把荣军院的一切都搬过去**（2026-09-18 维护者要求「全部搬迁」）。
+        /// 第二段：完成搬迁。**把荣军院的一切都搬过去**（ 维护者要求「全部搬迁」）。
         ///
         /// 【要搬的东西 —— 完整清单】
         ///   ① 数据层（`MeritHallRecord`）：名称 / 等级 / 驻留名单 / 建造日 / **已建产业** / **最近升级日**
@@ -1126,11 +1126,11 @@ namespace MeritMod.Core
             MeritHallRecord old = FindHall(from);
             if (old == null) { reason = "源村庄不是荣军院"; return false; }
             if (!to.IsVillage) { reason = "只能迁入村庄"; return false; }
-            // ⭐ 2026-10-24：与 CanConvert 同一个出口（归附村也可以迁入）
+            // ⭐ ：与 CanConvert 同一个出口（归附村也可以迁入）
             if (!VillageAllegianceManager.IsPlayerControlledVillage(to)) { reason = "只能迁入你自己的村庄，或已归附你的村庄"; return false; }
             if (FindHall(to) != null) { reason = "目标已经是荣军院"; return false; }
 
-            // ⭐ 2026-10-03 维护者：骑士领与荣军院互斥 ⇒ **搬迁目标村也不能是骑士领**
+            // ⭐  维护者：骑士领与荣军院互斥 ⇒ **搬迁目标村也不能是骑士领**
             //    （`MoveHall` 不走 `CanConvert` ⇒ 这条必须单独补；判据仍走同一个唯一出口 `GetKnightEstateAt`）
             KnightEstateRecord targetEstate = GetKnightEstateAt(to);
             if (targetEstate != null)
@@ -1451,7 +1451,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 读档后把 `CustomName` 与记录对齐。
         ///
-        /// ⚠️⚠️ 2026-09-22 加固（维护者报「**荣军院名称文本仍旧会覆盖普通村庄**」）：
+        /// ⚠️⚠️  加固（维护者报「**荣军院名称文本仍旧会覆盖普通村庄**」）：
         ///   原实现**无条件**把记录的 `DisplayName` 写到那个据点上，而且 `DisplayName` 为空时
         ///   还回退成**字面量「荣军院」**；只要记录本身失效（据点已不是村庄 / 已易主 / 是上一场战役的残留），
         ///   就会把荣军院的名字**真的写到一座普通村庄的 `Party.CustomName` 上**（而 `Settlement.Name`
@@ -1486,7 +1486,7 @@ namespace MeritMod.Core
                     // ② 已易主（不再是玩家家族的村）⇒ 同样失效
                     try
                     {
-                        // ⭐ 2026-10-24：走唯一出口 —— 归附村也算"还属于玩家"，
+                        // ⭐ ：走唯一出口 —— 归附村也算"还属于玩家"，
                         //   ⛔ 否则原生 owner 没变（归附不动原生归属）就会被这条自愈把记录删掉。
                         if (!VillageAllegianceManager.IsPlayerControlledVillage(s))
                         {
@@ -1542,7 +1542,7 @@ namespace MeritMod.Core
                 foreach (Settlement s in Settlement.All)
                 {
                     if (s == null || s.Party == null || !s.IsVillage) continue;
-                    // ⭐ 2026-10-24：唯一出口（归附村的残留名也要能被清理）
+                    // ⭐ ：唯一出口（归附村的残留名也要能被清理）
                     try { if (!VillageAllegianceManager.IsPlayerControlledVillage(s)) continue; } catch { continue; }
                     if (s.Party.CustomName == null) continue;      // 没名字 ⇒ 无需清理
                     if (IsMeritHall(s)) continue;                  // 有记录 ⇒ 是正常荣军院，不动
@@ -1629,7 +1629,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 设/清 `PartyBase.CustomName`。
         ///
-        /// ⚠️ 2026-09-22：优先走**原生公开入口** `PartyBase.SetCustomName(TextObject)`
+        /// ⚠️ ：优先走**原生公开入口** `PartyBase.SetCustomName(TextObject)`
         /// （v1.3.15 与 v1.4 签名完全一致，`PartyBase.cs:584-592`）—— 它除了赋值，还会
         /// `CustomName.SetSettlementProperties(Settlement)` + `SetVisualAsDirty()`，是地图侧正规的脏标记通道；
         /// 我们原来只用反射写属性 setter（`{ get; private set; }`），漏掉了这两步，只能靠 `NotifyMapRefresh`
@@ -1687,7 +1687,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 现在能不能动**游戏菜单**（`MenuContext.Refresh` / `ExitToLast` / `ActivateGameMenu`）。
         ///
-        /// ⚠️⚠️ 2026-10-19 真机崩溃（pid=26544）的根因就是这里缺了门控：
+        /// ⚠️⚠️  真机崩溃（pid=26544）的根因就是这里缺了门控：
         ///   在**部队界面**里开军务台 → 领地面板 → 点「扩建荣军院」，
         ///   而当时的 `NotifyMapRefresh` **无条件**执行 `ExitToLast() + ActivateGameMenu("village")`
         ///   ⇒ 真机日志在部队界面开着的时候出现了 `[GAME MENU] village`
@@ -1696,7 +1696,7 @@ namespace MeritMod.Core
         ///   ⇒ 10 秒后关部队界面（`GameStateManager.PopState`）时菜单子系统带着这个被换过的上下文重入
         ///   ⇒ `NullReferenceException` 抛穿 `PartyScreenHelper.ClosePartyPresentation`（所以本轮日志里
         ///     `ClosePartyPresentation Prefix` 有、`Postfix` 没有）→ 抛穿 `PartyVM.ExecuteDone` 的反射调用
-        ///   ⇒ 游戏直接崩（`crashes\2026-10-19_10.54.40\dump.dmp`，1.03 GB）。
+        ///   ⇒ 游戏直接崩（`crashes\_10.54.40\dump.dmp`，1.03 GB）。
         ///
         /// ⭐ 判据（唯一出口，别再在别处写第二份）：**最上层 GameState 必须是地图**，且**当前确实停在某个菜单**。
         ///   部队界面（`PartyState`）/ 家族界面（`ClanState`）/ 对话与任务场景（`MissionState`）压在上面时
@@ -1726,7 +1726,7 @@ namespace MeritMod.Core
                 return false;       // 玩家在地图上自由走动，没有菜单可刷
             }
 
-            // ⭐⭐ 2026-10-19 第二道判据（真机日志挖出来的）：
+            // ⭐⭐  第二道判据（真机日志挖出来的）：
             //   我们自己的 `Modules\MeritMod\logs\MeritMod.log`（调试级）里，那两次重进菜单时的菜单体检行是
             //     `[菜单体检:预初始化·改前] 村庄=(null) isHall=?`
             //   —— 也就是说**菜单 init 跑起来了，但 `Settlement.CurrentSettlement` 是 null**
@@ -1762,7 +1762,7 @@ namespace MeritMod.Core
                 if (Campaign.Current != null && Campaign.Current.VisualTrackerManager != null)
                     Campaign.Current.VisualTrackerManager.SetDirty();
 
-                // ⭐ 2026-10-19：③④（动菜单）**必须先过门控** —— 有部队界面/我方面板/对话压在上面时
+                // ⭐ ：③④（动菜单）**必须先过门控** —— 有部队界面/我方面板/对话压在上面时
                 //    只做 ①②（显示层刷新），绝不碰菜单。判据与事故经过见 CanTouchGameMenuNow 的注释。
                 string where;
                 if (!CanTouchGameMenuNow(out where))
@@ -1798,7 +1798,7 @@ namespace MeritMod.Core
                     MeritModSubModule.LogInfo("[荣军院] 菜单退出重进失败（已忽略，退化为仅 Refresh）: " + ex2.Message);
                 }
 
-                // ⚠️ 横幅**不许说假话**（`内部资料` §一 第 10 条）：重进失败时就不能写"已刷新村庄菜单"。
+                // ⚠️ 横幅**不许说假话**（`..\内部开发规范` §一 第 10 条）：重进失败时就不能写"已刷新村庄菜单"。
                 MeritModSubModule.LogInfo(reentered
                     ? string.Format("[荣军院] 已刷新地图名牌 + 村庄菜单（{0}；最上层界面={1}）",
                         s != null ? s.StringId : "?", where)

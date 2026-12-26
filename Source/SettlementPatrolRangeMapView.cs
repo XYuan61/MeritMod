@@ -12,9 +12,9 @@ namespace MeritMod
     /// <summary>
     /// 大地图**王国区域划分**：王国边界使用双线 + Voronoi 纯色填色（MCM「大地图显示区域划分」总开关）。
     ///
-    /// ⚠️ **2026-10-25（维护者授权）删除**：原来还有一层「鼠标悬停地面 ⇒ 高亮最近定居点的 Voronoi 区域」，
-    ///   自 2026-10-14 起**在游戏里根本没显示出来**、一直是无调用者的死代码。
-    ///   已整块搬进 `内部归档`（逐字留档，含恢复步骤），
+    /// ⚠️ **（维护者授权）删除**：原来还有一层「鼠标悬停地面 ⇒ 高亮最近定居点的 Voronoi 区域」，
+    ///   自  起**在游戏里根本没显示出来**、一直是无调用者的死代码。
+    ///   已整块搬进 `_废弃功能\07_地图悬停高亮_UpdateHover.cs`（逐字留档，含恢复步骤），
     ///   本类现在**只剩边界与填色**。
     /// </summary>
     public sealed class SettlementPatrolRangeMapView : MapView
@@ -43,9 +43,9 @@ namespace MeritMod
         private readonly List<GameEntity> _fillEntities = new List<GameEntity>();
         private readonly List<BoundarySegment> _boundarySegments = new List<BoundarySegment>();
 
-        // ⭐ 2026-10-15 维护者定案：填色**高度与透明度改为代码常量**（原两个 MCM 滑块已删除 ——
+        // ⭐  维护者定案：填色**高度与透明度改为代码常量**（原两个 MCM 滑块已删除 ——
         //   它们改了必须重启才生效，"没有便捷性"）。要调数值直接改这两个常量。
-        /// <summary>第三阶段王国填色相对地面的高度（维护者 2026-10-15 定：5）</summary>
+        /// <summary>第三阶段王国填色相对地面的高度（维护者  定：5）</summary>
         public const float FillHeight = 5f;
 
         /// <summary>第三阶段王国填色透明度（1 = 不透明纯色块）</summary>
@@ -87,7 +87,7 @@ namespace MeritMod
 
         protected override void CreateLayout() { }
 
-        /// <summary>本帧是否允许显示区域划分（维护者 2026-10-15：MCM 那一项改成**整个视图的总开关**）</summary>
+        /// <summary>本帧是否允许显示区域划分（维护者 ：MCM 那一项改成**整个视图的总开关**）</summary>
         private static bool MasterSwitchOn
         {
             get

@@ -6,7 +6,7 @@ using System.Text;
 namespace MeritMod
 {
     /// <summary>
-    /// 【原生崩溃取证】（⭐ 2026-10-19 新建，维护者要求「不靠游戏自己的报错」）
+    /// 【原生崩溃取证】（⭐  新建，维护者要求「不靠游戏自己的报错」）
     ///
     /// 【要解决什么】
     ///   `AppDomain.UnhandledException` **只能收到托管异常**；原生（C++/引擎）崩溃它一律收不到。
@@ -35,7 +35,7 @@ namespace MeritMod
     /// 【与反作弊】用的是 **Win32 常规 API**（`SetUnhandledExceptionFilter`），不是注入、不是 VEH 钩子链。
     ///   ⚠️ 但仍属"未验证"：如果玩家环境开了未知的防篡改，本类可被常量 `Enabled = false` 一键关掉。
     ///
-    /// 【⭐⭐ 全工作区统一口径（2026-10-19 维护者定案）：**每个 mod 都装、各写自己的一份**】
+    /// 【⭐⭐ 全工作区统一口径（ 维护者定案）：**每个 mod 都装、各写自己的一份**】
     ///   · `SetUnhandledExceptionFilter` 是**全局单槽位** ⇒ 各 mod 依次安装后自动形成**转发链**：
     ///     引擎 CrashDumper → 最后装的 mod → … → 第一个装的 mod → 引擎原 filter。
     ///     ⚠️ 所以**任何一环都不许独占**（绝不 return 1），否则后面的（含引擎）都收不到。
@@ -55,7 +55,7 @@ namespace MeritMod
         /// <summary>日志前缀（搜 `[原生崩溃]`）</summary>
         public const string LogTag = "原生崩溃";
 
-        /// <summary>`native_crash.log` 保留几次运行（含当前。⭐ 2026-10-19：原来无限累积）</summary>
+        /// <summary>`native_crash.log` 保留几次运行（含当前。⭐ ：原来无限累积）</summary>
         public const int NativeLogKeepSessions = 3;
 
         /// <summary>
@@ -84,7 +84,7 @@ namespace MeritMod
 
         private const uint MiniDumpNormal = 0x00000000;
 
-        // ⭐⭐ 2026-10-19 修：**整段不再用 `System.Diagnostics.Process`**。
+        // ⭐⭐  修：**整段不再用 `System.Diagnostics.Process`**。
         //   起因（玩家真机 6/6 次崩溃，pid=3160 等）：`native_crash.log` 里
         //     `模块+偏移 : 0x2`，同时 `crash_seen.txt` 里 `ArgumentException | at System.Diagnostics.Process.GetProcessById`
         //   出现 6 次、时间戳与每次崩溃**同一秒** ⇒ 崩溃时刻 `Process.GetCurrentProcess()` 这条路在玩家机器上**直接抛异常**
@@ -135,7 +135,7 @@ namespace MeritMod
                 try { if (!Directory.Exists(_dumpDir)) Directory.CreateDirectory(_dumpDir); } catch { }
                 _textLogPath = Path.Combine(_dumpDir, "native_crash.log");
 
-                // ⭐ 2026-10-19：**轮转**（原来每次启动追加一行安装横幅 ⇒ 跨运行无上限累积）。
+                // ⭐ ：**轮转**（原来每次启动追加一行安装横幅 ⇒ 跨运行无上限累积）。
                 //   保留最近 3 次运行，与 `MeritModCrashDiag` 同一套实现（复用它的 RotateLogFile，避免两套分叉）。
                 try { MeritModCrashDiag.RotateLogFile(_textLogPath, NativeLogKeepSessions); } catch { }
 
@@ -227,7 +227,7 @@ namespace MeritMod
                         IntPtr recPtr = Marshal.ReadIntPtr(exceptionPointers, 0);
                         if (recPtr != IntPtr.Zero)
                         {
-                            // ⚠️⚠️ 2026-10-19 修正（我们自己的取证读错了字段，玩家 6/6 次日志可证）：
+                            // ⚠️⚠️  修正（我们自己的取证读错了字段，玩家 6/6 次日志可证）：
                             //   EXCEPTION_RECORD 在 **x64** 上的真实布局：
                             //     +0   ExceptionCode        (DWORD)
                             //     +4   ExceptionFlags       (DWORD)
@@ -266,7 +266,7 @@ namespace MeritMod
                 }
                 else
                 {
-                    // ⚠️ 2026-10-19：① 句柄改用 `kernel32!GetCurrentProcess()` **伪句柄**（永远有效、不需要权限，
+                    // ⚠️ ：① 句柄改用 `kernel32!GetCurrentProcess()` **伪句柄**（永远有效、不需要权限，
                     //    原来用 `Process.GetCurrentProcess().Handle` —— 那条路在玩家机器上会抛）；
                     //    ② 第一次带 `exceptionPointers` 失败（玩家 6/6 次 = `ERROR_NOACCESS 998`）⇒ **再试一次不带它**，
                     //    两次的错误码都写进日志（失败不静默）。
@@ -293,7 +293,7 @@ namespace MeritMod
                 sb.AppendLine("----------------------------------------------------------------------");
                 sb.Append("  写这份日志的 mod : ").Append(MeritModCrashDiag.ModuleIdText).Append(" v").AppendLine(MeritModCrashDiag.VersionText);
                 sb.Append("  异常码 : 0x").AppendLine(code.ToString("X8"));
-                // ⭐ 2026-10-19：这两行才是能定位问题的关键（旧版把"参数个数"当成了地址，见 OnTopLevelException 注释）
+                // ⭐ ：这两行才是能定位问题的关键（旧版把"参数个数"当成了地址，见 OnTopLevelException 注释）
                 sb.Append("  崩点（代码地址）: ").AppendLine(DescribeModuleOffset(codeAddr));
                 sb.Append("  崩点原始地址 : 0x").AppendLine(codeAddr.ToString("X"));
                 sb.Append("  被访问地址 : ").AppendLine(DescribeFaultAddress(faultAddr, accessFlags));
@@ -332,7 +332,7 @@ namespace MeritMod
 
         /// <summary>
         /// 把**代码地址**换算成"模块+偏移"（拿不到就返回十六进制）。
-        /// ⚠️ 2026-10-19：改用 **PSAPI**（`EnumProcessModules` / `GetModuleInformation` / `GetModuleBaseNameW`），
+        /// ⚠️ ：改用 **PSAPI**（`EnumProcessModules` / `GetModuleInformation` / `GetModuleBaseNameW`），
         ///   不再用 `System.Diagnostics.Process.Modules` —— 玩家真机上那条路在崩溃时刻抛
         ///   `ArgumentException at Process.GetProcessById`（`crash_seen.txt` 里 6 次、与崩溃同一秒）。
         /// </summary>

@@ -11,7 +11,7 @@ using TaleWorlds.Library;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【荣军院侍女】（2026-09-27 维护者要求：给荣军院酒馆加一个菜单选项「招募侍女」）
+    /// 【荣军院侍女】（ 维护者要求：给荣军院酒馆加一个菜单选项「招募侍女」）
     ///
     /// 维护者拍板的五条口径（问询时全部选 A）：
     /// ① **熟练度**：总数 **600** 点（MCM 可调），分给「下三路」9 个技能（魅力/统御/交易 + 侦察/战术/流氓 + 管理/医疗/工程），
@@ -176,7 +176,7 @@ namespace MeritMod.Core
 
                 // ⑤ 建人（⚠️ 强制女性必须在建人之前；⚠️ consumeTroop:false ⇒ 绝不动玩家名册）
                 //    ⚠️ introOverride：她的百科**只要背景 + 一句侍女介绍**，不要"招募入队 / 服役X天 / 杀敌"那套入伍段
-                //    （维护者 2026-09-27：「侍女就不需要入伍的部分了，只有介绍」）
+                //    （维护者 ：「侍女就不需要入伍的部分了，只有介绍」）
                 string intro = BuildMaidIntro(maidName, template.Culture, hall);
                 hero = SquirePromotionService.PromoteVeteran(
                     record, MaidTitle, maidName,
@@ -412,14 +412,14 @@ namespace MeritMod.Core
         }
 
         // ═══════════════════════════ 侍女职位（荣军院的一个「非头人」岗位）═══════════════════════════
-        // 【定位】维护者 2026-09-27 拍板：「给头人加一个侍女职位」 —— 荣军院的**职位体系**里新增一个「侍女」职位，
+        // 【定位】维护者  拍板：「给头人加一个侍女职位」 —— 荣军院的**职位体系**里新增一个「侍女」职位，
         //   与「平民头人 / 贵族头人」并列，但**她不是头人**：
         //     · **不设** `Occupation.Headman` ⇒ 不进村庄名流（`Settlement.Notables`）、不占**头人栏位**（5/10/15）、
         //       也不吃「平民头人每人 +10% 产业产出」与「贵族头人军事增益」；
         //     · 她的职位收益 = **本院酒馆日收入 +10%**（算 1 名"工作人员"，与驻留头人同一条线，
         //       见 `MeritTavernIncomeService.GetDailyIncomeFor`）；
         //     · 岗位**锁定为侍女**（`TavernRoleRaw = Wench`，酒馆场景站 `sp_tavern_wench`），面板里不可改。
-        // ⭐ 2026-10-15 维护者定案**彻底解耦**（取代上面"特判排除她"的做法）：
+        // ⭐  维护者定案**彻底解耦**（取代上面"特判排除她"的做法）：
         //   `SquireInfo.IsStaffOnly = true` 是**数据位**，判据收口在
         //   `MeritHallStationService.HasHeadmanSlot` —— 谁"只当岗位"由数据说了算，
         //   再没有"到处认侍女"的特判。侍女是**第一个**用这个位的人，不是唯一被写死的人。
@@ -464,7 +464,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 该档案**是不是"占着酒馆岗位"的驻留者**（= 驻留本院**且**院里给了他一个酒馆岗位）。
         ///
-        /// <para>⚠️⚠️ 2026-10-15 维护者定案**彻底解耦**后，本判据**不再用来判断"她算不算头人"**
+        /// <para>⚠️⚠️  维护者定案**彻底解耦**后，本判据**不再用来判断"她算不算头人"**
         /// —— 那件事现在由 `MeritHallStationService.HasHeadmanSlot`（读 `SquireInfo.IsStaffOnly`）
         /// 一处收口，与"是不是侍女"无关。本方法只剩下"他有没有在酒馆当值"这一个语义。</para>
         ///
@@ -503,7 +503,7 @@ namespace MeritMod.Core
         /// 本院**侍女职位是否在岗**（= 那位侍女还活着、确实驻留在本院、**且占着侍女岗位**）。
         /// 这就是 +10% 酒馆收入的唯一判据 —— 她阵亡 / 不在了 / 被改派去别的岗位都不给
         /// （职位永久不补人，见 `CanRecruit`）。
-        /// ⚠️ 2026-10-15 解耦后补上 `TavernRoleRaw == Wench` 这一条：岗位既然可以改派，
+        /// ⚠️  解耦后补上 `TavernRoleRaw == Wench` 这一条：岗位既然可以改派，
         ///   "人还在院里但已经不当侍女"就不该再吃这份侍女加成。
         /// </summary>
         public static bool IsMaidPostActive(Settlement hall)
@@ -527,7 +527,7 @@ namespace MeritMod.Core
         /// 只做「移出玩家队伍 → 进本院定居点 → 落库为驻留 + 岗位」。
         /// ⚠️ 与 `MeritHallStationService.Station` 的区别就在**第一件事**：那个会 `SetNewOccupation(Headman)`
         ///   把侍从变成村庄名流（私人头人）；岗位人员不走那条路。
-        /// ⚠️ 2026-10-15：新增 `role` 参数（默认**侍女**，与旧行为逐字一致）——
+        /// ⚠️ ：新增 `role` 参数（默认**侍女**，与旧行为逐字一致）——
         ///   「驻留角色管理 → 驻留管理」要能一次把岗位定成老板/乐师/佣兵，不必落位后再改一次。
         /// </summary>
         public static bool TakePost(Hero hero, Settlement hall)
@@ -558,7 +558,7 @@ namespace MeritMod.Core
                 info.StationedHallId = hall.StringId;
                 info.PartyModeRaw = (int)SquirePartyMode.Stationed;
                 info.IsNobleHeadman = false;
-                // ⭐ 2026-10-15 解耦位：**只当岗位**，不占头人栏位（判据收口在
+                // ⭐  解耦位：**只当岗位**，不占头人栏位（判据收口在
                 //   `MeritHallStationService.HasHeadmanSlot`）。这就是"岗位人员不是头人"的唯一落地点。
                 MeritHallStationService.SetHeadmanDuty(info, true);
                 info.TavernRoleRaw = (int)role;
@@ -611,7 +611,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 侍女版百科的**介绍段**（背景段由 `SquirePromotionService.SetEncyclopediaText` 自动加在最前面）。
-        /// 维护者 2026-09-27 定稿：「侍女就不需要入伍的部分了，只有介绍」——
+        /// 维护者  定稿：「侍女就不需要入伍的部分了，只有介绍」——
         ///   ⇒ 不写「早年于X被招募入队 / 服役N天 / 阵前杀敌N人 / 被拔擢为侍从」那套军事履历。
         /// </summary>
         private static string BuildMaidIntro(string name, CultureObject culture, Settlement hall)
@@ -632,7 +632,7 @@ namespace MeritMod.Core
             }
         }
 
-        // ⛔ 原 `TavernRoleText(int raw)` 已删（2026-10-15 口径收口）：
+        // ⛔ 原 `TavernRoleText(int raw)` 已删（ 口径收口）：
         //   岗位名现在只有 `MeritHallTavernService.GetRoleName` 一个出口，别再在这里另写一份。
 
         /// <summary>从**女性**名字池取名（走 NameLibrary 唯一出口；拿不到返回 null，调用方必须中止）</summary>

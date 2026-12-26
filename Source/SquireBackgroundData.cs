@@ -38,7 +38,7 @@ namespace MeritMod.Core
     /// <summary>
     /// 侍从背景短句库（方案 B：自建第三人称短句库）
     /// 家庭段按侍从文化抽取，其余阶段全国通用；晋升时各抽一条，累加倾向生成性格。
-    /// 数据源：内部资料
+    /// 数据源：内部资料\侍从背景短句库_草稿.md
     /// </summary>
     public static class SquireBackgroundData
     {

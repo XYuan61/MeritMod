@@ -31,7 +31,7 @@ namespace MeritMod.Core
         public override void SyncData(IDataStore dataStore) { }
 
         /// <summary>
-        /// ⭐ 2026-10-04 深夜：「算了，当我没说」该退回**哪棵树** ——
+        /// ⭐  深夜：「算了，当我没说」该退回**哪棵树** ——
         /// 因为两个入口的"上一级"**不同**（原生树 = `hero_main_options`／侍从树 = `squire_root`），
         /// 而一条对话行**只能有一个目标节点** ⇒ 在入口的 consequence 里记下来源，
         /// 由下面两条互斥的取消行各退各的。
@@ -44,7 +44,7 @@ namespace MeritMod.Core
             try
             {
                 // ── 入口 A：原生树（原生同伴 / 流浪者 / 我们的领主与同伴）──
-                // ⭐ 2026-10-04 深夜（维护者报「改变身份对话的退出也是直接退出、而不是回上一级」）：
+                // ⭐  深夜（维护者报「改变身份对话的退出也是直接退出、而不是回上一级」）：
                 //   两个入口的"上一级"不是同一个节点 ⇒ 在**入口处**记下"从哪棵树进来的"，
                 //   由下面两条"算了"按来源各退各的（见 `_enteredFromSquireTree`）。
                 starter.AddPlayerLine(
@@ -79,7 +79,7 @@ namespace MeritMod.Core
                     "{=!}做我的同伴，跟着我走。", MakeSwapCondition(SquireManager.PromoteIdentity.Companion),
                     MakeSwapConsequence(SquireManager.PromoteIdentity.Companion));
 
-                // ⭐⭐ 2026-10-05 维护者实测（"玩家配偶有改变身份对话、点了卡住不动"）：
+                // ⭐⭐  维护者实测（"玩家配偶有改变身份对话、点了卡住不动"）：
                 //   「回上一级」这条**从原生树进来时不能再指向 `hero_main_options`** ——
                 //   引擎进入任何节点时会**直接执行第一条匹配的行**（`ConversationManager.cs:265`，
                 //   `onlyPlayer:false` ⇒ **不区分 AI 行/玩家行**；顺序按 `Priority` 降序、同优先级按注册顺序），
@@ -114,7 +114,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 当前对话对象能不能转换 —— **对话入口的范围判据（比 `CanSwap` 更严）**。
         ///
-        /// ⚠️⚠️ 2026-10-05 维护者实测（"玩家配偶为什么有改变身份对话"）：
+        /// ⚠️⚠️  维护者实测（"玩家配偶为什么有改变身份对话"）：
         ///   `CanSwap` 末尾有一条 `if (h.Clan == Clan.PlayerClan) return true;` —— 对**对话入口**而言太宽：
         ///   婚后加入玩家家族的**配偶 / 原生家人**全都命中 ⇒ 入口对他们可见（他们不在我们的编制里，
         ///   转身份毫无意义，还可能把原生英雄的 StringId 改掉）。

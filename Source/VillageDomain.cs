@@ -20,7 +20,7 @@ namespace MeritMod.Core
     }
 
     /// <summary>
-    /// 【村庄扩展 V1 · 村庄主权层】= **"让原生认账"的唯一判据出口**（2026-10-24 晚 维护者定案）。
+    /// 【村庄扩展 V1 · 村庄主权层】= **"让原生认账"的唯一判据出口**（ 晚 维护者定案）。
     ///
     /// 【为什么要这一层】
     /// 原生的归属链有三跳，我们的登记表一笔都没进：
@@ -38,7 +38,7 @@ namespace MeritMod.Core
     ///   · ⛔ 绝不写 `Settlement.OwnerClan` / `Village.Bound` 字段；⛔ 绝不调 `ChangeOwnerOfSettlementAction`
     ///     （对村庄无效 **且** 照样派发 `OnSettlementOwnerChanged`，原生有 168 处监听）。
     ///
-    /// 【⭐ 只打一个 getter 是错的（2026-10-24 子代理实证）】
+    /// 【⭐ 只打一个 getter 是错的（ 子代理实证）】
     ///   · 只打 `OwnerClan`：`MapFaction` 那条链（走 `Town._ownerClan`）**完全不变** ⇒ 进村照样敌对；
     ///     更糟的是村民队阵营会变成我方（`MobileParty.cs:1100` 读 `HomeSettlement.OwnerClan.MapFaction`），
     ///     而 `Village.GetDefenderParties`（`Village.cs:191`）要求 `party.MapFaction == Settlement.MapFaction`

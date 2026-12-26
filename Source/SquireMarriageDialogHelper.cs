@@ -9,7 +9,7 @@ namespace MeritMod.Core
     /// 【侍从婚配 · 对话注册助手】—— 让「安排亲事」在两个对话里共用**同一份实现**
     /// （侍从对话 `squire_root` + 附庸领袖对话 `merit_vassal_root`，维护者要求"所有侍从状态都要有"）。
     ///
-    /// ⚠️⚠️ **2026-10-04 重构：候选从「对话行」改成「对话内可关闭的面板」**，起因是一次真实 bug ——
+    /// ⚠️⚠️ ** 重构：候选从「对话行」改成「对话内可关闭的面板」**，起因是一次真实 bug ——
     ///   旧实现静态注册 5 条候选行，文本共用一个全局变量 `MARRIAGE_CANDIDATE`：
     ///     · `ConversationManager.GetSentenceOptions:534-547` **先把文本对象复制下来、再跑 condition**，
     ///       而 `TextObject.ToString()`（`TextObject.cs:197-210`）才真正求值 ⇒ 求值发生在**渲染期**；
@@ -126,7 +126,7 @@ namespace MeritMod.Core
                 }
                 // ⚠️ 面板走全局层（不属于任何 Screen）⇒ 不需要像"退对话再弹 Screen 层"那样延后到下一次 Tick
                 //    ⚠️ `onBeforeMarriage` 一路带到面板里：成婚那一刻**先用它收尾遭遇、再结束对话**，
-                //       最后才播过场（维护者 2026-10-04 实测反馈的时序问题）。
+                //       最后才播过场（维护者  实测反馈的时序问题）。
                 MeritMod.UI.MarriageCandidatePanelManager.Open(h, onBeforeMarriage);
             }
             catch (Exception ex) { MeritModSubModule.LogError("SquireMarriageDialogHelper.OpenCandidatePanel异常", ex); }

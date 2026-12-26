@@ -46,7 +46,7 @@ namespace MeritMod.Core
         // 巡逻/空闲/袭扰通用避战锁定：一旦判定强敌开始规避就锁定，直到拉远到安全距离才解除（锁定期间只避不打）
         private static readonly Dictionary<MobileParty, bool> _avoiding = new Dictionary<MobileParty, bool>();
 
-        // ───────── 募兵避敌（2026-09-19 维护者需求：募兵路上别跟敌对部队打，专心招兵带回来）─────────
+        // ───────── 募兵避敌（ 维护者需求：募兵路上别跟敌对部队打，专心招兵带回来）─────────
         // 【为什么必须单独一套】募兵模式（`SquirePartyMode.Recruit`）的移动完全由
         //   `DirectIndependentParty → DirectRecruit → TryAutoRecruit` 接管（直接下发「去目标村」），
         //   **路上没有任何避敌层**；而 AI 模型层的避让阈值是「明显更弱（敌方 > 我方 × 1.5）」，
@@ -103,7 +103,7 @@ namespace MeritMod.Core
         }
 
         // 【返航强制避敌已停用】原先这里有一套「5 格进 / 10 格出」的滞回状态、判定与字典。
-        // 停用理由、行为差异与恢复路径 ⇒ `内部归档`（原实现整份存档）。
+        // 停用理由、行为差异与恢复路径 ⇒ `_废弃功能\09_返航强制避敌_已停用.cs`（原实现整份存档）。
         // 现在：返航并入跟随分支，途中避不避交给原生（`ShouldConsiderAvoiding` + 抄来的 Flee 算法）。
 
         /// <summary>切换任务/部队销毁时清掉避战滞回状态</summary>
@@ -117,11 +117,11 @@ namespace MeritMod.Core
             // 清掉只是让滞回重新判定一次，无副作用；但**不清**会让换任务后沿用旧方向。
             _recruitFleeing.Remove(mp);
             // 【返航强制避敌已停用】原先这里还要清 `_returnFlee` 的滞回状态；状态字典已随功能一起移除
-            //（`内部归档`）。恢复该功能时**必须**把这里的清理一并恢复 —— 以 MobileParty 为 key 的字典
+            //（`_废弃功能\09`）。恢复该功能时**必须**把这里的清理一并恢复 —— 以 MobileParty 为 key 的字典
             // 不清既泄漏内存又阻止实例回收（本项目老教训）。
         }
 
-        // 【CleanupNotReturningFleeStates 已随返航强制避敌一起停用】见 `内部归档`。
+        // 【CleanupNotReturningFleeStates 已随返航强制避敌一起停用】见 `_废弃功能\09`。
         // ⚠️ 它原来顺带调的募兵避敌清理**仍然需要**，已改为由 SquireFollowBehavior 每小时直接调
         //   `CleanupRecruitFleeStates()`（下面那个方法，改成了 public）。
 
@@ -362,7 +362,7 @@ namespace MeritMod.Core
             // 【募兵诊断】模式变更留痕（带调用栈）。
             // ⚠️ 为什么必须记：募兵期间只要**任何一条路径**把模式改走，白名单就不再命中、
             //    `TryAutoRecruit` 也不再被调用，而症状只是「侍从不动、一个兵都不招」——极难反查
-            //    （2026-09-17 实测就是这样卡了好几轮）。这里把调用栈压成**单行**再记。
+            //    （ 实测就是这样卡了好几轮）。这里把调用栈压成**单行**再记。
             SquirePartyMode was = info.PartyMode;
             if (was != mode)
             {
@@ -389,7 +389,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 跟随类模式的初始定向（**Follow / Returning / ReturnHome 共用**）。
         ///
-        /// ⚠️⚠️ 玩家**在定居点内**时绝不能调 `SetMoveGoToPoint` —— 这是 2026-09-27 实测定位的
+        /// ⚠️⚠️ 玩家**在定居点内**时绝不能调 `SetMoveGoToPoint` —— 这是  实测定位的
         ///   「侍从被挤出城镇、不停进出」的真凶：`MobileParty.SetMoveGoToPoint`（`MobileParty.cs:3950`）
         ///   内部先 `ResetAllMovementParameters()`，**并且显式** `Ai.AiBehaviorInteractable = null` ⇒
         ///   `ShortTermTargetSettlement`（= `Ai.AiBehaviorPartyBase?.Settlement`，`MobileParty.cs:414`）变 null ⇒
@@ -516,7 +516,7 @@ namespace MeritMod.Core
                         OrderFollowMove(mp);
                         break;
                     case SquirePartyMode.Returning:
-                        // 返航初始定向到玩家；逐帧回程由 SquireFollowAiPatch 的跟随分支接管（避敌交给原生，见 `内部归档`）
+                        // 返航初始定向到玩家；逐帧回程由 SquireFollowAiPatch 的跟随分支接管（避敌交给原生，见 `_废弃功能\09`）
                         OrderFollowMove(mp);
                         break;
                     case SquirePartyMode.ReturnHome:
@@ -1021,7 +1021,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 「范围内没有能招的兵员」的节流日志（每队每游戏小时最多一行）。
         /// ⚠️ 这一行是刚需：没有它的话，「范围收缩后一个候选都没有」表现为侍从**静止不动且日志一片空白**，
-        /// 无从分辨是卡住了、还是真的没地方可去（2026-09-16 排查时正是这个盲区）。
+        /// 无从分辨是卡住了、还是真的没地方可去（ 排查时正是这个盲区）。
         /// </summary>
         private static void LogNoRecruitTargetOnce(MobileParty mp, List<KeyValuePair<string, int>> prefs)
         {
@@ -1178,7 +1178,7 @@ namespace MeritMod.Core
 
             float targetRatio = MeritModSettings.Instance?.SquireRecruitTargetRatio ?? 0.8f;
             int limit = mp.Party.PartySizeLimit;
-            // ⚠️ **下面这个「双保险」已失效，别再当成生效的闸**（2026-10-17 维护者取消侍从人数上限）：
+            // ⚠️ **下面这个「双保险」已失效，别再当成生效的闸**（ 维护者取消侍从人数上限）：
             //    `SquireRank.GetLeaderCap` 现**恒返回 -1** ⇒ `rankCap > 0` 永不成立，整段是死保护。
             // ⛔ 也别把 25/50/100 当现行口径 —— 那是 `Rank1Cap/Rank2Cap/Rank3Cap` 的**历史常量**（已退役、仅为对旧日志），
             //    侍从队的实际上限走**原生 `PartySizeLimitModel`**（20 + 0.25×管理技能 + perk + 家族/政策加成）。
@@ -1489,7 +1489,7 @@ namespace MeritMod.Core
         /// 本帧募兵要去的定居点（`MoveToRecruitSettlement` 每次调用都记下当前目标；`TryAutoRecruit` 开头清空）。
         /// 【为什么需要】`DirectIndependentParty` 在 `TryAutoRecruit` 返回 true 时**必须返回一个
         /// `GoToSettlement` directive 来强制接管本帧行为** —— 只设 `DefaultBehavior` 再放行原生是不够的：
-        /// 原生会按自己的 initiative 重算行为、把我们设的默认行为盖掉（2026-09-17 实测：
+        /// 原生会按自己的 initiative 重算行为、把我们设的默认行为盖掉（ 实测：
         /// 日志里目标一直是同一个村、节流后每小时还在重下令，但队伍压根没过去，
         /// `CurrentSettlement` 永远为 null ⇒ 招募分支永远进不去）。
         /// </summary>
@@ -1586,7 +1586,7 @@ namespace MeritMod.Core
         /// ⚠️⚠️ **不能靠 `DefaultBehavior` / `TargetSettlement` 判「是不是已经在去了」** ——
         ///    原生会在队伍**到达**后把 `DefaultBehavior` 重置回 `Hold`，于是那个判据**永远为假**，
         ///    实测每 14 秒重下 838 次，把「进村」流程反复打断：侍从卡在村口进不去，
-        ///    而招募分支要求 `CurrentSettlement != null` ⇒ 一个兵都招不到（2026-09-17 实测就是这个）。
+        ///    而招募分支要求 `CurrentSettlement != null` ⇒ 一个兵都招不到（ 实测就是这个）。
         /// 所以改成**自己记账**：同一个目标只在「离上次下达满 `RecruitMoveRepublishMs` **真实毫秒**」时才重下一次，
         /// 其余帧一律不下；换目标时立即下（并先离城 —— 在村里 `GoToSettlement` 不生效）。
         /// </summary>
@@ -1668,7 +1668,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 【募兵诊断】一条综合状态行（每队每 3 秒**真实时间**最多一行）。
         /// 目的：让「到底卡在哪一步」在日志里一眼可见 —— 之前只有一个静止的「前往 X 募兵」，
-        /// 分不清是**还在赶路**、**到了村口进不去**、还是**压根没进招募分支**（维护者 2026-09-17 要求细化）。
+        /// 分不清是**还在赶路**、**到了村口进不去**、还是**压根没进招募分支**（维护者  要求细化）。
         /// 只对**正在跑募兵任务**的侍从输出，其他队伍一条都不打（否则日志会被刷爆）。
         /// </summary>
         public static void RecruitDiag(MobileParty mp, string stage, string detail)
@@ -1681,7 +1681,7 @@ namespace MeritMod.Core
                 if (!SquireRecruitPartyService.HasActiveJob(leader)) return;
                 // ⚠️ 节流 key 必须带**阶段**：否则同一次 `GetBehaviors` 里先打的「进入」会把紧随其后的
                 //    「被跟随分支拦截 / 已接管」全吞掉 —— 实测日志里就只剩「进入」，
-                //    把最关键的「到底走了哪条分支」藏了起来（2026-09-17 踩过这个坑）。
+                //    把最关键的「到底走了哪条分支」藏了起来（ 踩过这个坑）。
                 string diagKey = (!string.IsNullOrEmpty(mp.StringId) ? mp.StringId : "?") + "|" + stage;
                 if (!DiagThrottleEx(_recruitDiagTick, diagKey, 3000)) return;
 
@@ -1801,7 +1801,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 「本次没接管募兵」的**节流日志出口**（每队每 5 秒真实时间最多一行）。
         /// ⚠️ 存在的理由：`TryAutoRecruit` 跑在每帧路径上，原先十几个 `return false` 全是静默的 ——
-        ///    2026-09-17 查「侍从在村里却不招募」时日志里一条线索都没有，只能靠反推代码，代价太大。
+        ///     查「侍从在村里却不招募」时日志里一条线索都没有，只能靠反推代码，代价太大。
         /// </summary>
         private static bool NoTakeover(MobileParty mp, string reason)
         {
@@ -2064,7 +2064,7 @@ namespace MeritMod.Core
             // ⚠️ 为什么必须缓存：`FindNearestRecruitableSettlement` 是**每帧**跑的（由 `DirectIndependentParty` 驱动），
             //    而它会遍历 `Settlement.All`（500+ 个）并逐个查权贵池。不缓存的话每帧要读几万次
             //    `VolunteerTypes`，还会刷出上千行「不前往」日志 ——
-            //    2026-09-16 实测：5 分钟日志 4MB、明显拖帧。
+            //     实测：5 分钟日志 4MB、明显拖帧。
             string ck = VolunteerCheckCacheKey(s, leader, prefs);
             long nowHour = 0;
             try
@@ -2125,7 +2125,7 @@ namespace MeritMod.Core
                     // 【无视关系】原生 `MaximumIndexHeroCanRecruitFromHero` 按「招募者与该权贵的关系」限制可招档位
                     //（关系差 ⇒ 只能招最低档，甚至一个都招不了）。侍从不是玩家、跟权贵没有关系积累，
                     // 实测「无兵员」频发、招到的也大多是低级兵，而贵族线（如费奥纳冠军）恰恰卡在高档位志愿兵上。
-                    // 维护者 2026-09-17 要求：侍从执行招募时**忽略这层限制**，直接放开到全部档位。
+                    // 维护者  要求：侍从执行招募时**忽略这层限制**，直接放开到全部档位。
                     // ⚠️ 这里（预筛）与 `RecruitFromSettlement` 里那处**必须同时放开**，
                     //    否则预筛会判「村里没有目标兵源」而直接跳过，队伍连去都不去。
                     int maxIndex = notable.VolunteerTypes.Length;
@@ -2165,9 +2165,9 @@ namespace MeritMod.Core
         /// 行为与加这个参数之前逐行一致）。专属募兵队那条路传 `Hero.MainHero`：队伍本身无队长，
         /// 而「替玩家招兵」在语义上也该花玩家的钱、用玩家的关系档位。</para>
         /// </summary>
-        // 【2026-10-25 已移除：编制自检清退】此处原为 `PurgeNonStandardTroops(mp, info)` —— 每小时把**不在
+        // 【 已移除：编制自检清退】此处原为 `PurgeNonStandardTroops(mp, info)` —— 每小时把**不在
         //   「募兵任务目标树 ∪ 玩家偏好面板兵种树」**里的兵从名册清退、档案记「非编制兵员清退」。
-        //   维护者拍板：**募兵偏好权重只管招什么人，不再丢弃任何士兵** ⇒ 整块归档 ⇒ `内部归档`。
+        //   维护者拍板：**募兵偏好权重只管招什么人，不再丢弃任何士兵** ⇒ 整块归档 ⇒ `..\_废弃功能\08_编制自检清退_已停用.cs`。
         //   ⚠️ 别再抄回来：想恢复先读那份归档的「若要重做，应走这条路」与「后果」两节。
         /// <summary>
         /// 【编制比例裁剪】按玩家设的兵种比例，把**超编的兵种树**从**最低阶**开始裁掉。
@@ -2632,7 +2632,7 @@ namespace MeritMod.Core
         /// 【为什么需要】原先只有 `MarkNoRecruitCooldown`（**无兵员**的村冷却一天），
         /// 而**招到兵的村一条记录都不留** ⇒ 选址永远是「最近的那个」⇒ 实测全程只跑了 2 个村
         /// （雷姆托伊尔 51 次、克莱格·班 12 次），其它有兵源的村一次都没去过。
-        /// 维护者 2026-09-17 要求：给村庄排队，招完就把优先级降下来，尽量跑遍所有目标村庄。
+        /// 维护者  要求：给村庄排队，招完就把优先级降下来，尽量跑遍所有目标村庄。
         /// </summary>
         private static readonly Dictionary<string, int> _recruitVisitDay =
             new Dictionary<string, int>(StringComparer.Ordinal);
@@ -2862,7 +2862,7 @@ namespace MeritMod.Core
         private static CampaignVec2 ComputeNativeArmySlotTarget(MobileParty self, MobileParty anchor, Vec2 facing, int n, int total)
         {
             // 【跨海陆不拉】一边在海上、一边在陆地时，把队员拉到对方坐标会生成地图外/海陆矛盾的点。
-            // 2026-12-06 真机：下水瞬间某支队伍 Position 非法 ⇒ DefaultMapWeatherModel.GetWeatherEventInPosition
+            //  真机：下水瞬间某支队伍 Position 非法 ⇒ DefaultMapWeatherModel.GetWeatherEventInPosition
             // 的 xIndex/yIndex 越界（它对该坐标不做任何 clamp）⇒ IndexOutOfRangeException。
             // ⇒ 直接返回自身位置，交给原生 AI / 脱队重连逻辑自己走港口。
             try
@@ -2873,7 +2873,7 @@ namespace MeritMod.Core
 
             Vec2 local = FormationSlotLocal(n, total, anchor, facing, self);
             // 【紧贴队长】原生 Army 的 0.1*队数 后退是因为队员都 AttachedTo 叠在队长身上；
-            // 我们是独立部队（有 3D 小人+旗帜），40 人后退 4 单位会让三角阵离队长太远（2026-12-06 维护者截图）。
+            // 我们是独立部队（有 3D 小人+旗帜），40 人后退 4 单位会让三角阵离队长太远（ 维护者截图）。
             // 用队长逻辑位置作基准，三角阵从队长脚下直接向后排。
             Vec2 world = anchor.Position.ToVec2() + facing.TransformToParentUnitF(local);
 
@@ -2966,15 +2966,20 @@ namespace MeritMod.Core
             {
                 CampaignVec2 center = new CampaignVec2(anchor.Position.ToVec2(), !anchor.IsCurrentlyAtSea);
                 Vec2 edge = center.ToVec2() - MathF.Sign(side - (oddRow ? 0.5f : 0f)) * facing.LeftVec() * num4;
-                int[] invalidTypes = Campaign.Current.Models.PartyNavigationModel.GetInvalidTerrainTypesForNavigationType(
-                    anchor.IsCurrentlyAtSea ? MobileParty.NavigationType.Naval : MobileParty.NavigationType.Default);
-                Vec2 clamped = Campaign.Current.MapSceneWrapper.GetLastPointOnNavigationMeshFromPositionToDestination(
-                    center.Face, center.ToVec2(), edge, invalidTypes);
-                if ((edge - clamped).LengthSquared > 2.25E-06f)
+                // ⚠️ 玩家崩溃同源防护：Face 无效时绝不把无效面传给原生（内部按面索引 ⇒ AV，catch 拦不住）
+                if (center.Face.IsValid())
                 {
-                    float dist = (center.ToVec2() - clamped).Length;
-                    spacing = spacing * dist / num4;
-                    rowGap = rowGap * dist / (num4 / 1.5f);
+                    int[] invalidTypes = Campaign.Current.Models.PartyNavigationModel.GetInvalidTerrainTypesForNavigationType(
+                        anchor.IsCurrentlyAtSea ? MobileParty.NavigationType.Naval : MobileParty.NavigationType.Default);
+                    if (invalidTypes == null) invalidTypes = new int[0];
+                    Vec2 clamped = Campaign.Current.MapSceneWrapper.GetLastPointOnNavigationMeshFromPositionToDestination(
+                        center.Face, center.ToVec2(), edge, invalidTypes);
+                    if ((edge - clamped).LengthSquared > 2.25E-06f)
+                    {
+                        float dist = (center.ToVec2() - clamped).Length;
+                        spacing = spacing * dist / num4;
+                        rowGap = rowGap * dist / (num4 / 1.5f);
+                    }
                 }
             }
             catch { }
@@ -3132,7 +3137,7 @@ namespace MeritMod.Core
             if (mp.CurrentSettlement == ps)
             {
                 // ⭐ 已在同一城内 ⇒ 顺手确认"免死金牌"（`ShortTermTargetSettlement == 该城`）还在；
-                //    掉了就立刻重新钉住并打一行日志（2026-09-27 加的保险，防别处 SetMove* 清掉它）
+                //    掉了就立刻重新钉住并打一行日志（ 加的保险，防别处 SetMove* 清掉它）
                 EnsureStayExemptionPinned(mp);
                 return ps;
             }
@@ -3142,7 +3147,7 @@ namespace MeritMod.Core
                 _followEnterAttempts++;
                 // 诊断：这行是"侍从进不去/被踢出来"唯一的物证 ——
                 // 正常应只出现 1 次；若次数持续增长，说明又有人/原生把它请出城了。
-                // ⚠️ 2026-09-27 补量具：再加「短期目标城 / 目标城 / 交互点」三件套 ——
+                // ⚠️  补量具：再加「短期目标城 / 目标城 / 交互点」三件套 ——
                 //    原生免死判据是 `ShortTermTargetSettlement == CurrentSettlement`，
                 //    而 `ShortTermTargetSettlement` 就是读「交互点」那个 PartyBase 的 Settlement
                 //    ⇒ 这三项一看就知道是不是被 `SetMoveGoToPoint`（它会把交互点置 null）清掉的。
@@ -3223,7 +3228,7 @@ namespace MeritMod.Core
                 info.Retreating, info.SellingPrisoners, info.AutoRecruit));
 
             // ══════════════════════════════════════════════════════════════════
-            // 四层编排（2026-10-25 拆开，**行为与拆之前逐字等价**）
+            // 四层编排（ 拆开，**行为与拆之前逐字等价**）
             // ──────────────────────────────────────────────────────────────────
             //   ① 早退闸   —— 这些 mode 在本函数里明确不接管
             //   ② 全局前置 —— 任何 mode 都先过的四条（龟缩 / 募兵避敌 / 自动募兵 / 俘虏上交）
@@ -3277,7 +3282,7 @@ namespace MeritMod.Core
                 return true;
             }
 
-            // 击溃重建后返航 / 任务回撤：**不再自己避敌**（强制避敌已停用 ⇒ `内部归档`）。
+            // 击溃重建后返航 / 任务回撤：**不再自己避敌**（强制避敌已停用 ⇒ `_废弃功能\09`）。
             //   理由：侍从部队已走自建链（链尾 = 原生决策循环），"避不避"原生侧已有更合理的判据
             //   （`MeritMobilePartyAIModel.ShouldConsiderAvoiding`：明显更弱才避，1.5 倍阈值）。
             //   ⇒ 这里只返回 null 让给链尾；"往玩家身边去"由 `SquireFollowAiPatch` 的跟随分支负责。
@@ -3325,7 +3330,7 @@ namespace MeritMod.Core
                 }
             }
 
-            // 优先级0.5：【募兵避敌】募兵模式路上遇敌就绕开，专心赶路招兵（维护者 2026-09-19 需求）
+            // 优先级0.5：【募兵避敌】募兵模式路上遇敌就绕开，专心赶路招兵（维护者  需求）
             if (mode == SquirePartyMode.Recruit)
             {
                 CampaignVec2? fleePoint = EvaluateRecruitFleePoint(mp);
@@ -3568,7 +3573,7 @@ namespace MeritMod.Core
         }
 
         // —— 击溃重建后返航（Returning）：**强制避敌已停用** ——
-        // 原实现（5 格进 / 10 格出的滞回避敌 + 两个地理辅助）整份存档 ⇒ `内部归档`。
+        // 原实现（5 格进 / 10 格出的滞回避敌 + 两个地理辅助）整份存档 ⇒ `_废弃功能\09_返航强制避敌_已停用.cs`。
         // 现在返航并入 `SquireFollowAiPatch` 的跟随分支：回程目标就是玩家身边，
         // 途中避不避交给原生（`MeritMobilePartyAIModel.ShouldConsiderAvoiding` + 抄来的 Flee 算法）。
 
@@ -4194,7 +4199,7 @@ namespace MeritMod.Core
                     catch (Exception hex) { MeritModSubModule.LogError("DumpPrisoners英雄转移异常", hex); }
                 }
 
-                // ② 其余普通俘虏走原生 SellPrisonersAction（2026-09-12 维护者确认接受赎金收入）：
+                // ② 其余普通俘虏走原生 SellPrisonersAction（ 维护者确认接受赎金收入）：
                 //    SellPrisonersAction.cs:68-84 对 IsMobile 的 seller 取 sellerParty.LeaderHero 作收款人
                 //    —— 赎金直接进侍从队长口袋（非移动部队才会归据点）；同时白拿
                 //    SkillLevelingManager.OnPrisonerSell 技能经验与 OnPrisonerSold /
@@ -4295,7 +4300,7 @@ namespace MeritMod.Core
                 bool raid = _raidFleeing.TryGetValue(party, out bool rf) && rf;
                 bool avoid = _avoiding.TryGetValue(party, out bool af) && af;
                 bool recruit = _recruitFleeing.TryGetValue(party, out bool cf) && cf;
-                // 返航强制避敌已停用（`内部归档`）⇒ 不再有"返航避敌"这个状态可报
+                // 返航强制避敌已停用（`_废弃功能\09`）⇒ 不再有"返航避敌"这个状态可报
                 string state = info.Retreating ? "战损撤退" : info.SellingPrisoners ? "运送俘虏" :
                     raid ? "劫掠避敌" : avoid ? "巡逻/袭扰避敌" : recruit ? "募兵避敌" : "未记录避敌状态";
                 float radius = Campaign.Current.Models.EncounterModel.GetEncounterJoiningRadius * ThreatRadiusMul;

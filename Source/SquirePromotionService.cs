@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
+using TaleWorlds.CampaignSystem.CharacterDevelopment;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
@@ -11,6 +12,7 @@ using TaleWorlds.Library;
 using TaleWorlds.Localization;
 using MeritMod;
 using MeritMod.Core;
+using MeritMod.Retainer;
 
 namespace MeritMod.Core
 {
@@ -45,6 +47,26 @@ namespace MeritMod.Core
                 return null;
             }
 
+            // 【P3 晋升衔接】普通晋升只允许亲兵 → 侍从/领主/同伴；
+            // 特殊建人路径（荣军院侍女 / 英灵殿召唤）显式传 consumeTroop:false，保留既有行为。
+            if (!veteran.IsRetainer && consumeTroop)
+            {
+                MeritDebug.Log("晋升", "晋升失败：非亲兵不可晋升（请先编为亲兵）");
+                return null;
+            }
+            if (!veteran.IsRetainer)
+                MeritDebug.Log("晋升", "非亲兵特殊建人（consumeTroop=false）：沿用既有建人逻辑，不继承亲兵装备/技能");
+
+            // 【晋升门槛】士兵变 NPC（侍从/领主/同伴）一律需要 1000 战功（只是门槛，不影响侍从等级判定）；
+            //  特殊建人路径（consumeTroop=false：荣军院侍女 / 英灵殿召唤）不在此限。
+            if (consumeTroop
+                && veteran.MeritScore < MeritMod.Retainer.RetainerBackgroundService.SquirePromotionMeritThreshold)
+            {
+                MeritDebug.Log("晋升", string.Format("晋升失败：士兵变 NPC 需要 {0} 战功（当前 {1}；身份={2}）",
+                    MeritMod.Retainer.RetainerBackgroundService.SquirePromotionMeritThreshold, veteran.MeritScore, identity));
+                return null;
+            }
+
             try
             {
                 int currentDay = (int)CampaignTime.Now.ToDays;
@@ -53,7 +75,7 @@ namespace MeritMod.Core
                     veteran.TroopId, veteran.TotalKills, veteran.ServiceDays, veteran.OriginText));
 
                 // Step 1: 获取**骨架模板**
-                // 【英灵召唤 · 方案 A】（维护者 2026-09-17 拍板）优先用**原件英雄**当模板：
+                // 【英灵召唤 · 方案 A】（维护者  拍板）优先用**原件英雄**当模板：
                 //   英雄是按兵种模板造出来的，`Hero.SetInitialValuesFromCharacter` + `CharacterObject.CreateFrom`
                 //   会从模板抄一大批字段（性格 persona / 特质 / 三套装备 / 性别 / 血量 / 体型范围 / 技能底子…）。
                 //   用**兵种模板**时，快照没覆盖到的项就变成"兵种默认值" —— 实测症状：所有召唤出的英灵性格
@@ -93,7 +115,7 @@ namespace MeritMod.Core
                 // 设置副本的唯一StringId（Hero.StringId == CharacterObject.StringId）
                 try { independentChar.StringId = heroStringId; } catch { }
 
-                // 【强制性别】（2026-09-27 荣军院侍女专用）：模板是**男性平民兵** ⇒ 必须在**建人之前**把副本改成女性。
+                // 【强制性别】（ 荣军院侍女专用）：模板是**男性平民兵** ⇒ 必须在**建人之前**把副本改成女性。
                 //   理由（反编译核实）：`Hero.SetCharacterObject` / `HeroInitializationArgs` 都从 CharacterObject 抄性别，
                 //   而脸型/发型/胡须/纹身是在 `DefaultHeroCreationModel.GetStaticBodyProperties` 里**按 hero.IsFemale 取**的
                 //   ⇒ 建完人再改，就只剩"性别标签对了、脸还是男人脸"。
@@ -293,31 +315,32 @@ namespace MeritMod.Core
                     }
                     else
                     {
-                        consumedTroopChar = FindCharacterObject(veteran.TroopId);
-                        // 【防呆】TroopId 指向英雄时绝不消耗：AddToCounts(英雄CO, -1) 只减名册条目、
-                        // 不解除 PartyBelongedTo，会把英雄变成"名册里没有、又不属于任何部队"的游离态
-                        // （家族界面显示"停留"且不可用）。召唤英灵的档案 TroopId 就是源英雄的 StringId，
-                        // 曾因此把母本英雄从主力里扣掉；连续第二次召唤因数量已是 0 才侥幸无事。
-                        if (consumedTroopChar != null && consumedTroopChar.IsHero)
+                        // 【P3】亲兵在名册里是统一模板 merit_retainer，不再按原兵种 veteran.TroopId 扣人；
+                        // 防呆：模板若异常为 Hero 或缺失则跳过腾位，绝不触碰原兵种名册。
+                        consumedTroopChar = RetainerService.GetTemplate();
+                        if (consumedTroopChar == null) consumedTroopChar = FindCharacterObject(RetainerConstants.TroopId);
+                        if (consumedTroopChar == null || consumedTroopChar.IsHero)
                         {
                             MeritDebug.Log("晋升", string.Format(
-                                "拒绝消耗英雄腾位: {0} 指向英雄，跳过腾位（防游离）", veteran.TroopId));
+                                "警告: 找不到亲兵模板 {0}，跳过腾位（不扣原兵种 {1}）",
+                                RetainerConstants.TroopId, veteran.TroopId));
                             consumedTroopChar = null;
                         }
-                        if (consumedTroopChar != null && mainRoster.GetTroopCount(consumedTroopChar) > 0)
+                        else if (mainRoster.GetTroopCount(consumedTroopChar) > 0)
                         {
                             mainRoster.AddToCounts(consumedTroopChar, -1, false);
                             veteranConsumed = true;
-                            // 登记这笔面板内晋升腾位减员，供面板关闭精确转移时冲抵基线，避免再标一次遣散
-                            MeritDataManager.RecordPromotionConsume(veteran.TroopId, 1);
+                            // 登记这笔面板内晋升腾位减员（亲兵模板），供面板关闭精确转移时冲抵基线，避免再标一次遣散
+                            MeritDataManager.RecordPromotionConsume(consumedTroopChar.StringId, 1);
                             MeritDebug.Log("晋升", string.Format(
-                                "入队前先消耗1个老兵腾出位置: {0}, 消耗后总人数={1}",
-                                veteran.TroopId, mainRoster.TotalManCount));
+                                "入队前先消耗1个亲兵模板腾出位置: {0}（原兵种 {1}），消耗后总人数={2}",
+                                consumedTroopChar.StringId, veteran.TroopId, mainRoster.TotalManCount));
                         }
                         else
                         {
                             MeritDebug.Log("晋升", string.Format(
-                                "警告: 入队前主力未找到老兵兵种 {0}（数量0或解析失败），仍继续入队", veteran.TroopId));
+                                "警告: 入队前主力未找到亲兵模板 {0}（数量0），仍继续入队（不扣原兵种 {1}）",
+                                RetainerConstants.TroopId, veteran.TroopId));
                         }
                     }
 
@@ -357,7 +380,7 @@ namespace MeritMod.Core
 
                     if (identity == SquireManager.PromoteIdentity.Companion)
                     {
-                        // ⚠️⚠️ 2026-10-04（维护者拍板方案 C）**必须守卫 `CompanionOf == null`**：
+                        // ⚠️⚠️ （维护者拍板方案 C）**必须守卫 `CompanionOf == null`**：
                         //   原生 `AddCompanionAction.ApplyInternal`（`AddCompanionAction.cs:5-13`）第一件事就是
                         //   `if (companion.CompanionOf != null) RemoveCompanionAction.ApplyByFire(...)`
                         //   ⇒ 而 `ApplyByFire` 会（`RemoveCompanionAction.cs:37-51`）：
@@ -398,8 +421,8 @@ namespace MeritMod.Core
                         try
                         {
                             MobileParty.MainParty.MemberRoster.AddToCounts(consumedTroopChar, 1, false);
-                            MeritDataManager.RecordPromotionConsume(veteran.TroopId, -1);
-                            MeritDebug.Log("晋升", "入队失败回滚: 已把提前消耗的1个老兵加回部队");
+                            MeritDataManager.RecordPromotionConsume(consumedTroopChar.StringId, -1);
+                            MeritDebug.Log("晋升", "入队失败回滚: 已把提前消耗的1个亲兵模板加回部队");
                         }
                         catch (Exception exRollback)
                         {
@@ -409,20 +432,36 @@ namespace MeritMod.Core
                 }
 
                 // Step 10c: 应用玩家选择的装备（在加入部队之后设置，确保所有状态稳定）
-                if (!string.IsNullOrEmpty(equipmentCode))
+                if (veteran.IsRetainer)
+                {
+                    // 亲兵晋升：装备取亲兵当前 RetainerEquipment（不重复从池扣），旧装备选择面板不再打开。
+                    ApplyInheritedRetainerEquipment(hero, veteran);
+                }
+                else if (!string.IsNullOrEmpty(equipmentCode))
                 {
                     ApplyEquipmentCode(hero, equipmentCode);
                 }
 
-                // Step 10c: 设置自由属性点和专精点（加入部队后最后设置，防止被重置）
-                // 用+=累加而非=覆盖，参考ProwessMod击杀榜奖励逻辑
-                SetUnspentPoints(hero, veteran);
+                // Step 10c-2: 亲兵折算点自动分配 + 按技能等级补选 Perk（旧晋升奖励设置已删除）。
+                // HeroDeveloperPatch 对 squire_ 跳过 DevelopCharacterStats，故此处必须显式发放/补选。
+                if (veteran.IsRetainer)
+                {
+                    ApplyRetainerConversionPoints(hero, veteran);
+                    SelectPerksForRetainer(hero, veteran);
+                }
 
                 // 注：原 Step11「从原兵种移除1人」已前移到入队之前（10b-2 满员修复），此处不再重复移除
 
                 // Step 12: 冻结老兵档案（履历中用中文兵种名）
                 veteran.PromotedDay = currentDay;
                 veteran.BoundHeroStringId = heroStringId;
+                // ：侍从不再持有战斗职位（亲兵晋升时收回；旧档残留也一并清）
+                veteran.TitleKindId = null;
+                if (veteran.IsRetainer)
+                {
+                    veteran.IsRetainer = false;
+                    veteran.RetainerGroupId = null;
+                }
                 string troopNameCn = veteran.TroopId;
                 try
                 {
@@ -475,7 +514,7 @@ namespace MeritMod.Core
 
                 MeritDebug.Log("晋升", string.Format("晋升完成: {0} {1} -> {2}", fullPrefix, suffix, SquireManager.GetIdentityName(identity)));
 
-                // 【熟练度镜像】（2026-09-25 新增，勿回退）：刚设好的熟练度只写在 `Hero._heroSkills` 上，
+                // 【熟练度镜像】（ 新增，勿回退）：刚设好的熟练度只写在 `Hero._heroSkills` 上，
                 //   而**界面常读**另一份 `CharacterObject.DefaultCharacterSkills`（与兵种模板共用实例）
                 //   ⇒ 不镜像的话，新晋升的侍从在界面上显示的还是兵种模板那套数值（详见 `HeroSkillMirror`）。
                 try
@@ -724,7 +763,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// ⭐ 21 项用的**七档比例**（每档 3 项，合计 100%）。
-        /// ⚠️ 维护者 2026-10-19 定：AI 附属家族夫妻各 **3000** 点、覆盖**全部 21 项**，
+        /// ⚠️ 维护者  定：AI 附属家族夫妻各 **3000** 点、覆盖**全部 21 项**，
         ///   期望效果「**三个 250 左右**，其他纯随机」⇒ 第一档必须占 **25%**（750 / 3 项 = 250）。
         ///   其余六档递减：17/15/13/11/10/9 ⇒ 每项约 170/150/130/110/100/90。
         /// ⚠️ 没装战帆时只剩 18 项（6 档），算法按 `ratioSum` 归一 ⇒ 第一档约 275/项，仍在同一个量级。
@@ -753,12 +792,12 @@ namespace MeritMod.Core
             int tier = GetTroopTier(troopChar);
             int pool = (int)(veteran.MeritScore * tier * 0.1 + 0.5);
             if (pool <= 0) return result;
-            // ⭐ 分配算法唯一出口（2026-10-18 抽出）：侍从 cap 恒 300、跳过兵种模板已有值的技能
+            // ⭐ 分配算法唯一出口（ 抽出）：侍从 cap 恒 300、跳过兵种模板已有值的技能
             return DistributeRandomBase(pool, troopChar, 300, true, "晋升");
         }
 
         /// <summary>
-        /// ⭐⭐ **九项熟练度分配的唯一算法**（2026-10-18 抽出，供侍从与 AI 附属家族共用）。
+        /// ⭐⭐ **九项熟练度分配的唯一算法**（ 抽出，供侍从与 AI 附属家族共用）。
         ///
         /// 口径（沿用原 `BuildRandomBaseProficiency` 的算法，一字未改）：
         ///   · 目标 9 项 = `RandomBaseSkillIds`（社交3 + 狡诈3 + 管理3，**原版人物界面最下面三行**）；
@@ -771,7 +810,7 @@ namespace MeritMod.Core
         /// <param name="logTag">日志前缀（如 "晋升" / "AI附属"）</param>
         /// <param name="skillIds">
         /// 目标技能 id 列表；**null = 老口径** `RandomBaseSkillIds`（9 项）。
-        /// ⭐ 2026-10-19 新增（AI 附属家族要覆盖全部 21 项时传 `AllSkillIdsWithNaval`）——
+        /// ⭐  新增（AI 附属家族要覆盖全部 21 项时传 `AllSkillIdsWithNaval`）——
         /// 加可选参数而不是另写一份算法，**默认行为一字不变** ⇒ 侍从晋升完全不受影响。
         /// </param>
         /// <param name="groupRatios">
@@ -934,17 +973,18 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 设置Hero技能：
-        /// 只按兵种模板填充基础熟练度（CharacterObject.GetSkillValue）
-        /// 自由熟练度（服役+击杀）不自动分配，留给玩家手动加点
+        /// · 亲兵（P3）：8 项战斗技能取 RetainerProgression.GetLevel，其余技能保留兵种模板值；不叠加随机底子/自由分配。
+        /// · 非亲兵特殊路径（荣军院侍女 / 英灵殿召唤）：保留旧逻辑（兵种模板 + randomBase + allocations）。
         /// </summary>
         private static void SetHeroSkills(Hero hero, CharacterObject troopChar,
             VeteranRecord veteran, Dictionary<string, int> allocations,
             Dictionary<string, int> randomBase = null)
         {
-            // ⭐ 维护者 2026-09-26 方案 A：自由熟练度**也按战功算**（旧口径"服役×系数+击杀×系数"已废弃）
-            int freeProficiency = MeritPromotionReward.FreeProficiency(veteran.MeritScore);
-            MeritDebug.Log("晋升", string.Format("自由熟练度: {0}（{1}）- 不自动分配，留作自由点数",
-                freeProficiency, MeritPromotionReward.Describe(veteran.MeritScore)));
+            if (veteran != null && veteran.IsRetainer)
+            {
+                SetRetainerHeroSkills(hero, troopChar, veteran);
+                return;
+            }
 
             try
             {
@@ -1037,7 +1077,7 @@ namespace MeritMod.Core
                     }
                 }
 
-                MeritDebug.Log("晋升", string.Format("技能设置完成: 自由熟练度{0}, 已分配{1}", freeProficiency, allocated));
+                MeritDebug.Log("晋升", string.Format("特殊路径技能设置完成: 随机底子{0}, 已分配{1}", randomBaseTotal, allocated));
             }
             catch (Exception ex)
             {
@@ -1045,42 +1085,403 @@ namespace MeritMod.Core
             }
         }
 
+        private static bool IsBattleSkillId(string skillId)
+        {
+            if (string.IsNullOrEmpty(skillId) || RetainerConstants.BattleSkillIds == null) return false;
+            for (int i = 0; i < RetainerConstants.BattleSkillIds.Length; i++)
+                if (string.Equals(RetainerConstants.BattleSkillIds[i], skillId, StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        private static int BattleSkillPriority(string skillId)
+        {
+            if (RetainerConstants.BattleSkillIds == null) return 999;
+            for (int i = 0; i < RetainerConstants.BattleSkillIds.Length; i++)
+                if (string.Equals(RetainerConstants.BattleSkillIds[i], skillId, StringComparison.Ordinal)) return i;
+            return 999;
+        }
+
         /// <summary>
-        /// 设置自由属性点和专精点（未分配，不自动加点），统一以战功 MeritScore 衡量
-        /// 属性点 = 战功 / 每X战功给1属性点；专精点 = 战功 / 每X战功给1专精点
-        /// 战功已含斩将、参战、领军等，不再单独折算击杀/服役
+        /// P3：亲兵晋升的技能继承。8 项战斗技能取 RetainerProgression.GetLevel（0..300），
+        /// 其余 10 项保留 troopTemplate 的值；全部走 HeroDeveloper.SetInitialSkillLevel（XP 同步）。
         /// </summary>
-        private static void SetUnspentPoints(Hero hero, VeteranRecord veteran)
+        private static void SetRetainerHeroSkills(Hero hero, CharacterObject troopTemplate, VeteranRecord veteran)
         {
             try
             {
-                int merit = veteran.MeritScore;
-                // ⭐ 与面板共用同一处算法（MeritPromotionReward）
-                int attrPoints = MeritPromotionReward.AttributePoints(merit);
-                int focusPoints = MeritPromotionReward.FocusPoints(merit);
-
-                if (hero.HeroDeveloper != null && (attrPoints > 0 || focusPoints > 0))
+                if (hero == null || veteran == null) return;
+                if (troopTemplate == null)
                 {
-                    int beforeAttr = hero.HeroDeveloper.UnspentAttributePoints;
-                    int beforeFocus = hero.HeroDeveloper.UnspentFocusPoints;
-                    hero.HeroDeveloper.UnspentAttributePoints += attrPoints;
-                    hero.HeroDeveloper.UnspentFocusPoints += focusPoints;
-                    int afterAttr = hero.HeroDeveloper.UnspentAttributePoints;
-                    int afterFocus = hero.HeroDeveloper.UnspentFocusPoints;
-                    MeritDebug.Log("晋升", string.Format(
-                        "自由点数: {0}, 属性{1}->{2}, 专精{3}->{4}",
-                        MeritPromotionReward.Describe(merit),
-                        beforeAttr, afterAttr, beforeFocus, afterFocus));
+                    MeritDebug.Log("晋升", "亲兵技能继承跳过：兵种模板为空");
+                    return;
                 }
-                else
+                RetainerProgression.EnsureState(veteran, troopTemplate);
+                var skillTotals = new Dictionary<string, int>();
+                int battleTotal = 0;
+                foreach (string skillId in AllSkillIds)
                 {
-                    MeritDebug.Log("晋升", string.Format(
-                        "自由点数: 战功{0}, 属性{1}, 专精{2}", merit, attrPoints, focusPoints));
+                    SkillObject skill = FindSkillObject(skillId);
+                    if (skill == null) continue;
+                    int value = 0;
+                    if (IsBattleSkillId(skillId))
+                    {
+                        value = RetainerProgression.GetLevel(veteran, skillId);
+                        battleTotal += value;
+                        skillTotals[skillId] = value; // 含 0：明确覆盖为亲兵当前等级，不落回模板
+                    }
+                    else
+                    {
+                        try { value = troopTemplate.GetSkillValue(skill); } catch { value = 0; }
+                        if (value > 0) skillTotals[skillId] = value;
+                    }
                 }
+                HeroDeveloper dev = hero.HeroDeveloper;
+                foreach (var kv in skillTotals)
+                {
+                    SkillObject skill = FindSkillObject(kv.Key);
+                    if (skill == null) continue;
+                    try
+                    {
+                        if (dev != null) dev.SetInitialSkillLevel(skill, kv.Value);
+                        else hero.SetSkillValue(skill, kv.Value);
+                    }
+                    catch (Exception ex)
+                    {
+                        MeritDebug.Log("晋升", string.Format("亲兵技能 {0}={1} SetInitialSkillLevel异常，回退SetSkillValue: {2}", kv.Key, kv.Value, ex.Message));
+                        try { hero.SetSkillValue(skill, kv.Value); } catch { }
+                    }
+                }
+                MeritDebug.Log("晋升", string.Format(
+                    "亲兵技能继承: 8项战斗技能合计={0}（来自 RetainerProgression），其余技能取模板 {1}",
+                    battleTotal, troopTemplate.StringId));
             }
             catch (Exception ex)
             {
-                MeritDebug.Log("晋升", string.Format("SetUnspentPoints异常: {0}", ex.Message));
+                MeritDebug.Log("晋升", string.Format("SetRetainerHeroSkills异常: {0}", ex.Message));
+            }
+        }
+
+        /// <summary>
+        /// P3 折算点自动分配：total = 8 项亲兵战斗技能之和；
+        /// 专精点 = min(20, total / 100)，按 8 项等级从高到低加到每项 ≤5（保留英雄已有专精基础）；
+        /// 属性点 = min(6, total / 350)，按三系技能权重（活力=单手+双手+长杆，控制=弓+弩+投掷，耐力=骑术+跑动）整数分配不丢点。
+        /// 直接发放到 Hero（checkUnspentPoints=false），不占用/不依赖原生未分配点数；日志写请求与实际发放。
+        /// </summary>
+        private static void ApplyRetainerConversionPoints(Hero hero, VeteranRecord veteran)
+        {
+            try
+            {
+                if (hero == null || veteran == null) return;
+                HeroDeveloper dev = hero.HeroDeveloper;
+                if (dev == null)
+                {
+                    MeritDebug.Log("晋升", "亲兵折算点跳过：HeroDeveloper为空");
+                    return;
+                }
+                int total = 0;
+                for (int i = 0; i < RetainerConstants.BattleSkillIds.Length; i++)
+                    total += RetainerProgression.GetLevel(veteran, RetainerConstants.BattleSkillIds[i]);
+                int focusPoints = Math.Min(20, total / 100);
+                int attrPoints = Math.Min(6, total / 350);
+                int weightVigor = RetainerProgression.GetLevel(veteran, "OneHanded") + RetainerProgression.GetLevel(veteran, "TwoHanded") + RetainerProgression.GetLevel(veteran, "Polearm");
+                int weightControl = RetainerProgression.GetLevel(veteran, "Bow") + RetainerProgression.GetLevel(veteran, "Crossbow") + RetainerProgression.GetLevel(veteran, "Throwing");
+                int weightEndurance = RetainerProgression.GetLevel(veteran, "Riding") + RetainerProgression.GetLevel(veteran, "Athletics");
+                int weightSum = weightVigor + weightControl + weightEndurance;
+                int[] weights = { weightVigor, weightControl, weightEndurance };
+                int[] alloc = new int[3];
+                if (attrPoints > 0 && weightSum > 0)
+                {
+                    long[] remainders = new long[3];
+                    int assigned = 0;
+                    for (int i = 0; i < 3; i++)
+                    {
+                        long scaled = (long)attrPoints * weights[i];
+                        alloc[i] = (int)(scaled / weightSum);
+                        remainders[i] = scaled % weightSum;
+                        assigned += alloc[i];
+                    }
+                    int leftover = attrPoints - assigned;
+                    bool[] given = new bool[3];
+                    while (leftover > 0)
+                    {
+                        int best = -1;
+                        for (int i = 0; i < 3; i++)
+                        {
+                            if (given[i]) continue;
+                            if (best < 0 || remainders[i] > remainders[best] || (remainders[i] == remainders[best] && weights[i] > weights[best])) best = i;
+                        }
+                        if (best < 0) break;
+                        given[best] = true;
+                        alloc[best]++;
+                        leftover--;
+                    }
+                }
+                int maxAttr = 10;
+                try { if (Campaign.Current != null && Campaign.Current.Models != null && Campaign.Current.Models.CharacterDevelopmentModel != null) maxAttr = Campaign.Current.Models.CharacterDevelopmentModel.MaxAttribute; } catch { }
+                CharacterAttribute[] attrs = { DefaultCharacterAttributes.Vigor, DefaultCharacterAttributes.Control, DefaultCharacterAttributes.Endurance };
+                string[] attrNames = { "活力", "控制", "耐力" };
+                int actualAttr = 0;
+                for (int i = 0; i < 3; i++)
+                {
+                    if (alloc[i] <= 0) continue;
+                    CharacterAttribute attr = attrs[i];
+                    if (attr == null) { MeritDebug.Log("晋升", "属性折算跳过：属性对象为空 " + attrNames[i]); continue; }
+                    int cur = 0;
+                    try { cur = hero.GetAttributeValue(attr); } catch { }
+                    int give = Math.Min(alloc[i], Math.Max(0, maxAttr - cur));
+                    if (give > 0)
+                    {
+                        dev.AddAttribute(attr, give, false);
+                        actualAttr += give;
+                        MeritDebug.Log("晋升", string.Format("属性折算: {0} +{1}（{2}→{3}，权重{4}，分配{5}）", attrNames[i], give, cur, cur + give, weights[i], alloc[i]));
+                    }
+                    else MeritDebug.Log("晋升", string.Format("属性折算: {0} 已达上限 {1}，未发 {2} 点", attrNames[i], maxAttr, alloc[i]));
+                }
+                var ordered = new List<KeyValuePair<string, int>>();
+                for (int i = 0; i < RetainerConstants.BattleSkillIds.Length; i++)
+                {
+                    string id = RetainerConstants.BattleSkillIds[i];
+                    ordered.Add(new KeyValuePair<string, int>(id, RetainerProgression.GetLevel(veteran, id)));
+                }
+                ordered.Sort(delegate (KeyValuePair<string, int> a, KeyValuePair<string, int> b)
+                {
+                    int c = b.Value.CompareTo(a.Value);
+                    if (c != 0) return c;
+                    return BattleSkillPriority(a.Key).CompareTo(BattleSkillPriority(b.Key));
+                });
+                int remainingFocus = focusPoints;
+                int actualFocus = 0;
+                for (int i = 0; i < ordered.Count && remainingFocus > 0; i++)
+                {
+                    string skillId = ordered[i].Key;
+                    SkillObject skill = FindSkillObject(skillId);
+                    if (skill == null) { MeritDebug.Log("晋升", "专精折算跳过：找不到技能 " + skillId); continue; }
+                    int curFocus = 0;
+                    try { curFocus = dev.GetFocus(skill); } catch { }
+                    int give = Math.Min(remainingFocus, Math.Max(0, 5 - curFocus));
+                    if (give <= 0) continue;
+                    dev.AddFocus(skill, give, false);
+                    remainingFocus -= give;
+                    actualFocus += give;
+                    MeritDebug.Log("晋升", string.Format("专精折算: {0} +{1}（{2}→{3}，技能等级{4}）", skillId, give, curFocus, curFocus + give, ordered[i].Value));
+                }
+                MeritDebug.Log("晋升", string.Format(
+                    "亲兵折算点自动分配: 八项合计={0} ⇒ 属性点请求{1}/实际{2}（活力权重{3} 控制权重{4} 耐力权重{5}）；专精点请求{6}/实际{7}{8}",
+                    total, attrPoints, actualAttr, weightVigor, weightControl, weightEndurance, focusPoints, actualFocus,
+                    remainingFocus > 0 ? string.Format("（余 {0} 点未发：8项已满5或技能缺失）", remainingFocus) : ""));
+            }
+            catch (Exception ex)
+            {
+                MeritDebug.Log("晋升", string.Format("ApplyRetainerConversionPoints异常: {0}", ex.Message));
+            }
+        }
+
+        private static int CountHeroPerks(Hero hero)
+        {
+            int n = 0;
+            try
+            {
+                if (hero == null || PerkObject.All == null) return 0;
+                foreach (PerkObject perk in PerkObject.All)
+                    if (perk != null && hero.GetPerkValue(perk)) n++;
+            }
+            catch { }
+            return n;
+        }
+
+        /// <summary>
+        /// P3：按当前技能等级自动补选 Perk。反射直接调用原生私有 HeroDeveloper.SelectPerks，
+        /// 绕过 HeroDeveloperPatch 对 squire_ 的 DevelopCharacterStats 前缀（不重复花未分配点）。
+        /// 备选 Perk 由原版模型随机；不广播事件/不刷新界面。
+        /// </summary>
+        private static void SelectPerksForRetainer(Hero hero, VeteranRecord veteran)
+        {
+            try
+            {
+                if (hero == null || hero.HeroDeveloper == null)
+                {
+                    MeritDebug.Log("晋升", "Perk补选跳过：HeroDeveloper为空");
+                    return;
+                }
+                int before = CountHeroPerks(hero);
+                MethodInfo selectPerks = typeof(HeroDeveloper).GetMethod("SelectPerks", BindingFlags.Instance | BindingFlags.NonPublic);
+                if (selectPerks == null)
+                {
+                    MeritModSubModule.LogError("亲兵Perk补选失败：无法反射 HeroDeveloper.SelectPerks", new MissingMethodException("HeroDeveloper.SelectPerks"));
+                    return;
+                }
+                selectPerks.Invoke(hero.HeroDeveloper, null);
+                int after = CountHeroPerks(hero);
+                MeritDebug.Log("晋升", string.Format(
+                    "Perk补选完成: 新增 {0} 个（{1}→{2}）｜备选Perk随机、无界面刷新事件",
+                    after - before, before, after));
+            }
+            catch (TargetInvocationException tie)
+            {
+                MeritModSubModule.LogError("亲兵Perk补选异常（反射调用内部异常）", tie.InnerException ?? tie);
+            }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("亲兵Perk补选异常", ex);
+            }
+        }
+
+        private static ItemObject FindItemObject(string itemId)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(itemId)) return null;
+                return Game.Current?.ObjectManager?.GetObject<ItemObject>(itemId);
+            }
+            catch { return null; }
+        }
+
+        private static ItemModifier FindItemModifier(string modifierId)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(modifierId)) return null;
+                return Game.Current?.ObjectManager?.GetObject<ItemModifier>(modifierId);
+            }
+            catch { return null; }
+        }
+
+        /// <summary>
+        /// P3：把亲兵当前 RetainerEquipment 写入新 Hero 的战斗装备（不触碰民用/潜行，不从组池重复扣）。
+        /// 空槽保持为空；物品/修饰解析失败的槽记日志跳过；完成后清空 record.RetainerEquipment（已转出）。
+        /// </summary>
+        private static void ApplyInheritedRetainerEquipment(Hero hero, VeteranRecord veteran)
+        {
+            try
+            {
+                if (hero == null || veteran == null) return;
+                List<RetainerEquipSlot> slots = veteran.RetainerEquipment;
+                if (slots == null || slots.Count == 0)
+                {
+                    MeritDebug.Log("晋升", "装备继承：亲兵 RetainerEquipment 为空，保留新英雄模板默认装备");
+                    return;
+                }
+                var battleEq = new Equipment(Equipment.EquipmentType.Battle);
+                int built = 0, missItem = 0, missModifier = 0;
+                for (int i = 0; i < slots.Count; i++)
+                {
+                    RetainerEquipSlot s = slots[i];
+                    if (s == null || s.Slot < 0 || s.Slot >= 12 || string.IsNullOrEmpty(s.ItemId)) continue;
+                    ItemObject item = FindItemObject(s.ItemId);
+                    if (item == null)
+                    {
+                        missItem++;
+                        MeritDebug.Log("晋升", string.Format("装备继承跳过槽{0}：物品不存在 {1}", s.Slot, s.ItemId));
+                        continue;
+                    }
+                    ItemModifier modifier = null;
+                    string modId = RetainerPoolService.NormalizeModifierId(s.ModifierId);
+                    if (!string.IsNullOrEmpty(modId))
+                    {
+                        modifier = FindItemModifier(modId);
+                        if (modifier == null)
+                        {
+                            missModifier++;
+                            MeritDebug.Log("晋升", string.Format("装备继承槽{0}：修饰不存在 {1}，仅继承物品本体 {2}", s.Slot, modId, s.ItemId));
+                        }
+                    }
+                    try
+                    {
+                        battleEq[(EquipmentIndex)s.Slot] = new EquipmentElement(item, modifier);
+                        built++;
+                    }
+                    catch (Exception ex)
+                    {
+                        MeritDebug.Log("晋升", string.Format("装备继承槽{0}写入Equipment异常: {1}", s.Slot, ex.Message));
+                    }
+                }
+                bool applied = false;
+                if (built > 0)
+                {
+                    applied = ApplyBattleEquipmentToHero(hero, battleEq, "继承亲兵");
+                    MeritDebug.Log("晋升", string.Format("装备继承: 组装{0}槽，应用={1}（物品缺失{2}，修饰缺失{3}）", built, applied ? "成功" : "失败", missItem, missModifier));
+                }
+                else
+                {
+                    MeritDebug.Log("晋升", string.Format("装备继承: 无可解析装备（物品缺失{0}，修饰缺失{1}），保留模板默认装备", missItem, missModifier));
+                }
+                // 已转出：无论成功与否都清空，避免晋升后的档案仍挂着亲兵装备可被再次退回池
+                veteran.RetainerEquipment = new List<RetainerEquipSlot>();
+            }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("亲兵装备继承异常", ex);
+                try { veteran.RetainerEquipment = new List<RetainerEquipSlot>(); } catch { }
+            }
+        }
+
+        /// <summary>把一件 Battle Equipment 应用到 Hero（只动 BattleEquipment 与 FirstBattleEquipment 镜像，不覆盖民用/潜行）。</summary>
+        private static bool ApplyBattleEquipmentToHero(Hero hero, Equipment sourceEq, string label)
+        {
+            try
+            {
+                if (hero == null || sourceEq == null) return false;
+                Equipment battleClone = CloneEquipment(sourceEq);
+                if (battleClone == null) return false;
+                CopyEquipmentSlots(sourceEq, battleClone);
+                SetEquipmentType(battleClone, Equipment.EquipmentType.Battle);
+                bool applied = false;
+                try
+                {
+                    MethodInfo setter = typeof(Hero).GetMethod("set__battleEquipment", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                    if (setter != null)
+                    {
+                        setter.Invoke(hero, new object[] { battleClone });
+                        applied = true;
+                        MeritDebug.Log("晋升", label + "：反射替换 BattleEquipment 成功");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MeritDebug.Log("晋升", label + "：反射替换 BattleEquipment 异常: " + ex.Message);
+                }
+                if (!applied)
+                {
+                    try
+                    {
+                        Equipment current = hero.BattleEquipment;
+                        if (current != null)
+                        {
+                            for (int i = 0; i < 12; i++)
+                            {
+                                try { current[i] = sourceEq[i]; } catch { }
+                            }
+                            applied = true;
+                            MeritDebug.Log("晋升", label + "：回退为逐槽写入 BattleEquipment 成功");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        MeritDebug.Log("晋升", label + "：逐槽写入 BattleEquipment 异常: " + ex.Message);
+                    }
+                }
+                if (applied)
+                {
+                    try { LogEquipmentSlots(label + "-Battle", hero.BattleEquipment); } catch { }
+                    try
+                    {
+                        CharacterObject charObj = hero.CharacterObject;
+                        if (charObj != null && charObj.FirstBattleEquipment != null && hero.BattleEquipment != null)
+                        {
+                            if (IsEquipmentSharedWithTemplate(charObj, charObj.FirstBattleEquipment, Equipment.EquipmentType.Battle))
+                                MeritDebug.Log("晋升", "跳过同步 FirstBattleEquipment：与兵种模板共享同一对象");
+                            else
+                                charObj.FirstBattleEquipment.FillFrom(hero.BattleEquipment);
+                        }
+                    }
+                    catch (Exception ex) { MeritDebug.Log("晋升", label + "：同步 FirstBattleEquipment 异常: " + ex.Message); }
+                }
+                return applied;
+            }
+            catch (Exception ex)
+            {
+                MeritDebug.Log("晋升", label + "：ApplyBattleEquipmentToHero 异常: " + ex.Message);
+                return false;
             }
         }
 
@@ -1193,7 +1594,7 @@ namespace MeritMod.Core
                 // 导致刚建立的侍从Reset时恢复旧装备（或空装备），装备消失
                 // 经历游戏时间后原生逻辑自动同步两者，所以正常
                 //
-                // ⭐⭐ 2026-10-04 深夜（维护者实测"衣服位置透明、能看到背后"+ 排查到底）：
+                // ⭐⭐  深夜（维护者实测"衣服位置透明、能看到背后"+ 排查到底）：
                 //   ⚠️⚠️ 下面那句 `FillFrom` 是**就地写对象**，而 `CharacterObject` 的装备**可能是和兵种模板共享的**！
                 //   反编译铁证：`BasicCharacterObject.cs:173-176`
                 //     `public void InitializeEquipmentsOnLoad(BasicCharacterObject character) { _equipmentRoster = character._equipmentRoster; }`
@@ -1302,8 +1703,8 @@ namespace MeritMod.Core
                 {
                     try
                     {
-                        Equipment civilianEq = EquipmentSelectPanelVM.LastCivilianEquipment;
-                        string source = "装备面板缓存";
+                        Equipment civilianEq = null;
+                        string source = "玩家主英雄";
 
                         if (civilianEq == null && Hero.MainHero != null)
                         {
@@ -1343,7 +1744,7 @@ namespace MeritMod.Core
         /// 克隆Equipment对象（优先用Clone方法，后备用FillFrom）
         /// </summary>
         /// <summary>
-        /// ⭐⭐ 2026-10-04 深夜新增：这套装备**是不是与兵种模板共享同一个对象**。
+        /// ⭐⭐  深夜新增：这套装备**是不是与兵种模板共享同一个对象**。
         ///
         /// 【为什么必须有这个判据】反编译铁证：
         /// · `BasicCharacterObject.cs:173-176`
@@ -1511,7 +1912,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>设置百科介绍。
-        /// ⚠️ `introOverride`（2026-09-27 新增，荣军院侍女用）：非空时**取代军事履历那一段**，
+        /// ⚠️ `introOverride`（ 新增，荣军院侍女用）：非空时**取代军事履历那一段**，
         ///   只保留自动生成的背景段 + 传进来的那句介绍 —— 侍女没有"入伍/服役"这回事。</summary>
         private static void SetEncyclopediaText(Hero hero, VeteranRecord veteran,
             string prefix, string suffix, CharacterObject troopChar, int promotionDay,
@@ -1537,9 +1938,14 @@ namespace MeritMod.Core
                     ? string.Format("家乡{0}", settlementName)
                     : "无父无母，流浪成长";
 
-                SquireBackgroundGenerator.BackgroundResult bg =
-                    SquireBackgroundGenerator.Generate(SquireBackgroundGenerator.CultureIdOf(troopChar));
-                string bgText = SquireBackgroundGenerator.BuildBackgroundParagraph(bg);
+                // 0.7.0：背景在亲兵阶段已生成并存档（RetainerBackgroundText / Traits）；这里优先沿用档案，缺才现生成（旧档）
+                SquireBackgroundGenerator.BackgroundResult bg = null;
+                string bgText = veteran.RetainerBackgroundText;
+                if (string.IsNullOrEmpty(bgText))
+                {
+                    bg = SquireBackgroundGenerator.Generate(SquireBackgroundGenerator.CultureIdOf(troopChar));
+                    bgText = SquireBackgroundGenerator.BuildBackgroundParagraph(bg);
+                }
 
                 string recordText = string.Format(
                     "{0}（{1}），{2}人氏，{3}。\n" +
@@ -1561,7 +1967,11 @@ namespace MeritMod.Core
                 string bio = string.IsNullOrEmpty(bgText) ? body : bgText + "\n" + body;
 
                 hero.EncyclopediaText = new TextObject(bio, null);
-                SquireBackgroundGenerator.ApplyTraits(hero, bg);
+                // 特质：有亲兵档案存下的背景倾向 → 直接沿用（与背景文本一致）；否则用刚生成的结果
+                if (veteran.RetainerBackgroundTraits != null && veteran.RetainerBackgroundTraits.Length > 0)
+                    MeritMod.Retainer.RetainerBackgroundService.ApplyStoredTraits(hero, veteran);
+                else
+                    SquireBackgroundGenerator.ApplyTraits(hero, bg);
                 MeritDebug.Log("晋升", string.IsNullOrEmpty(introOverride)
                     ? "百科介绍已设置（含背景故事）"
                     : "百科介绍已设置（含背景故事；正文用调用方给的介绍，无入伍段）");

@@ -8,7 +8,7 @@ using TaleWorlds.CampaignSystem.Settlements;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【骑士领日结算】—— **全项目唯一给骑士领收入的地方**（2026-10-03，骑士领 MVP 第二步）。
+    /// 【骑士领日结算】—— **全项目唯一给骑士领收入的地方**（，骑士领 MVP 第二步）。
     ///
     /// 由 `MeritCampaignBehavior.OnDailyTick()` 调用（受 MCM「附庸家族功能总开关」门控，
     /// 与荣军院那块 `HallDailyTick()` 并列、互不影响）。
@@ -104,7 +104,7 @@ namespace MeritMod.Core
                         continue;
                     }
 
-                    // ⭐⭐ 2026-10-04（量具乙）：**驻留领主的每日体检** ——
+                    // ⭐⭐ （量具乙）：**驻留领主的每日体检** ——
                     //   维护者报「骑士领的驻留领主会变透明（**头像 + 村子对话**都透明）」。
                     //   而"头像 / 面板 / 百科"读的是 `CharacterObject.Equipment`（=`_equipmentRoster.DefaultEquipment`，
                     //   见 `CharacterViewModel.FillFrom`）—— **这一份从来没进过日志** ⇒ 每天打一行，不刷屏。
@@ -198,16 +198,16 @@ namespace MeritMod.Core
                 //    ⚠️ 放在"给钱"之后 —— 纠偏本身不改钱，但归属变了会影响次日的纳贡口径
                 VassalDiplomacyGuard.DailyGuard();
 
-                // ⭐ 2026-10-03：骑士领驻军**本地补员**（每 100 户每天 1 人；不碰头人池）+ **驻军练兵**（补进来的 1 级兵自己练上去）
+                // ⭐ ：骑士领驻军**本地补员**（每 100 户每天 1 人；不碰头人池）+ **驻军练兵**（补进来的 1 级兵自己练上去）
                 GarrisonLocalRecruitService.RecruitAndDrillDailyForEstates();
 
-                // ⭐ 2026-10-04 维护者定的机制：**配偶 / 家族领主的安置与带兵**
+                // ⭐  维护者定的机制：**配偶 / 家族领主的安置与带兵**
                 //   ① 无部队的家族领主 ⇒ 安置回骑士领（**骑士领迁移时靠这一步跟着走**）；
                 //   ② 按家族等级给栏位补部队（1 级只有 1 个栏位 = 领袖那支 ⇒ 配偶留在村里当"流动头人"；2 级起她能带兵）。
                 //   ⚠️ 挂在日结算里 ⇒ 天然受「附庸家族功能总开关」门控，且一天一次、不在热路径上。
                 MarriageSpouseService.DailyTick();
 
-                // ⭐ 2026-10-03：**无封地**的附庸 ⇒ 改由**玩家支付维系费**（纳贡的反向；按家族等级，见方案 §七）
+                // ⭐ ：**无封地**的附庸 ⇒ 改由**玩家支付维系费**（纳贡的反向；按家族等级，见方案 §七）
                 SettleMaintenanceForLandlessVassals();
             }
             catch (Exception ex)
@@ -308,7 +308,7 @@ namespace MeritMod.Core
         // ══════════════════════ 无封地附庸：玩家支付维系费 ══════════════════════
 
         /// <summary>
-        /// 维系费 = **按家族等级**（维护者 2026-10-03 定案 A）。
+        /// 维系费 = **按家族等级**（维护者  定案 A）。
         /// ⚠️ 参照原生经济档位选的量级：原生判「穷」是 `Leader.Gold &lt; 40000`（`FactionHelper.OwnerClanEconomyEffectOnGarrisonSizeConstant`）
         ///   ⇒ 一年（360 天）3.6 万 ~ 28.8 万，正好覆盖「穷档 → 富档」，语义上就是「按爵位发俸禄」。
         /// </summary>
@@ -326,7 +326,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// **无封地的附庸 ⇒ 玩家每日支付维系费**（2026-10-03 维护者定案：收回封地 = 调动，纳贡反转成玩家支付）。
+        /// **无封地的附庸 ⇒ 玩家每日支付维系费**（ 维护者定案：收回封地 = 调动，纳贡反转成玩家支付）。
         ///
         /// ⚠️ 与纳贡**方向相反**、且**不受金库门槛限制**（这是玩家的义务，不是他的收入）。
         /// ⚠️ 玩家付不起 ⇒ **欠着 + 他抱怨两句**，**不掉关系、不影响他的家族与行为逻辑**（维护者明确定案）。
@@ -340,7 +340,7 @@ namespace MeritMod.Core
                 Hero player = Hero.MainHero;
                 if (player == null) return;
 
-                var vassals = VassalClanManager.PlayerVassals;   // ⚠️ 2026-10-18 T6：只结算玩家自己的附庸
+                var vassals = VassalClanManager.PlayerVassals;   // ⚠️  T6：只结算玩家自己的附庸
                 if (vassals == null || vassals.Count == 0) return;
 
                 for (int i = 0; i < vassals.Count; i++)

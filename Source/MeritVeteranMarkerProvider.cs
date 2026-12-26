@@ -8,7 +8,7 @@ namespace MeritMod.Core
     /// <summary>
     /// 【老兵头顶标记的数据源】—— 由 **我们自己的层** `MeritVeteranMarkerOverlay` 驱动（**不是**原生工厂）。
     ///
-    /// ⚠️⚠️ **别再往 `MissionNameMarkerFactory` 注册本类**（2026-09-25 实测踩坑）：
+    /// ⚠️⚠️ **别再往 `MissionNameMarkerFactory` 注册本类**（ 实测踩坑）：
     ///   原生那套个体名牌层**只在城镇/村庄/酒馆/伪装等任务里被创建**，**野战与攻城里压根没有**
     ///   （`SandBoxMissionViews.cs` 的 `CreateMissionNameMarkerUIHandler` 调用点里没有 `OpenBattleMission`）
     ///   ⇒ 注册了也不会被收集，战斗里一个标记都不会有。
@@ -102,7 +102,7 @@ namespace MeritMod.Core
                 // 身份层可能还没建（provider 的 CreateMarkers 常常是本场最早的一次调用）
                 if (!MeritVeteranBinder.EnsureBuilt()) return;
 
-                // ⭐⭐ 2026-09-27 维护者：标识拆成两个开关 —— **逐条**按"这条档案有没有战斗职位"决定要不要产出：
+                // ⭐⭐  维护者：标识拆成两个开关 —— **逐条**按"这条档案有没有战斗职位"决定要不要产出：
                 //    · 无职位的老兵 ⇒ 吃「显示老兵标识」（绿点）
                 //    · 有战斗职位的（老兵或侍从）⇒ 吃「显示职位标识」（金点）
                 //    ⚠️ 必须在**这里**逐条判，不能像以前那样在入口一刀切 —— 否则单关一种会把另一种也关掉。
@@ -115,7 +115,7 @@ namespace MeritMod.Core
                 //    绝不传一个不存在的样式名（那会落到隐藏默认层 ⇒ 图标/文字看不见，且零报错）
                 MeritSpriteLoader.EnsureMarkerStyles();
                 bool stylesReady = MeritSpriteLoader.MarkerStylesReady;
-                // ⚠️ 名字用**原生颜色**（维护者 2026-09-26 明确："不要金色名字，名字要正常的"）⇒ 我方绿字 `Friendly`
+                // ⚠️ 名字用**原生颜色**（维护者  明确："不要金色名字，名字要正常的"）⇒ 我方绿字 `Friendly`
                 const string nameType = "Friendly";
 
                 int added = 0;
@@ -127,10 +127,10 @@ namespace MeritMod.Core
                     Agent agent = kv.Key;
                     if (agent == null || !agent.IsActive()) continue;
 
-                    // ⭐ 点点颜色：**有战斗职位＝金点**、**无职位＝绿点**（维护者 2026-09-26 拍板）
+                    // ⭐ 点点颜色：**有战斗职位＝金点**、**无职位＝绿点**（维护者  拍板）
                     bool titled = kv.Value != null && !string.IsNullOrEmpty(kv.Value.TitleKindId);
 
-                    // ⚠️⚠️ 2026-10-21（0.6.0 · 真实记账）：**这一行是必须的，删了就会复发 2026-09-27 那个 bug**
+                    // ⚠️⚠️ （0.6.0 · 真实记账）：**这一行是必须的，删了就会复发  那个 bug**
                     //   （维护者当时报「所有士兵头上都有绿色圈」）。
                     //   原因：身份层现在的池子是**全部士兵**（记账要绑全员），而以前它的池子只放 `IsVeteran || 带职位`。
                     //   ⇒ "没职位就画绿点"这句在今天是错的，必须自己判 `IsVeteran`。

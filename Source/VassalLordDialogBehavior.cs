@@ -11,19 +11,19 @@ using TaleWorlds.Library;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【附庸家族 · 领袖对话】—— 附庸领袖的对话入口（2026-10-03；同日深夜按维护者要求改为**全权接管**）。
+    /// 【附庸家族 · 领袖对话】—— 附庸领袖的对话入口（；同日深夜按维护者要求改为**全权接管**）。
     ///
     /// 三项：**调整纳贡比例（0/10/20/30%）/ 查看封地情况 / 收回封地（二次确认）**。
-    /// ⛔ **「随我出征」已按维护者要求关闭**（2026-10-03：有 bug，入口摘掉、代码保留）。
+    /// ⛔ **「随我出征」已按维护者要求关闭**（：有 bug，入口摘掉、代码保留）。
     ///
-    /// ⚠️⚠️ **2026-10-03 维护者要求：「像其他侍从对话一样，由我们全权负责对话内容」**
+    /// ⚠️⚠️ ** 维护者要求：「像其他侍从对话一样，由我们全权负责对话内容」**
     ///   ⇒ 入口从「挂在原生 `hero_main_options` 下面」改成 **从对话起点 `start` 直接抢进我们的根节点**
     ///     （照侍从的 `squire_entry`：`AddDialogLine(id, "start", "squire_root", …, IsSquireConversation)`）。
     ///   ⇒ 好处：**原生那一整棵领主对话选项**（换身份 / 送礼 / 交易 / 让他加入王国 / 领主任命…）
     ///     根本不会被展示 —— 因为对话流程压根不会进 `hero_main_options` 这一层。
     ///   ⚠️ 用 `priority` 高于原生 `start` 入口，确保我们赢（原生 `CaravanConversationsCampaignBehavior` 用 100）。
     ///
-    /// ⚠️ 称呼口径（维护者 2026-10-03）：**沿用原生的称呼变量 `{PLAYER_TITLE}`**（随玩家身份自动变，
+    /// ⚠️ 称呼口径（维护者 ）：**沿用原生的称呼变量 `{PLAYER_TITLE}`**（随玩家身份自动变，
     ///   侍从对话用的就是它），**不出现「宗主」这类自造称谓**。
     ///
     /// ⚠️ 本类只调 `VassalClanManager` / `VassalClanService` 的公开 API，不自己动存档数据。
@@ -56,10 +56,10 @@ namespace MeritMod.Core
 
                 // ── 入口：**从对话起点 `start` 直接抢进我们的根**（全权接管；原生领主树不会被展示）──
                 //    ⚠️ `AddDialogLine` 的 priority 默认就是 100，这里给 120 确保压过原生 start 入口。
-                // ⭐ 2026-10-04 深夜（维护者要求：按集权理念 + 侍从身份统一口吻）：
+                // ⭐  深夜（维护者要求：按集权理念 + 侍从身份统一口吻）：
                 //   加个「回」字起句 —— 与侍从对话那套（「回{PLAYER_TITLE}，甲胄未冷，听候差遣」）**同一个说法**，
                 //   体现他是**您门下出身**的人，而不是平起平坐的独立领主。
-                // ⭐⭐ 2026-10-04 深夜（维护者实测报的洞）：入口条件从 `IsVassalLeader`（**只认族长**）
+                // ⭐⭐  深夜（维护者实测报的洞）：入口条件从 `IsVassalLeader`（**只认族长**）
                 //   放宽成 `IsVassalMember`（**家族维度**，覆盖随迁进来的配偶 / 族人）——
                 //   否则配偶的对话不被接管、走原生领主菜单，玩家能把他「换个身份」转走。
                 //   ⚠️ 放宽的**只是入口**：纳贡 / 封地情况 / 调整封地等族长专属选项各自仍挂领袖判据。
@@ -72,30 +72,30 @@ namespace MeritMod.Core
 
                 starter.AddPlayerLine("merit_vassal_tribute", "merit_vassal_root", "merit_vassal_tribute_node",
                     "{=!}纳贡的事，我想调整一下。", IsVassalLeader, null);
-                // ⛔ 2026-10-03 维护者：「随我出征功能有 bug，先关闭」⇒ **入口先摘掉**（`OnSortie` 方法保留，见下方注释）。
+                // ⛔  维护者：「随我出征功能有 bug，先关闭」⇒ **入口先摘掉**（`OnSortie` 方法保留，见下方注释）。
                 //    恢复时把下面这行 `AddPlayerLine` 取消注释即可（功能本体一行没动）。
                 // starter.AddPlayerLine("merit_vassal_sortie", "merit_vassal_root", "close_window",
                 //     "{=!}随我出征。", IsVassalLeader, OnSortie);
-                // ⭐ 2026-10-04 维护者要求：**让她自己说出来**（原来是"退对话 + 屏幕播报"）。
+                // ⭐  维护者要求：**让她自己说出来**（原来是"退对话 + 屏幕播报"）。
                 //   ⚠️ 动态文本走 `GameTexts.SetVariable` ⇒ **必须一行一个变量名**（多条行共用会全显示同一个值）；
                 //     本路口**只有一句台词**用这个变量，所以安全。
                 starter.AddPlayerLine("merit_vassal_info", "merit_vassal_root", "merit_vassal_info_node",
                     "{=!}你的封地情况如何？", IsVassalLeader, OnShowInfo);
                 starter.AddDialogLine("merit_vassal_info_line", "merit_vassal_info_node", "merit_vassal_root",
                     "{=!}{VASSAL_ESTATE_INFO}", null, null);
-                // ⭐ 2026-10-04 维护者要求：附庸对话补上「更改称呼」（侍从对话本来就有，附庸漏了）
+                // ⭐  维护者要求：附庸对话补上「更改称呼」（侍从对话本来就有，附庸漏了）
                 starter.AddPlayerLine("merit_vassal_title", "merit_vassal_root", "merit_vassal_title_hint",
                     "{=!}更改你对我的称呼。", IsVassalMember, OpenTitleInput);
                 starter.AddDialogLine("merit_vassal_title_hint_line", "merit_vassal_title_hint", "merit_vassal_root",
                     "{=!}请在弹出的框中填写您希望的称呼。", null, null);
-                // ⭐ 2026-10-04 维护者要求：**把「改变」与「收回」收进一个子菜单**「我要调整你的封地」。
+                // ⭐  维护者要求：**把「改变」与「收回」收进一个子菜单**「我要调整你的封地」。
                 //    根节点只留这一条入口 —— 免得根菜单被"收回 / 重封"两条平行项塞满、还看不出它们是同一件事。
-                // ⭐⭐ 2026-10-04 晚（维护者要求 · 方案Ⅱ）：**入口本身也按状态分** ——
+                // ⭐⭐  晚（维护者要求 · 方案Ⅱ）：**入口本身也按状态分** ——
                 //    这条**只有他名下有骑士领时才出现**；无封地时根节点直接给「我想给你安排一处新的封地。」，
                 //    ⇒ 玩家一眼就能看出他到底有没有地，也不必让无地的人进子菜单后被问"还是收回去？"（他没地可收）。
                 starter.AddPlayerLine("merit_vassal_estate", "merit_vassal_root", "merit_vassal_estate_node",
                     "{=!}我要调整你的封地。", CanAdjustFief, null);
-                // ⚠️⚠️ 2026-10-04 补回（维护者报"忘了加这个导致无骑士领了"）：
+                // ⚠️⚠️  补回（维护者报"忘了加这个导致无骑士领了"）：
                 //   「安排新封地」**必须留在根节点**——无封地的附庸（被收回后）要能**一眼看到**这条路，
                 //   而不该逼玩家进子菜单里翻。它与子菜单里的「我想给你重新安排一处封地。」
                 //   **同条件（`CanRegrantEstate`）、同目标节点（`merit_vassal_regrant_node`）** ⇒ 一份实现。
@@ -113,7 +113,7 @@ namespace MeritMod.Core
                 starter.AddPlayerLine("merit_vassal_leave", "merit_vassal_root", "close_window",
                     "{=!}就这样吧。", null, OnLeaveConversation);
 
-                // ── 封地调整子节点（⚠️ 2026-10-04 晚起：**只有他名下有骑士领时**才进得来，见根节点那条的条件）──
+                // ── 封地调整子节点（⚠️  晚起：**只有他名下有骑士领时**才进得来，见根节点那条的条件）──
                 //    台词按状态分两句：有地 ⇒ 问"换个地方 / 收回"；无地 ⇒ 问"重新安排到哪里"。
                 starter.AddDialogLine("merit_vassal_estate_prompt_has", "merit_vassal_estate_node", "merit_vassal_estate_node",
                     "{=!}您说，是要给我换个地方，还是收回去？", CanRevokeEstate, null);
@@ -122,7 +122,7 @@ namespace MeritMod.Core
                     "{=!}您说，是要换一处领地，还是换成村庄？", CanChangeDomain, null);
                 starter.AddDialogLine("merit_vassal_estate_prompt_none", "merit_vassal_estate_node", "merit_vassal_estate_node",
                     "{=!}您说，要给我重新安排到哪里？", CanRegrantEstate, null);
-                // ⭐⭐ 2026-10-04 深夜（维护者报"调整封地里只有收回、没移动"）：**「换个地方」从这里接上了** ——
+                // ⭐⭐  深夜（维护者报"调整封地里只有收回、没移动"）：**「换个地方」从这里接上了** ——
                 //    原来它挂的是"**无地**"条件（`CanRegrantEstate`），而子菜单只让**有地**的人进来
                 //    ⇒ 两者互斥、条件恒假 ⇒ 玩家永远看不到它（我上一轮把它当"待办"留着了，是错的）。
                 //    现在改成 `CanRevokeEstate`（有地时出现），并指向**它自己的节点** `merit_vassal_move_node`
@@ -136,7 +136,7 @@ namespace MeritMod.Core
                     "{=!}我想给你重新安排一处封地。", CanRegrantEstate, null);
                 starter.AddPlayerLine("merit_vassal_estate_back", "merit_vassal_estate_node", "merit_vassal_root",
                     "{=!}算了，这事以后再说。", null, null);
-                // ⭐ 2026-10-18（计划书 T7）：**领地级**封地可随时收回（⛔ 不扣关系，维护者定案）。
+                // ⭐ （计划书 T7）：**领地级**封地可随时收回（⛔ 不扣关系，维护者定案）。
                 //    ⚠️ 只在"他家名下真的有城镇/城堡"时出现；村庄骑士领仍走上面的「收回封地」。
                 starter.AddPlayerLine("merit_vassal_domain_revoke", "merit_vassal_estate_node", "merit_vassal_domain_revoke_node",
                     "{=!}我要收回你的领地。", CanRevokeDomain, null);
@@ -155,7 +155,7 @@ namespace MeritMod.Core
                 starter.AddPlayerLine("merit_vassal_migrate_village", "merit_vassal_estate_node", "merit_vassal_estate_node",
                     "{=!}我想把封地换成一处村庄。", CanMigrateToVillage, OnMigrateToVillage);
 
-                // ── ⭐ 2026-10-04 深夜：**搬迁（换个地方）** —— 有封地时的"一步换地" ──
+                // ── ⭐  深夜：**搬迁（换个地方）** —— 有封地时的"一步换地" ──
                 starter.AddDialogLine("merit_vassal_move_prompt", "merit_vassal_move_node", "merit_vassal_move_node",
                     "{=!}您指哪儿，我就搬去哪儿。", null, null);
                 starter.AddPlayerLine("merit_vassal_move_yes", "merit_vassal_move_node", "close_window",
@@ -182,12 +182,12 @@ namespace MeritMod.Core
                 starter.AddPlayerLine("merit_vassal_revoke_no", "merit_vassal_revoke_node", "merit_vassal_root",
                     "{=!}先放着。", null, null);
 
-                // ── ⭐ 2026-10-03（B4）：**给"没有封地"的附庸重新安排一处封地** ──
+                // ── ⭐ （B4）：**给"没有封地"的附庸重新安排一处封地** ──
                 //    维护者对"收回封地"的定调是**调动**（家族/身份/行为逻辑全不变）⇒ 必须能**再派回去**，
                 //    否则收回成了单向操作、他的家族再无发展（他的家族只剩他一个人孤零零的）。
                 //    ⚠️ 入口已收进「我要调整你的封地」子菜单。
                 //    ⚠️ 弹窗与二次确认**复用分封那套实现**（`VassalEnfeoffDialogBehavior.ShowVillagePickerFor`）。
-                // ⭐⭐ 2026-10-04 深夜（维护者点名）：原句是「……{PLAYER_TITLE}，**我还以为您不要我了**。您指哪里，我就去哪里。」
+                // ⭐⭐  深夜（维护者点名）：原句是「……{PLAYER_TITLE}，**我还以为您不要我了**。您指哪里，我就去哪里。」
                 //   —— 那是"被冷落的侍从"的委屈语气，**一个受封的领主说这话很诡异**（维护者原话）。
                 //   ⇒ 改成家臣式的听命：不撒娇、不抱怨，只认「您指哪儿，我就去哪儿」。
                 starter.AddDialogLine("merit_vassal_regrant_prompt", "merit_vassal_regrant_node", "merit_vassal_regrant_node",
@@ -197,7 +197,7 @@ namespace MeritMod.Core
                 starter.AddPlayerLine("merit_vassal_regrant_no", "merit_vassal_regrant_node", "merit_vassal_root",
                     "{=!}再等等。", null, null);
 
-                // ⭐ 2026-10-03：给附庸领袖安排亲事（与侍从对话**共用同一份实现** ⇒ 两个状态都有）
+                // ⭐ ：给附庸领袖安排亲事（与侍从对话**共用同一份实现** ⇒ 两个状态都有）
                 // ⚠️ 第 5 个参数 = **成婚前的遭遇收尾**（幂等：`PlayerEncounter.Current == null` 直接返回）
                 SquireMarriageDialogHelper.Register(starter, "merit_vassal_root", "merit_marriage",
                     IsVassalLeader, () => FinishEncounterIfNeeded());
@@ -216,8 +216,8 @@ namespace MeritMod.Core
         }
 
         // ══════════════════════ 对话结束的收尾 ══════════════════════
-        // ⚠️⚠️ 这是本项目**早就踩过的老坑**（侍从那边解决的，见 `内部资料` §6.1 与
-        //   `内部归档` §6.1）：
+        // ⚠️⚠️ 这是本项目**早就踩过的老坑**（侍从那边解决的，见 `内部经验记录` §6.1 与
+        //   `_archive\MeritMod-侍从排查与原生AI-细节-2026-09.md` §6.1）：
         //   **大地图上与部队对话结束，若不收尾 `PlayerEncounter`，原生 `encounter_meeting` 的 `on_init`
         //     会因 `MeetingDone` 直接切到【敌对遭遇菜单】⇒ 玩家能对自己人"攻击"，实测会发生真实战斗。**
         //   ⇒ 附庸领袖对话同样适用（本轮维护者反馈的"对话结束后进入遭遇战斗"就是这个）。
@@ -226,7 +226,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 对话结束：只有"本次对话对象里有**我方附庸家族的人**"时才插手，其它对话一律不管。
-        /// ⭐ 2026-10-04 深夜：判据从"只认族长"扩到"**家族成员**"——
+        /// ⭐  深夜：判据从"只认族长"扩到"**家族成员**"——
         ///   家属（配偶 / 族人）的对话现在也归我们接管（`IsVassalMember`），而 `FindVassalLeaderIn` 只认族长，
         ///   会把他们漏掉（那样收尾与关界面都不会发生）。
         /// </summary>
@@ -265,7 +265,7 @@ namespace MeritMod.Core
                 FinishEncounterIfNeeded();
                 if (talkHero != null) ReleaseEngageLock(talkHero);
 
-                // ⭐⭐ 2026-10-04 深夜（维护者实测「面板还是得手动关闭」）：
+                // ⭐⭐  深夜（维护者实测「面板还是得手动关闭」）：
                 //   **对话一结束就关掉盖在大地图上的界面** —— 原生会在对话结束时把"**发起这次对话的那个界面**"
                 //   （部队界面 / 家族界面）**恢复出来**（日志实证：`Conversation End` 之后紧跟着
                 //   `NavalGauntletClanScreen::HandleActivate`）；而婚配 / 分封自己的收尾还要**等过场**，
@@ -274,7 +274,7 @@ namespace MeritMod.Core
                 //   ⚠️ `CloseMapOverlays()` 自带安全闸：**遭遇中 / 定居点内一律不动**
                 //      （保护 `PlayerEncounter` / `LocationEncounter`，那是 0xC0000005 的雷区），失败只记日志。
                 //
-                //   ⭐⭐ 2026-10-04 深夜（维护者报「两个界面一个都没解决」+ 给出正解思路）：
+                //   ⭐⭐  深夜（维护者报「两个界面一个都没解决」+ 给出正解思路）：
                 //     **先打「开启渠道封锁窗」，再关界面** —— 界面（`ClanState`/`PartyState`）一直躺在
                 //     GameState 栈里，对话只是盖在它上面的 `MissionState`；对话一结束引擎 Pop 掉 `MissionState`
                 //     ⇒ **栈顶又轮回到那个界面** ⇒ 靠"事后关"永远慢一拍（实测只差 67ms）。
@@ -408,7 +408,7 @@ namespace MeritMod.Core
         // ══════════════════════ 条件 ══════════════════════
 
         /// <summary>
-        /// 对话对象是不是**我方附庸家族的成员**（含族长）—— ⭐ 2026-10-04 深夜新增。
+        /// 对话对象是不是**我方附庸家族的成员**（含族长）—— ⭐  深夜新增。
         ///
         /// 【为什么要加它】维护者实测报的洞：**分封后随迁进附庸家族的配偶，对话没有被我们接管**
         ///   ⇒ 他走的是**原生领主菜单**（换身份 / 送礼 / 交易 / 让他加入王国…）⇒
@@ -434,7 +434,7 @@ namespace MeritMod.Core
                     if (h.Clan != null)
                     {
                         VassalClanRecord byClan = VassalClanManager.FindByClanId(h.Clan.StringId);
-                        // ⚠️⚠️ 2026-10-18（T6 修正 · 维护者实测）：**只认玩家自己的附庸**。
+                        // ⚠️⚠️ （T6 修正 · 维护者实测）：**只认玩家自己的附庸**。
                         //   AI 领主的侍从附属家族（`SuzerainClanId = AI 家族`）**不该进我们的对话树** ——
                         //   他们必须走**原生 AI 领主对话**（规范 §七：AI 侧交还原生）。
                         //   之前只判"记录存在" ⇒ AI 附属家族的人也会拿到我们整套侍从/附庸选项（维护者报的就是这个），
@@ -472,7 +472,7 @@ namespace MeritMod.Core
                 if (h == null) return false;
                 VassalClanRecord rec = VassalClanManager.FindByFounder(h.StringId);
                 if (rec == null || !rec.IsActive) return false;
-                // ⚠️ 2026-10-18（T6 修正）：**只认玩家自己的附庸**（AI 附属家族走原生对话）
+                // ⚠️ （T6 修正）：**只认玩家自己的附庸**（AI 附属家族走原生对话）
                 if (!VassalClanManager.IsPlayerSuzerain(rec)) return false;
                 if (VassalClanManager.ResolveClan(rec.ClanId) == null) return false;
                 if (!h.IsClanLeader) return false;
@@ -507,7 +507,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 附庸领袖对话的**统一入口判据**：拿到人 + 档案 + **"有没有骑士领"**。
         ///
-        /// ⚠️⚠️ 2026-10-04 晚（维护者要求"加个区分"）："有没有地"这件事**只在这里算一次** ——
+        /// ⚠️⚠️  晚（维护者要求"加个区分"）："有没有地"这件事**只在这里算一次** ——
         ///   `CanRegrantEstate`（无地）与 `CanRevokeEstate`（有地）**都从它取值**，
         ///   绝不允许各写一份 `FindEstateByClan == null`（同一概念两处判据 = 口径分裂且零报错，这是吃过的亏）。
         /// ⚠️ 内部先调 `IsVassalLeader()`：它顺带把 `{PLAYER_TITLE}` 设好（我们从 `start` 抢进来的对话
@@ -556,7 +556,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// ⭐ 2026-10-04 晚新增：「**我要调整你的封地**」（根节点）与「**我要收回你的封地**」（子菜单）的显示条件
+        /// ⭐  晚新增：「**我要调整你的封地**」（根节点）与「**我要收回你的封地**」（子菜单）的显示条件
         /// = 有效附庸领袖 **且** 他名下**确实有**骑士领。
         ///
         /// ⚠️ 这就是维护者报的那件事：原来"收回"只挂 `IsVassalLeader` ⇒ **无地时照样显示**，
@@ -746,7 +746,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// ⭐ 2026-10-04 深夜新增：「**搬迁**」的执行（⚠️ **只对"有骑士领"的附庸** ——
+        /// ⭐  深夜新增：「**搬迁**」的执行（⚠️ **只对"有骑士领"的附庸** ——
         /// 维护者报"调整封地里只有收回、没移动"）。同一个村庄列表弹窗（`EnfeoffMode.Move`），
         /// 执行落在 `VassalClanService.TryMoveEstate`：拆旧 + 立新**一次事务**、旧村驻军随迁、
         /// 立新失败会把旧骑士领**原样放回**。费用与"重新安排"同价（维护者拍板）。
@@ -792,7 +792,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 「随我出征」：让附庸部队把玩家部队设为**护送目标**（原生 AI 的 EscortParty 行为）。
         ///
-        /// ⛔ **2026-10-03 维护者：这个功能有 bug，入口已先关闭**（`OnSessionLaunched` 里那行 `AddPlayerLine` 已注释）。
+        /// ⛔ ** 维护者：这个功能有 bug，入口已先关闭**（`OnSessionLaunched` 里那行 `AddPlayerLine` 已注释）。
         ///    ⚠️ 按「静默功能归档而不删除」的纪律：**代码原样留着**（只摘入口），维护者报清现象后直接在这里修。
         /// </summary>
         private void OnSortie()
@@ -876,16 +876,16 @@ namespace MeritMod.Core
                     if (clan != null) gold = clan.Gold;
                 }
                 catch { }
-                // ⚠️⚠️ 2026-10-04 深夜（维护者报）：**这条屏幕播报已删除** ——
+                // ⚠️⚠️  深夜（维护者报）：**这条屏幕播报已删除** ——
                 //   自从改成台词行（下面的 `{VASSAL_ESTATE_INFO}`）之后，它就变成**重复播报**了
                 //   （对话框里她说一遍、屏幕右上角又弹一遍）。⇒ 内容**只留"她当面说"这一条路**；
                 //   运行日志照旧走本方法末尾的 `MeritDebug.Log`（排查用，玩家看不见）。
-                // ⭐⭐ 2026-10-04 维护者要求：**让她自己说出这段话**（原来是"退对话 + 屏幕播报"）。
+                // ⭐⭐  维护者要求：**让她自己说出这段话**（原来是"退对话 + 屏幕播报"）。
                 //   ⚠️⚠️ 用原生文本变量把内容喂给**台词行**（`merit_vassal_info_line`，模板 `{VASSAL_ESTATE_INFO}`）。
                 //   ⚠️ 变量名**只有这一条行在用** ⇒ 不会踩"多条行共用变量 ⇒ 全显示同一个值"的坑。
                 try
                 {
-                    // ⚠️ 2026-10-04 深夜（维护者要求统一口吻）：原来是「回**家族名**：…」——
+                    // ⚠️  深夜（维护者要求统一口吻）：原来是「回**家族名**：…」——
                     //   对着**家族**回话说不通（而且后面紧跟着"男爵家"，两句叠着更怪）
                     //   ⇒ 改成「回**{PLAYER_TITLE}**：…」，与其它台词同为"向您回话"；
                     //   称呼口径与 `IsVassalLeader` 里**完全一致**（沿用它侍从时代的 `PlayerTitle`，默认「老大」）。
@@ -933,7 +933,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// ⭐ 2026-10-04 维护者要求：附庸对话也要能改称呼（侍从对话本来就有，附庸漏了）。
+        /// ⭐  维护者要求：附庸对话也要能改称呼（侍从对话本来就有，附庸漏了）。
         /// ⚠️ 复用**同一个输入面板**（`SquireTitleInputManager`）—— 不另造一套输入 UI。
         /// ⚠️ 持久化：他分封后已不是侍从身份，`SquireInfo` 可能取不到 ⇒ 能写回就写回，
         ///   取不到就只设**运行时文本变量**（至少本次游戏生效）。**两条路都留日志**，绝不静默。

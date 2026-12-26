@@ -28,7 +28,7 @@ namespace MeritMod.Core
         {
             try
             {
-                // ⭐⭐ 2026-10-21（坐镇受伤三次修·根因）：**这里才是坐镇真正的"开战瞬间"**。
+                // ⭐⭐ （坐镇受伤三次修·根因）：**这里才是坐镇真正的"开战瞬间"**。
                 //   实测时间戳：本 Prefix 在 22:50:31.070 首次运行，而第一个战伤（挂起减员）在 22:50:31.110
                 //   —— 比战伤还早 40 ms；而 `BeginBattle` 直到 22:50:42.174（结算时重建）才被调到。
                 //   ⇒ 战前伤员快照只能在这里（或更早的 MapEventStarted）拍，放在 BeginBattle 里等于拍战后。
@@ -41,7 +41,7 @@ namespace MeritMod.Core
                 }
                 catch (Exception cex) { MeritModSubModule.LogError("坐镇战前快照异常", cex); }
 
-                // ⭐⭐ 2026-10-09 幂等（方案 A）：当前挂着的**已经是自己**时直接复用，不再新包一层。
+                // ⭐⭐  幂等（方案 A）：当前挂着的**已经是自己**时直接复用，不再新包一层。
                 //   为什么必须幂等：`BattleSimulation.Tick` 的 `SimulationState.Skip` 分支是
                 //     `while (!ShouldFinishSimulation()) SimulateBattle();`
                 //   ⇒ **同一实例、同一帧内连调多次**；而 Postfix 在我们"让位给别人"时是不还原的
@@ -95,7 +95,7 @@ namespace MeritMod.Core
                 // 恢复当前实例的原observer
                 if (_originalObservers.TryGetValue(__instance, out IBattleObserver original))
                 {
-                    // ⭐⭐ 2026-10-09 改为**条件还原**（跨 mod 共用挂点 ⇒ 项目规范 §二 末条）：
+                    // ⭐⭐  改为**条件还原**（跨 mod 共用挂点 ⇒ 工作区规范 §二 末条）：
                     //   只在"现在挂着的还是我那个装饰器"时才还原。
                     //   ⚠️ ProwessMod 在**同一个方法**上挂了同款补丁（同样是"保存 → 替换 → 还原"），
                     //   两边都无条件还原时，**先跑的那个会把后跑的那个的装饰器一起抹掉** ⇒ `BattleObserver` 残留

@@ -7,7 +7,7 @@ using TaleWorlds.ObjectSystem;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【战斗职位】面板的**数据层**（2026-09-27 维护者要求：「显示当前的总职位加成」）。
+    /// 【战斗职位】面板的**数据层**（ 维护者要求：「显示当前的总职位加成」）。
     /// **纯只读**：不改任何数据、不碰存档。
     ///
     /// ⚠️ 两条口径必须分清（面板里也会写出来，免得误读）：
@@ -32,6 +32,8 @@ namespace MeritMod.Core
                 {
                     VeteranRecord v = all[i];
                     if (v == null || string.IsNullOrEmpty(v.TitleKindId)) continue;
+                    // ：战斗职位只归亲兵团；名单只列在役亲兵
+                    if (!v.IsRetainer || v.IsPromoted) continue;
                     list.Add(v);
                 }
             }
@@ -80,7 +82,7 @@ namespace MeritMod.Core
                 int used = MeritCombatRoleService.CountTitledActive();
                 int left = cap - used;
                 if (left < 0) left = 0;
-                return string.Format("名额：{0}/{1}（家族等级 {2} × 2）／剩余 {3}", used, cap, tier, left);
+                return string.Format("亲兵职位名额：{0}/{1}（家族等级 {2} × 2）／剩余 {3}", used, cap, tier, left);
             }
             catch (Exception ex)
             {
@@ -110,7 +112,7 @@ namespace MeritMod.Core
                 sb.AppendLine();
                 sb.AppendLine(rec.IsPromoted
                     ? string.Format("身份：已晋升（{0}）", MeritCombatRoleService.DescribeVeteran(rec))
-                    : "身份：在役士兵");
+                    : (rec.IsRetainer ? "身份：在役亲兵" : "身份：普通士兵（无战斗职位）"));
             }
             catch (Exception ex)
             {

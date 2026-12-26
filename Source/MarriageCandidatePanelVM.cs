@@ -8,7 +8,7 @@ using TaleWorlds.Library;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 「安排亲事」人选面板的 ViewModel（2026-10-04 维护者要求：把选对象从**对话行**改成**对话内可关闭的面板**，
+    /// 「安排亲事」人选面板的 ViewModel（ 维护者要求：把选对象从**对话行**改成**对话内可关闭的面板**，
     /// 带着人物头像 / 家族 / 所处王国 / 年龄）。
     ///
     /// 对应母本 `PrefabTemplates\Panels\MarriageCandidatePanel.v1.3.xml / .v1.4.xml`
@@ -220,7 +220,7 @@ namespace MeritMod.Core
                 // ⚠️⚠️ **先关面板、再成婚**：`Marry` 内部会播婚礼过场（`MarriageSceneNotificationItem`）并切通知层，
                 //    面板（全局层、order 取到 1_000_000、且锁了输入）还压在最上面时会和过场抢焦点。
                 //    顺序反过来的话表现为"过场不播 / 播完面板还在"这类难查现象。
-                // ⚠️⚠️⚠️ 2026-10-04 **卡死修复（维护者实测）**：本方法是 Gauntlet 的 `Command.Click`
+                // ⚠️⚠️⚠️  **卡死修复（维护者实测）**：本方法是 Gauntlet 的 `Command.Click`
                 //    **回调栈**里跑的；在里面做「关对话 / 播过场 / 改英雄归属」这类重量级 UI + 引擎操作
                 //    会把主线程**卡死**（日志实证：点完成后 **1 分 45 秒零输出**，之后才走引擎卸载流程）。
                 //    ⇒ 这里只做两件安全的事：**关掉自己的面板** + 把重活**排到下一帧**
@@ -354,7 +354,7 @@ namespace MeritMod.Core
         /// <summary>
         /// **下一帧**才执行的成婚流程（由 `MeritDeferredAction` 驱动；闭包捕获了本 VM 实例，不会被提前回收）。
         ///
-        /// ⭐⭐ 2026-10-04 深夜**拆成两段**（维护者报「你连对话本身都没关闭」后定案）：
+        /// ⭐⭐  深夜**拆成两段**（维护者报「你连对话本身都没关闭」后定案）：
         ///   · **段 1**（下一帧即可，场景里也跑得动）：关界面 → 收尾遭遇 → **`EndConversation()`** ⇒ 对话真关掉；
         ///   · **段 2**（**等 `MissionState` 退干净之后**）：`Marry()`（彩礼 → 婚礼过场 → `MarriageAction` → 安置）。
         ///
@@ -379,7 +379,7 @@ namespace MeritMod.Core
 
                 // ── 段 2：等场景退干净（⚠️ 婚礼过场还要等**大地图对话**退干净），再播过场 + 改归属 ──
                 //    ⭐ `forCutscene: true` = 判据换成 `IsClearForCutscene()`。
-                //    ⚠️ 不带这个参数就会重演 2026-10-04 的崩溃：大地图对话期间 `ActiveState` 仍是 `MapState`
+                //    ⚠️ 不带这个参数就会重演  的崩溃：大地图对话期间 `ActiveState` 仍是 `MapState`
                 //       ⇒ `IsSceneBusy()` 恒 false ⇒ 一步不等就在 84 毫秒后加载 `scn_cutscene_wedding` ⇒ 原生访问违例。
                 MeritScreenHelper.RunWhenSceneClear("[婚配] 婚礼过场", () => RunMarriageStageTwo(spouse), 0, forCutscene: true);
             }
@@ -412,7 +412,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 成婚前的两步收尾：**① 收尾遭遇 → ② 结束对话**
-        /// （维护者 2026-10-04 实测：婚礼过场应当在**对话关闭之后**发生）。
+        /// （维护者  实测：婚礼过场应当在**对话关闭之后**发生）。
         ///
         /// ⚠️⚠️ **顺序不能反**：收尾回调必须在**对话还活着**的时候调 ——
         ///   `SquireDialogCampaignBehavior.OnSquireConversationLeave()` 开头就读 `Hero.OneToOneConversationHero`，
@@ -426,9 +426,9 @@ namespace MeritMod.Core
         /// </summary>
         private void LeaveConversationBeforeMarriage()
         {
-            // ⓪ ⭐ 2026-10-04 维护者实测：**从部队界面发起的对话**，成婚时部队界面还开着
+            // ⓪ ⭐  维护者实测：**从部队界面发起的对话**，成婚时部队界面还开着
             //    ⇒ 婚礼过场被压在它底下，玩家必须自己退到大地图才看得见。
-            // ⭐⭐ 2026-10-04 深夜（维护者报「你连对话本身都没关闭」）：**先打「拦界面恢复」的标记，再关界面**。
+            // ⭐⭐  深夜（维护者报「你连对话本身都没关闭」）：**先打「拦界面恢复」的标记，再关界面**。
             //   界面（`PartyState` / `ClanState`）一直躺在 GameState 栈里，对话只是盖在它上面的 `MissionState`；
             //   下面 ② 的 `EndConversation()` 一执行，引擎就会 Pop 掉 `MissionState` ⇒ **栈顶又轮回到那个界面**
             //   ⇒ 靠"事后关"永远慢一拍（实测只差 67ms）。打了标记之后，界面**被激活的那一帧**会被
@@ -436,7 +436,7 @@ namespace MeritMod.Core
             //   ⚠️ 标记只生效**一次**且带 60 秒兜底 ⇒ 玩家之后自己开界面不受影响。
             MeritScreenHelper.MarkOurConversationEnded();
 
-            // ⭐⭐ 2026-10-04 深夜（维护者再报：「结婚和分封都关闭了对话，但没有回到大地图，
+            // ⭐⭐  深夜（维护者再报：「结婚和分封都关闭了对话，但没有回到大地图，
             //    而是留在部队或者家族界面」）：原来这里**只关部队界面**，
             //    而对话也可能从**家族界面**（家族页点成员）发起 ⇒ 家族界面一直盖在大地图上。
             //    ⇒ 统一走 `MeritScreenHelper.CloseMapOverlays()`：**部队界面 + 家族界面都关**，

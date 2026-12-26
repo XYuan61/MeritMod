@@ -55,7 +55,7 @@ namespace MeritMod.Core
                         postfix: new HarmonyMethod(typeof(ClanScreenVassalTabPatch), nameof(RefreshValuesPostfix)));
                 }
 
-                // ⭐⭐ 属性接管（2026-10-03 晚修复「标签不亮 / 页不显示」的关键补丁）
+                // ⭐⭐ 属性接管（ 晚修复「标签不亮 / 页不显示」的关键补丁）
                 var getPropValue = AccessTools.Method(typeof(ViewModel), "GetPropertyValue", new Type[] { typeof(string) });
                 if (getPropValue != null)
                 {
@@ -80,7 +80,7 @@ namespace MeritMod.Core
         // ═══════════════════ 属性接管：把 `ClanVassals` / `IsVassalsSelected` 暴露给 Gauntlet ═══════════════════
 
         /// <summary>
-        /// **为什么需要这一层（2026-10-03 晚，维护者实测「标签成功但不高亮、页也不显示」的根因）**：
+        /// **为什么需要这一层（ 晚，维护者实测「标签成功但不高亮、页也不显示」的根因）**：
         ///
         /// UIExtenderEx 的 `[ViewModelMixin]` 是把 Mixin 属性 `AddProperty` 进 VM 的**属性字典**
         /// （`ViewModel._propertiesAndMethods.Properties`，按**运行时类型**缓存），而它的 Mixin 表是按

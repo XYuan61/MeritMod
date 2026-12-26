@@ -1,8 +1,8 @@
-# 技术文档 · 侍从部队自建 AI（`SquirePartyAi`）
+# 内部资料 · 侍从部队自建 AI（`SquirePartyAi`）
 
 > **这一篇干什么用**：动手改侍从部队的"自己怎么走路 / 打不打 / 跑不跑"之前先读它——看懂原生决策循环被我们整支接管到了哪一步。
 > 阶段：**已接入**（2026-10-25 首次真接管；链尾 = 照抄来的原生逻辑）
-> 上位：`内部资料` §B；横向位置 ⇒ 同目录 `_功能树.md` §3.9.2 ④。
+> 上位：`..\内部资料\侍从部队AI收编与指令合流_归纳.md` §B；横向位置 ⇒ 同目录 `_功能树.md` §3.9.2 ④。
 > ⚠️ **改本功能代码 ⇒ 同轮更新本篇 §6 / §9 / §10**。
 
 | 项 | 值 |
@@ -11,7 +11,7 @@
 | 状态 | **已接入**（2026-10-25 首次真接管）；出问题关 `SquireSystemOn` 即回到原生 AI |
 | **最后核对的 dll 版本** | 不随版本（照抄原生决策循环；本篇按 2026-10-25 源码状态写） |
 | 相关源码 | 按执行顺序见 §3：`Source\SquirePartyAi.cs`（自建 AI 本体）、`Source\SquirePartyBrain.cs` 的 `DirectIndependentParty`（链头）、`Source\SquireFollowPatches.cs`（入口） |
-| 骨架 | 风格 A（文件头表格 + `## 1.`～`## 12.`），对齐 `内部技术文档总索引` §三 |
+| 骨架 | 风格 A（文件头表格 + `## 1.`～`## 12.`），对齐 `..\..\内部资料\_索引.md` §三 |
 
 ---
 
@@ -172,15 +172,15 @@ Campaign.PartiesThink(dt)
 ## 8. 兼容性与边界
 
 - ⭐ **军团硬状态**：只要 `mp.Army != null`，侍从**任何模式**（跟随 / 巡逻 / 驻守 / 劫掠 / 募兵 / 撤退）都不再自我指挥。`SquirePartyBrain.EnsureArmyMove` 只做一件事 —— 未合并时 `SetMoveEscortParty(军团长)` 主动靠拢（让原生 `Army.Tick` 的 `ShortTermTargetParty == LeaderParty` 合并判据成立）；已合并后什么都不做。检查点：`ApplyModeOrder` / `DirectIndependentParty` / `RefreshAll` / `MaintainRaidParties` / `ForceSideRetreatIfMauled` / `SquireFollowAiPatch`。
-  军团解散（原生 `ArmyDispersed`，成员清空前派发）⇒ 军团内侍从**不改 `PartyMode`**（入军期间它一直保持入军前的值）+ `SetMoveModeHold`，把移动交还原模式驱动 ⇒ 解散后回到入军前的状态。真正并入（`AttachedTo != null`）时打一行 `[侍从军团] 已并入军团：…`（判据与会话实测 ⇒ `内部交接记录` §一 已验收行）。
+  军团解散（原生 `ArmyDispersed`，成员清空前派发）⇒ 军团内侍从**不改 `PartyMode`**（入军期间它一直保持入军前的值）+ `SetMoveModeHold`，把移动交还原模式驱动 ⇒ 解散后回到入军前的状态。真正并入（`AttachedTo != null`）时打一行 `[侍从军团] 已并入军团：…`（判据与会话实测 ⇒ `..\内部交接记录` §一 已验收行）。
 - ⭐ **已放开原生职务限制**：`OnCanBeGovernorOrHavePartyRole` 不再改 `result`（事件注册保留）⇒ 侍从可被指派部队职位 / 总督、可被家族调动（城镇滞留候选）；建队候选（`CanHeroLeadParty`）**仍保留**未带队侍从的屏蔽（属于侍从自己的建队体系）。
 - ⭐ **侍从入军团后的移动归属**（接入「玩家可以拉 / 全部领主可以拉」后新增的边界）：入军后由**原生军团**接管移动 —— 原生 `MobilePartyAi.TickInternal` 的军团闸（`party.Army != null && LeaderParty.AttachedParties.Contains(party) ⇒ return`）在调 `GetBehaviors` **之前**就返回，所以本类决策与 `SquireFollowAiPatch` 的跟随分支**都不会被调用**，不存在"侍从跟玩家抢方向"。退团后 `Army == null` ⇒ 原来的流程自动恢复。
 - ⚠️ **入军的原生门槛不归我们改**：玩家军团界面拉人要求队伍人数 ≥ 上限的 40%（`DefaultArmyManagementCalculationModel.CheckPartyEligibility`）；AI 军团拉人要求 `PartySizeRatio > AIMobilePartySizeRatioToCallToArmy` + 距离内 + 影响力够（`CanLordCreateArmy`）⇒ 侍从部队人少时**玩家看得到但拉不动**，这是原生规则，不是拦截补丁的问题。
 - 🔴 **已接入（首次真接管）**：`SquireFollowAiPatch.Prefix` 的**尾路**现在把**所有侍从部队**都交给本类决策 ⇒ 从这一刻起**有真实行为变化**（虽然链尾是照抄来的原生逻辑，理论上等价，仍有 12 处 `[抄改]` 差异）。
   ⇒ **出问题的退路**：关 `SquireSystemOn` —— `TryDecide` 直接返回 false ⇒ 全部放行原生 AI，等价于没接。
-- **换档清理**：`_states` 是静态缓存，接入时必须在换档处调 `Clear()`（项目规范 §五：静态缓存按 `Campaign.Current` 换档清理）。
+- **换档清理**：`_states` 是静态缓存，接入时必须在换档处调 `Clear()`（工作区规范 §五：静态缓存按 `Campaign.Current` 换档清理）。
 - **不适用于**：场景内 `Agent`（那是 `Mission` 侧）、以及非 `MobileParty` 的任何东西。
-- ⭐ **已并入的旧逻辑**：`Returning` / `ReturnHome` 的**强制避敌**已停用（`内部归档`），返航改为走 `SquireFollowAiPatch` 的**跟随分支** —— 回程目标就是玩家身边，途中避敌交给本类链尾的原生逻辑。⇒ 也正因为如此，`DirectIndependentParty` 对这两个 mode 直接 `return null`（不再自己算避敌点）。
+- ⭐ **已并入的旧逻辑**：`Returning` / `ReturnHome` 的**强制避敌**已停用（`..\_废弃功能\09_返航强制避敌_已停用.cs`），返航改为走 `SquireFollowAiPatch` 的**跟随分支** —— 回程目标就是玩家身边，途中避敌交给本类链尾的原生逻辑。⇒ 也正因为如此，`DirectIndependentParty` 对这两个 mode 直接 `return null`（不再自己算避敌点）。
 - ⚠️ **v1.3 与 v1.4 有 API 差异（已用 `#if VERSION_1_3` 处理）**：v1.3 的 `EncounterModel` **还没有海陆之分**（`NeededMaximumNavalDistanceForEncounteringMobileParty` 等四个属性是 v1.4 才拆出来的）⇒ 逃跑距离在老版本用合并后的单一值。⛔ 别把这段 `#if` 当成"可以简化掉的分支"。
 
 ---
@@ -236,7 +236,7 @@ Campaign.PartiesThink(dt)
 
 4. ⚠️ **`SquireFollowPatches` 现有 10 个补丁类不能一起删**：速度接管、军团拦截等仍需保留，只退役"决策接管"那一块（`get_Behaviors` Prefix 里的白名单分支）。
 5. ⚠️ **「全部领主可以拉」的实际命中面受原生门槛限制**：AI 军团候选池 = 同 `MapFaction` 的 `WarPartyComponents`（玩家入国后侍从才在池里），且要过 `PartySizeRatio` / 距离 / 影响力三道门槛 ⇒ 玩家**未入国**时 AI 领主通常拉不到；入国后也可能因为侍从队人少而不拉。第一版**只放行**，不做候选注入。
-6. ⚠️ **放开职务限制后的行为变化**：侍从现在和普通家族成员一样进入「部队职位 / 总督 / 城镇滞留」候选，可能被原生 AI 或玩家指派。没有额外的带队判断（带队列长也一样进候选）；若之后要收紧：判据只改 `OnCanBeGovernorOrHavePartyRole` 一处，同时保证**已担任部队职位的人仍在候选里**（对现任者放行，或收紧前先撤掉其职位），否则原生家族界面会在 `ClanRoleItemVM.Refresh` 里 NRE —— v0.6.2 有过真机实例（军需官同伴转侍从后打开家族界面即崩），机制与崩溃指纹 ⇒ `内部经验库` §十四 ⑬。
+6. ⚠️ **放开职务限制后的行为变化**：侍从现在和普通家族成员一样进入「部队职位 / 总督 / 城镇滞留」候选，可能被原生 AI 或玩家指派。没有额外的带队判断（带队列长也一样进候选）；若之后要收紧：判据只改 `OnCanBeGovernorOrHavePartyRole` 一处，同时保证**已担任部队职位的人仍在候选里**（对现任者放行，或收紧前先撤掉其职位），否则原生家族界面会在 `ClanRoleItemVM.Refresh` 里 NRE —— v0.6.2 有过真机实例（军需官同伴转侍从后打开家族界面即崩），机制与崩溃指纹 ⇒ `..\内部经验记录` §十四 ⑬。
 
 ### 11.5 🔴 真机事故 · 侍从寻路变直线（2026-10-25，已修）
 
@@ -281,4 +281,4 @@ Campaign.PartiesThink(dt)
 
 1. 更新本篇 §6 / §9 / §10 与 `_功能树.md` §3.9.2；
 2. 六版本编译（注意 `#if VERSION_1_3` 分支）+ 部署副本核 MD5；
-3. 更新 `内部交接记录`（⚠️ 游戏内验收永远由维护者做）。
+3. 更新 `..\内部交接记录`（⚠️ 游戏内验收永远由维护者做）。

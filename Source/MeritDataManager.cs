@@ -77,13 +77,13 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 【战前伤员快照】我方每个兵种**开战前就已经是伤员**的人数（兵种 id → 人数）。
-        /// ⭐ 2026-10-21：坐镇**不产生 Agent** ⇒ BattleLedger 里没有任何逐人受伤记录，
+        /// ⭐ ：坐镇**不产生 Agent** ⇒ BattleLedger 里没有任何逐人受伤记录，
         ///   只能从 roster 的「战后伤员 − 战前伤员」差额补记本场新增受伤。没有这份快照就会把**老伤员重复算成本场受伤**。
         /// </summary>
         private static readonly Dictionary<string, int> _preWounded = new Dictionary<string, int>();
 
         /// <summary>
-        /// 【战前快照是否已拍】⚠️⚠️ 2026-10-21 实测血案：**坐镇路径上 `BeginBattle` 是在结算时才被调用的**，
+        /// 【战前快照是否已拍】⚠️⚠️  实测血案：**坐镇路径上 `BeginBattle` 是在结算时才被调用的**，
         ///   所以原来放在 `BeginBattle` 顶部的 `SnapshotPreWounded()` 拍到的其实是**战后**状态 ⇒
         ///   `战后伤员 − 战前伤员` 恒等于 0 ⇒ **坐镇永远记不到受伤**（前两轮返工都栽在这）。
         ///   实测时间戳：战伤（挂起减员）在 22:50:31.110–34.345，而 `BeginBattle` 在 22:50:42.174
@@ -95,7 +95,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 取**队伍 roster** 里某兵种当前伤员数（`MemberRoster.WoundedNumber`）。
-        /// ⭐ 2026-10-21：这是伤员的**权威口径** —— `MapEventParty.Troops` 的 `Wounded` 状态在**坐镇**里会报 0
+        /// ⭐ ：这是伤员的**权威口径** —— `MapEventParty.Troops` 的 `Wounded` 状态在**坐镇**里会报 0
         ///   （实测日志：`阵亡5人, 伤员0人` 而队伍里实际有人躺下），拿它当受伤来源等于永远记不到。
         ///   战前快照（`_preWounded`）用的也是同一口径 ⇒ 两者相减才是"本场新增受伤"。
         /// </summary>
@@ -115,7 +115,7 @@ namespace MeritMod.Core
                     return el.WoundedNumber;
                 }
             }
-            // ⚠️ 2026-10-21：原来这里是 `catch { }`（静默吞异常 ⇒ 永远返回 0、受伤永远记不到）。
+            // ⚠️ ：原来这里是 `catch { }`（静默吞异常 ⇒ 永远返回 0、受伤永远记不到）。
             //   维护者两次报"坐镇受伤没记录"而代码看着是对的 —— 静默 catch 正是最难查的那种。
             //   ⇒ 改为**打永久日志**：真出错时必须能在日志里看见。
             catch (Exception ex)
@@ -151,7 +151,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// ⭐ **战前伤员快照的唯一入口**（2026-10-21 二次修）。幂等：**只拍一次**。
+        /// ⭐ **战前伤员快照的唯一入口**（ 二次修）。幂等：**只拍一次**。
         /// - 真打（有 Mission）：`MeritMissionBehavior` 开战瞬间的 `BeginBattle` 会先拍中；
         /// - 坐镇（无 Mission）：靠 `CampaignEvents.MapEventStarted`（`MapEvent.Initialize` 末尾派发，早于一切战伤）
         ///   或 `BattleSimulationPatch`（实测 22:50:31.070，比第一个战伤 31.110 还早 40 ms）拍中；
@@ -246,11 +246,11 @@ namespace MeritMod.Core
             }
         }
 
-        // ⭐ 2026-10-21（P0-1）：**旧的"兵种树老兵上限"整条链已归档**（本处删除）。
+        // ⭐ （P0-1）：**旧的"兵种树老兵上限"整条链已归档**（本处删除）。
         //    删掉的成员：`GetTreeVeteranCount` / `GetTreeTroopCount` / `GetTreeDynamicCap` / `IsAnyTreeFull`（+ 下面的 `GetTreeVeteranCapPercent`）。
         //    为什么删：它们是"从炮灰批次里按比例提拔老兵"那套老机制的配套（上限 = 树内总人数 × 20%），
         //    全员档案制之后批次不再被提拔、这条链的终点 `PromoteBatchVeterans_OLD` 早已零调用点。
-        //    ⇒ 原文与"为什么废 / 重做走哪条路" ⇒ `内部归档` + `内部资料`。
+        //    ⇒ 原文与"为什么废 / 重做走哪条路" ⇒ `_废弃功能\04_批次提拔与树上限_已作废.cs` + `说明_废弃功能索引.md`。
         //    ⚠️ `GetTreeIds`（升级树判定）与它无关，是**活代码**，`SquirePartyBrain` / 募兵 / `DistributeKillsToSameTree` 都在用。
 
         // ─── 持久化数据 ───
@@ -262,7 +262,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 日志前缀："批次N个，" 或 **空串**。
-        /// ⚠️ 2026-10-21（P0-1）：批次已是历史结构（读档即展开成个体档案、运行时不再新增）⇒ 恒为 0。
+        /// ⚠️ （P0-1）：批次已是历史结构（读档即展开成个体档案、运行时不再新增）⇒ 恒为 0。
         ///   把"批次0个"继续印在每次战斗/每日结算上，会让读日志的人以为那套还活着 ⇒ 只在真有时才印。
         /// </summary>
         private static string BatchLogPart()
@@ -340,6 +340,12 @@ namespace MeritMod.Core
         public static void AddTroops(string troopId, int count, string locationId, string originText, int? enlistDay = null, string originSettlementId = null)
         {
             if (string.IsNullOrEmpty(troopId) || count <= 0) return;
+            // 亲兵模板不是普通士兵：普通建档入口不得生成 IsRetainer=false 的 merit_retainer 档案。
+            if (string.Equals(troopId, MeritMod.Retainer.RetainerConstants.TroopId, StringComparison.Ordinal))
+            {
+                MeritDebug.Log("AddTroops", string.Format("跳过亲兵模板普通建档 {0} x{1}（来源：{2}）", troopId, count, originText));
+                return;
+            }
 
             int day = enlistDay ?? GetCurrentDay();
             // 全员档案制：每个士兵创建独立 VeteranRecord
@@ -358,7 +364,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 用正确来源文本应用招募（对账后调用，修正对账创建的错误来源）。
         ///
-        /// ⚠️⚠️ 2026-10-21（P0-1 清底盘）：**本方法不再碰批次**，一律逐人建档。
+        /// ⚠️⚠️ （P0-1 清底盘）：**本方法不再碰批次**，一律逐人建档。
         ///   · 旧写法：「优先合并到同兵种/同入队天/同位置的**批次**，否则新建」；
         ///   · 为什么必须改：全员档案制之后，对账建的是**个体档案**、不是批次（`AddTroops:226`）。
         ///     旧写法一旦撞上"运行时残留的批次"就走 `match.Count += count` 那条路 ⇒ **只有数量、没有档案的幽灵士兵**
@@ -385,7 +391,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 炮灰纪念裁剪：非老兵、未赐名、非晋升、**无职位**、已非存活(阵亡或遣散)的档案，按战功降序只留前 CannonFodderMemorialMax 条，其余销毁。
         /// 在每次产生阵亡/遣散后及读档时调用。
-        /// ⚠️ 2026-09-27：**持有职位者（`TitleKindId` 非空）不参与裁剪** —— 战斗职位是玩家的授勋记录，
+        /// ⚠️ ：**持有职位者（`TitleKindId` 非空）不参与裁剪** —— 战斗职位是玩家的授勋记录，
         ///    战功不够的持有职位者按面板口径已经算「老兵」（见 `MeritPanelVM.IsVeteranColumn`），
         ///    若还进这份炮灰名单，他阵亡后档案可能被销毁（"授过衔的人凭空消失"）。
         /// </summary>
@@ -406,6 +412,8 @@ namespace MeritMod.Core
                 {
                     VeteranRecord v = Veterans[i];
                     if (v == null || v.IsVeteran || v.IsNamed || v.IsPromoted || v.IsAlive) continue;
+                    // 制式亲兵团：亲兵 / 曾为亲兵（RetainerDay 有值）永久保留，不参与炮灰裁剪
+                    if (v.IsRetainer || v.RetainerDay.HasValue) continue;
                     if (!string.IsNullOrEmpty(v.TitleKindId)) continue;
                     candidateCount++;
                 }
@@ -413,6 +421,7 @@ namespace MeritMod.Core
 
                 var pool = Veterans
                     .Where(v => !v.IsVeteran && !v.IsNamed && !v.IsPromoted && !v.IsAlive)
+                    .Where(v => !v.IsRetainer && !v.RetainerDay.HasValue)
                     .Where(v => string.IsNullOrEmpty(v.TitleKindId))
                     .OrderByDescending(v => v.MeritScore)
                     .ThenByDescending(v => v.TotalKills)
@@ -441,7 +450,7 @@ namespace MeritMod.Core
             // 全员档案制：同兵种按战功从低到高扣（低战功先扣）
             // includeVeterans=false时只扣未赐名炮灰；true时扣所有（遣散场景）
             var candidates = Veterans
-                .Where(v => v.IsAlive && !v.IsPromoted && v.TroopId == troopId)
+                .Where(v => v.IsAlive && !v.IsPromoted && GetEffectiveTroopId(v) == troopId)
                 .Where(v => locationId == null || v.LocationId == locationId)
                 .Where(v => includeVeterans || !v.IsNamed) // 非遣散场景不扣赐名士兵
                 .OrderBy(v => v.MeritScore)
@@ -504,7 +513,7 @@ namespace MeritMod.Core
             // 已晋升为侍从的档案绝不参与士兵兵种升级：侍从是Hero，其TroopId仅为晋升前兵种记录，
             // 若被此处改写成高阶兵种并塞入“兵种晋升”履历，会污染侍从档案
             var veteranCandidates = Veterans
-                .Where(v => v.IsAlive && !v.IsPromoted && v.TroopId == oldId)
+                .Where(v => v.IsAlive && !v.IsPromoted && !v.IsRetainer && GetEffectiveTroopId(v) == oldId)
                 .Where(v => locationId == null || v.LocationId == locationId)
                 .OrderByDescending(v => v.MeritScore)
                 .ThenByDescending(v => v.TotalKills)
@@ -531,7 +540,7 @@ namespace MeritMod.Core
             if (remaining > 0)
             {
                 var otherCandidates = Veterans
-                    .Where(v => v.IsAlive && !v.IsPromoted && v.TroopId == oldId)
+                    .Where(v => v.IsAlive && !v.IsPromoted && !v.IsRetainer && GetEffectiveTroopId(v) == oldId)
                     .Where(v => locationId == null || v.LocationId == locationId)
                     .Where(v => !promotedVeterans.Contains(v))
                     .OrderByDescending(v => v.MeritScore)
@@ -564,7 +573,7 @@ namespace MeritMod.Core
         /// </summary>
         public static void BeginBattle(MapEvent mapEvent)
         {
-            // 2026-10-21：开战瞬间拍一份我方伤员快照（坐镇补记受伤要用差额，否则老伤员会被重复计入）
+            // ：开战瞬间拍一份我方伤员快照（坐镇补记受伤要用差额，否则老伤员会被重复计入）
             // ⚠️ 必须是幂等入口：坐镇路径上本方法**在结算时**才被调用（实测比战伤晚 8 秒），
             //   此时真正的战前快照早已由 MapEventStarted / 坐镇模拟拍好 ⇒ 这里直接跳过。
             CapturePreBattleWounded("BeginBattle");
@@ -690,12 +699,16 @@ namespace MeritMod.Core
                     if (b != null && b.LocationId == loc && b.Count > 0 && !string.IsNullOrEmpty(b.TroopId))
                         troopCounts[b.TroopId] = (troopCounts.ContainsKey(b.TroopId) ? troopCounts[b.TroopId] : 0) + b.Count;
                 foreach (var v in Veterans)
-                    if (v != null && v.IsAlive && !v.IsPromoted && v.LocationId == loc && !string.IsNullOrEmpty(v.TroopId))
-                        troopCounts[v.TroopId] = (troopCounts.ContainsKey(v.TroopId) ? troopCounts[v.TroopId] : 0) + 1;
+                {
+                    if (v == null || !v.IsAlive || v.IsPromoted || v.LocationId != loc) continue;
+                    string effectiveId = GetEffectiveTroopId(v);
+                    if (string.IsNullOrEmpty(effectiveId)) continue;
+                    troopCounts[effectiveId] = (troopCounts.ContainsKey(effectiveId) ? troopCounts[effectiveId] : 0) + 1;
+                }
 
                 if (troopCounts.Count == 0)
                 {
-                    // ⚠️ 2026-10-19：这一支是**空转**（没有任何档案要封存），而敌方队伍互相打生打死时
+                    // ⚠️ ：这一支是**空转**（没有任何档案要封存），而敌方队伍互相打生打死时
                     //   每分钟都会来好几次（玩家真机日志 7 分钟 85 次）⇒ 留在调试级，**不进 rgl**（否则就是刷屏）。
                     //   但有一类例外必须留痕：**玩家自己家族的队伍**被覆灭是罕见事件，一旦发生就要进 rgl。
                     bool ours = false;
@@ -1158,7 +1171,7 @@ namespace MeritMod.Core
                 }
                 MeritDebug.Log("参战统计", string.Format("本场{0}名存活老兵参战次数+1", battleCountUpdated));
 
-                // 【英雄功勋】本场参战 +1：① 玩家主力里的英雄；② **MapEvent 双方每支部队的领队英雄**（2026-10-17 需求 1）
+                // 【英雄功勋】本场参战 +1：① 玩家主力里的英雄；② **MapEvent 双方每支部队的领队英雄**（ 需求 1）
                 try
                 {
                     int heroAttendance = ProcessHeroBattleAttendance(mapEvent, currentDay);
@@ -1224,7 +1237,7 @@ namespace MeritMod.Core
                     foreach (var kvp in CurrentBattle.TroopDeaths) allTroopIds.Add(kvp.Key);
                 foreach (var kvp in CurrentBattle.TroopKills) allTroopIds.Add(kvp.Key);
 
-                // ⭐⭐ 2026-10-21（维护者实测「受伤 8 个，面板只记上部分」）：
+                // ⭐⭐ （维护者实测「受伤 8 个，面板只记上部分」）：
                 //   **只挨打、既不击杀也不阵亡**的兵种原来根本进不了这个集合 ⇒ `ProcessDeaths` 不会被调用
                 //   ⇒ 这一批人的受伤永远记不上（坐镇里这种兵种最常见）。
                 //   ⇒ 用 roster 差额把"本场有新伤员"的兵种一律补进来。
@@ -1263,13 +1276,13 @@ namespace MeritMod.Core
 
                     MeritDebug.Log("战斗结算", string.Format("  {0}: 阵亡{1}, 击杀{2}", troopId, deaths, kills));
 
-                    // ⚠️ 2026-10-21：**无条件调**。以前是 if (deaths > 0)，但"这个兵种 0 阵亡、5 人被打晕"是很常见的
+                    // ⚠️ ：**无条件调**。以前是 if (deaths > 0)，但"这个兵种 0 阵亡、5 人被打晕"是很常见的
                     //   ⇒ 那样写会让 MarkWounded 永远跑不到（重伤次数永远 0）。本方法内部自己有"没事就早退"。
                     // ⭐ 同时把 roster 的**本场伤员数**传进去：坐镇没有 Agent，只能靠这个差额补记受伤。
                     //   ⚠️ 全灭被俘时伤员已并入阵亡 ⇒ 不再按受伤计。
                     // ⚠️ 取数源必须是**队伍 roster**（`WoundedNumber`），不能用 `MapEventParty.Troops` 的 Wounded 状态 ——
                     //   实测坐镇那一场日志写着「阵亡5人, 伤员0人」，而队伍里确实有人躺下 ⇒ 用 MapEvent 口径永远记不到受伤。
-                    // ⭐ 2026-10-21 取证行：维护者两次报「坐镇受伤没记录」。受伤口径依赖 roster 的
+                    // ⭐  取证行：维护者两次报「坐镇受伤没记录」。受伤口径依赖 roster 的
                     //   `WoundedNumber`，但**结算时刻 roster 是否已经落好伤兵**没人验过。
                     //   判据 = 这一行的「队伍伤兵」是否非 0：
                     //     · 非 0 ⇒ 口径对，问题在后面的落账；
@@ -1298,7 +1311,7 @@ namespace MeritMod.Core
                 // 【领军结算·玩家本人】玩家亲率主队 ⇒ 领军击杀 = 主队全体战果
                 //   （兵种击杀与英雄击杀在采集侧互斥：士兵那一支有 `!IsHero` 判据 ⇒ 相加不重叠）
                 // ⚠️ 玩家走不了 `IsPlayerClanLedParty`（那里显式排除 `Hero.MainHero`）⇒ 必须在这条主队路径上单独记，
-                //    否则玩家的领军击杀/领军战斗永远是 0（2026-09-24 维护者报的问题）。口径与侍从领军一致。
+                //    否则玩家的领军击杀/领军战斗永远是 0（ 维护者报的问题）。口径与侍从领军一致。
                 try
                 {
                     int playerLeadKills = 0;
@@ -1333,15 +1346,15 @@ namespace MeritMod.Core
             {
                 CurrentBattle = null;
                 ClearLivePartyBattleData();
-                // ⭐ 2026-10-21（真实记账）：本场账本用完就清掉。
+                // ⭐ （真实记账）：本场账本用完就清掉。
                 //   ⚠️ 必须放在 finally：异常路径也不能把上一场的账带进下一场（那会把战果记错人）。
                 BattleLedger.Reset();
                 _woundsThisBattle.Clear();
-                // ⭐ 2026-10-21：本场快照用完就清——同时解开幂等锁，让**下一场**能重新拍战前值。
+                // ⭐ ：本场快照用完就清——同时解开幂等锁，让**下一场**能重新拍战前值。
                 _preWounded.Clear();
                 _preWoundedCaptured = false;
 
-                // ⚠️⚠️ 2026-10-21 二次修（实测 22:37:50.201 结算完成，0.09 秒后 .292 又冲刷了同一批死人）：
+                // ⚠️⚠️  二次修（实测 22:37:50.201 结算完成，0.09 秒后 .292 又冲刷了同一批死人）：
                 //   上轮只在 `OnAnyMapEventEnded` 里丢弃挂起减员，但那个钩子**晚了 8 秒**（58.004 才到），
                 //   而这期间的**战利品/俘虏界面**先打开了 ⇒ 它走 `PartyScreenSession.OnScreenOpened`
                 //   → `FlushPendingLoss()` ⇒ 把已经按阵亡记过账的 3 人又按"任务消耗"遣散一遍。
@@ -1468,7 +1481,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 【死亡落账】（⭐ 2026-10-21 · 0.6.0 · 真实记账重写）
+        /// 【死亡落账】（⭐  · 0.6.0 · 真实记账重写）
         ///
         /// **以前**：把该兵种**按战功升序**排一遍、前 N 条标死 ⇒ 谁死是"排出来的"，
         ///   而且**不管这个人当时在不在场上**；老兵只要还有比自己弱的活人，就永远不会死。
@@ -1491,7 +1504,7 @@ namespace MeritMod.Core
             int remaining = totalDeaths;
 
             // 空场快退：没阵亡、账本里也没有本兵种的死/伤 ⇒ 什么都不用做（本方法现在会被无条件调用）
-            // ⚠️⚠️ 2026-10-21 三次修的**真正拦路虎**（实测 23:10:15 那一场）：
+            // ⚠️⚠️  三次修的**真正拦路虎**（实测 23:10:15 那一场）：
             //   坐镇不产生 Agent ⇒ `BattleLedger` 天然是空的；而**坐镇最常见的形态恰恰是"0 阵亡、几人被打晕"**
             //   ⇒ 旧判据只问死不看伤 ⇒ 在这里就 return 了 ⇒ 下面的 ②b 受伤兜底**永远走不到**。
             //   铁证：`战前伤兵=0 / 队伍伤兵=1,1,2 / 本场阵亡=0`，而 `[死亡落账]` 一行都没有。
@@ -1533,7 +1546,7 @@ namespace MeritMod.Core
             }
 
             // ── ③ 兜底：roster 说死的人比我们认领的多 ⇒ 按战功升序补（**唯一还会"排"人的地方**）──
-            //   ⚠️⚠️ 2026-10-21 **顺序修正**（维护者实测「受伤 8 人，面板只有 2 人有受伤计数」）：
+            //   ⚠️⚠️  **顺序修正**（维护者实测「受伤 8 人，面板只有 2 人有受伤计数」）：
             //     原来 ②b（受伤兜底）先跑、③（死亡兜底）后跑，而两边**都按战功升序挑人**
             //     ⇒ 刚被记成"受伤"的那个低战功兵，紧接着又被挑去"阵亡"
             //     ⇒ 同一个人身上同时挂着「受伤 1」和「阵亡」；活着的伤员凭空少掉一批。
@@ -1545,7 +1558,7 @@ namespace MeritMod.Core
             if (remaining > 0)
             {
                 var candidates = Veterans
-                    .Where(v => v.IsAlive && !v.IsPromoted && v.TroopId == troopId && v.LocationId == locationId)
+                    .Where(v => v.IsAlive && !v.IsPromoted && GetEffectiveTroopId(v) == troopId && v.LocationId == locationId)
                     .Where(v => !_woundsThisBattle.ContainsKey(v))   // ⭐ 本场已受伤者不再判死
                     .OrderBy(v => v.MeritScore).ThenBy(v => v.TotalKills)
                     .ToList();
@@ -1566,7 +1579,7 @@ namespace MeritMod.Core
                 }
             }
 
-            // ── ②b ⭐ 受伤兜底（2026-10-21 修：坐镇/未绑定时也要记受伤）──
+            // ── ②b ⭐ 受伤兜底（ 修：坐镇/未绑定时也要记受伤）──
             //   坐镇不产生 Agent ⇒ 台账里没有任何逐人受伤；但 roster 明确写着这一场这个兵种伤了 N 人。
             //   用「战后伤员 − 战前伤员」的差额补记（差额才是本场新增），并打永久级 ★受伤兜底★ 留痕。
             //   ⚠️ 必须在 ③ 之后跑：先用死人把名额占掉，剩下的活人才轮到受伤（否则同一个人被两边同时挑中）。
@@ -1581,7 +1594,7 @@ namespace MeritMod.Core
                     if (need > 0)
                     {
                         var sparePool = Veterans
-                            .Where(v => v.IsAlive && !v.IsPromoted && v.TroopId == troopId && v.LocationId == locationId)
+                            .Where(v => v.IsAlive && !v.IsPromoted && GetEffectiveTroopId(v) == troopId && v.LocationId == locationId)
                             .Where(v => !_woundsThisBattle.ContainsKey(v))
                             .OrderBy(v => v.MeritScore).ThenBy(v => v.TotalKills)
                             .ToList();
@@ -1628,10 +1641,10 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 【击杀落账】（⭐ 2026-10-21 · 0.6.0 · 真实记账重写；**两套分配模式已整体退场**）
+        /// 【击杀落账】（⭐  · 0.6.0 · 真实记账重写；**两套分配模式已整体退场**）
         ///
         /// **以前**：MCM 里两个互斥模式（真实=同兵种随机撒 / 经典=最强者独吞），**归属全是掷骰子**。
-        /// **现在**：没有模式了（维护者 2026-10-21 拍板删掉那两个键），一段式三段账：
+        /// **现在**：没有模式了（维护者  拍板删掉那两个键），一段式三段账：
         ///   ① **真实**：`BattleLedger` 里本场已记到**具体档案**的战果，原样落账（分级击杀 / 斩将 / 夺旗都跟着人走）；
         ///   ② **余量估算**：`totalKills - 真实击杀` 等差额，按老口径（同兵种等权多项分布）撒给池子；
         ///   ③ **无账时全靠 ②**：坐镇、家族带队部队、绑定没覆盖到的场次 ⇒ 行为与"旧真实模式"**逐字一致**。
@@ -1650,7 +1663,7 @@ namespace MeritMod.Core
 
             // 池子：该兵种、该位置、存活未晋升（判据与旧真实模式完全一致）
             List<VeteranRecord> pool = Veterans
-                .Where(v => v.IsAlive && !v.IsPromoted && v.TroopId == troopId && v.LocationId == locationId)
+                .Where(v => v.IsAlive && !v.IsPromoted && GetEffectiveTroopId(v) == troopId && v.LocationId == locationId)
                 .OrderByDescending(v => v.MeritScore).ThenByDescending(v => v.TotalKills)
                 .ToList();
 
@@ -1738,7 +1751,7 @@ namespace MeritMod.Core
                 int lordCnt = (row.LordNames != null) ? row.LordNames.Count : 0;
                 int woundsThisBattle;
                 if (!_woundsThisBattle.TryGetValue(vet, out woundsThisBattle)) woundsThisBattle = 0;
-                // ⚠️ 受伤也算"本场有戏"：只挨打没杀人的兵也该有一条履历（维护者 2026-10-21：受伤要和击杀一样看得见）
+                // ⚠️ 受伤也算"本场有戏"：只挨打没杀人的兵也该有一条履历（维护者 ：受伤要和击杀一样看得见）
                 if (row.Kills <= 0 && lordCnt == 0 && row.BannerCount <= 0 && !firstWall && woundsThisBattle <= 0) continue;
 
                 // 分级击杀：逐档写（total 与明细同步，恒等）
@@ -1791,8 +1804,8 @@ namespace MeritMod.Core
             return row;
         }
 
-        // ⭐ 2026-10-21（P0-1）：`GetTreeVeteranCapPercent`（恒定返回 20 的死代码兼容壳）已随"兵种树老兵上限"整条链归档，
-        //    见文件头 108~114 行说明与 `内部归档`。
+        // ⭐ （P0-1）：`GetTreeVeteranCapPercent`（恒定返回 20 的死代码兼容壳）已随"兵种树老兵上限"整条链归档，
+        //    见文件头 108~114 行说明与 `_废弃功能\04_批次提拔与树上限_已作废.cs`。
 
         /// <summary>
         /// 把某兵种本场的击杀**按"击杀对象的等阶"展开**成一个数组（长度 = totalKills），
@@ -1827,16 +1840,16 @@ namespace MeritMod.Core
             return seq;
         }
 
-        // ⭐⭐ 2026-10-21（0.6.0 · 真实记账）：**两套击杀分配模式整体退场**，本区段删掉了四个成员 ——
+        // ⭐⭐ （0.6.0 · 真实记账）：**两套击杀分配模式整体退场**，本区段删掉了四个成员 ——
         //    `ProcessKillsRealistic`（真实模式：同兵种等权多项分布）
         //    `ProcessKillsClassic`（经典模式：少数最强者吃全部）
         //    `DistributeKillsToSameTree`（经典模式无老兵时"击杀/10 分给同升级树"）
         //    `PromoteBatchVeterans`（空壳路标，只有经典模式在调它）
         //  它们的职责已合并进上面的 `ProcessKills`（**真实账优先 + 余量估算**）；
-        //  逐字原文与"为什么退场 / 若重做该走哪条路" ⇒ `内部归档` + `内部资料`。
+        //  逐字原文与"为什么退场 / 若重做该走哪条路" ⇒ `_废弃功能\05_两套击杀分配_已作废.cs` + `说明_废弃功能索引.md`。
         //  ⚠️ `BuildTierSequence`（在上面）**留着** —— 新 `ProcessKills` 的估算段还要用它（分级击杀必须与击杀一起掷）。
         /// <summary>
-        /// 【英雄/侍从受伤记账】（⭐ 2026-10-21 · 维护者：「侍从英雄单位也要，这些是统一的」）
+        /// 【英雄/侍从受伤记账】（⭐  · 维护者：「侍从英雄单位也要，这些是统一的」）
         ///
         /// 和普通士兵走**同一套**：`VeteranRecord.WoundCount++`（面板与履历都看它）+ 进本场受伤台账
         /// （`_woundsThisBattle`，供履历行显示「受伤N次」）。
@@ -1879,7 +1892,7 @@ namespace MeritMod.Core
         /// ⚠️ 只处理 `IsHeroMeritArchive` 的档案：**侍从的参战次数由 `ProcessHeroKills` / `ProcessLeaderBattleStats` 计**，
         ///   在这里再计一次会双算（侍从档案没有本标记，天然被排除）。
         ///
-        /// ⭐ 2026-10-17 需求 1 扩展两条来源（`mapEvent` 参数就是为此加的）：
+        /// ⭐  需求 1 扩展两条来源（`mapEvent` 参数就是为此加的）：
         ///   ① 玩家主力里的玩家/家族/同伴（旧口径，逐人判断 `PartyBelongedTo == MainParty`）；
         ///   ② **本场 MapEvent 双方每支部队的领队英雄**（世界领主 / 附庸领主 / 敌国领主 / 我方盟军领主）
         ///      —— 没有这一条，非主队的领主永远攒不到参战战功，世界战功榜就是空壳。
@@ -1999,7 +2012,7 @@ namespace MeritMod.Core
                 if (heroBanners > 0) vet.CaptureBannerCount += heroBanners;
                 if (breakFormation) vet.BreakFormationCount++;
                 // 该侍从本场参战一次（一场战斗每个hero在HeroKills中仅一条记录）
-                // ⚠️ 2026-09-24：**英雄档案**（玩家/家族/同伴）的参战次数已由 ProcessHeroBattleAttendance 统一计过一轮，
+                // ⚠️ ：**英雄档案**（玩家/家族/同伴）的参战次数已由 ProcessHeroBattleAttendance 统一计过一轮，
                 //    有击杀的英雄在这里再 +1 就是**双算** ⇒ 只给侍从档案补这一笔。
                 if (!vet.IsHeroMeritArchive)
                     vet.BattleCount++;
@@ -2159,7 +2172,7 @@ namespace MeritMod.Core
 
                 // 领兵战斗履历：
                 //   · **英雄档案（玩家/家族/同伴）** ⇒ 尽量**并进本人这一场的战斗履历**，合成一条
-                //     （2026-09-24 维护者要求：同一场战斗出「个人战绩」+「带队战绩」两行读起来太绕）。
+                //     （ 维护者要求：同一场战斗出「个人战绩」+「带队战绩」两行读起来太绕）。
                 //     并入成功照样算一次领军（`IsLeadBattle` 置位 ⇒ `LeadBattleCount` 与 `MeritScore` 的 ×3 权重不变）。
                 //   · **侍从档案** ⇒ 保持原样，独立一条领兵履历。
                 string leaderName = leader.Name?.ToString() ?? "侍从";
@@ -2196,7 +2209,7 @@ namespace MeritMod.Core
         // ─── 已晋升侍从档案：Hero维度同步（不参与士兵roster对账） ───
 
         /// <summary>
-        /// 【履历融合】把"本场领军战绩"并进**本人这一场的战斗履历**（英雄档案专用，2026-09-24 新增）。
+        /// 【履历融合】把"本场领军战绩"并进**本人这一场的战斗履历**（英雄档案专用， 新增）。
         /// 判据 = 该档案的**最后一条**是"本场（`Day == 今天`）的非领兵战斗记录" ——
         ///   也就是 `ProcessHeroKills` 刚为本场写的那条（同一结算栈里紧接着调用的）。
         /// 不满足（例如本人本场一个都没杀、压根没那条记录）⇒ 返回 false，调用方退回"另起一条领兵履历"。
@@ -2261,7 +2274,7 @@ namespace MeritMod.Core
                     Hero hero = FindBoundHero(vet.BoundHeroStringId);
                     if (hero == null) continue; // 英雄尚未加载/找不到则保持，避免误判
 
-                    // ⭐⭐ 2026-10-21 反向自愈（补上原来**完全缺失**的那一半）：
+                    // ⭐⭐  反向自愈（补上原来**完全缺失**的那一半）：
                     //   以前这里只做「英雄死了 ⇒ 档案标死」，**从来没有反向** ⇒
                     //   一旦档案被错误标死（历史原因：OnSettlementLost 殉葬侍从、早期"死亡分配"、旧档迁移），
                     //   就**永久劈叉**：面板显示阵亡/冻结，人却在游戏里活蹦乱跳。
@@ -2321,7 +2334,7 @@ namespace MeritMod.Core
             try { HeroMeritArchiveService.EnsureAll(); }
             catch (System.Exception hex) { MeritModSubModule.LogError("每日补齐英雄功勋档案异常", hex); }
 
-            // 【世界领主】2026-10-17 需求 1：每天给"还没有档案的全世界领主"补档（幂等；新生成/成年的领主也会被补上）。
+            // 【世界领主】 需求 1：每天给"还没有档案的全世界领主"补档（幂等；新生成/成年的领主也会被补上）。
             //   ⚠️ 不要挪进战斗路径：全量遍历 `Hero.AllAliveHeroes` 是每日级的活。
             try { HeroMeritArchiveService.EnsureWorldLords(); }
             catch (System.Exception wex) { MeritModSubModule.LogError("每日补齐世界领主档案异常", wex); }
@@ -2370,7 +2383,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 定居点易主（**玩家失去它**）时，处理挂在这个定居点上的档案。
         ///
-        /// ⭐⭐ 2026-10-21 三处修正（维护者 2026-10-21 拍板选 **A**）：
+        /// ⭐⭐  三处修正（维护者  拍板选 **A**）：
         ///  ① **不再"殉葬已晋升侍从"**：侍从是 Hero，生死只能由 Hero.IsAlive 说了算（SyncPromotedSquires 同步）。
         ///     旧口径只看「档案位置 == 这个定居点」，于是"正好驻留在该村/城的侍从"会被一起标死 ⇒ 档案与英雄永久劈叉。
         ///  ② **状态与履历对齐**：旧代码是 MarkDead（状态=阵亡）配 CreateDismissed（履历=「被遣散」）——
@@ -2379,7 +2392,7 @@ namespace MeritMod.Core
         ///     ⚠️ 为什么不是"阵亡"：据点被别人拿走时我们**根本不知道那些人是死是活**，说"离队"比断言"阵亡"保守。
         ///  ③ **补上统计与位置键**：旧代码**既没加 TotalDismissed 也没加 TotalKilled** ⇒ 这批损失两头都不计入；
         ///     而且只认 settlement.StringId 一个键，**漏掉巡逻队/护民队的独立位置键** meritescort:<定居点id>
-        ///     （维护者 2026-10-21 反馈"夺回后发现服役记录还在"——那些档案就是一直没被清理过）。
+        ///     （维护者  反馈"夺回后发现服役记录还在"——那些档案就是一直没被清理过）。
         /// </summary>
         public static void OnSettlementLost(Settlement settlement)
         {
@@ -2445,6 +2458,34 @@ namespace MeritMod.Core
         public static void ClearPromotionConsume() { PendingPromotionConsume.Clear(); }
 
         /// <summary>
+        /// 部队界面内亲兵编入/解编造成的玩家主队名册净变化。
+        /// Key = 兵种 id；Value = 实际名册变化量（正数为增加，负数为减少）。
+        /// 只在 PartyScreenSession 有效期间登记，精确转移入口消费时冲抵右侧基线。
+        /// </summary>
+        private static readonly Dictionary<string, int> PendingRetainerRosterDeltas = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        public static void RecordRetainerRosterDelta(string troopId, int delta)
+        {
+            if (string.IsNullOrEmpty(troopId) || delta == 0 || !PartyScreenSession.IsOpen) return;
+            try
+            {
+                int old;
+                PendingRetainerRosterDeltas.TryGetValue(troopId, out old);
+                PendingRetainerRosterDeltas[troopId] = old + delta;
+            }
+            catch (Exception ex) { MeritModSubModule.LogError("亲兵名册内部转换登记异常", ex); }
+        }
+
+        private static Dictionary<string, int> ConsumeRetainerRosterDeltas()
+        {
+            var result = new Dictionary<string, int>(PendingRetainerRosterDeltas, StringComparer.Ordinal);
+            PendingRetainerRosterDeltas.Clear();
+            return result;
+        }
+
+        public static void ClearRetainerRosterDeltas() { PendingRetainerRosterDeltas.Clear(); }
+
+        /// <summary>
         /// 【无损修】判断面板内一笔升级发生在哪一侧：
         /// 用"打开快照 vs 当前 roster"的净变化——该侧低阶减少且高阶增加，才判给该侧；两边都像/都不像时取低阶减少更多的一侧。
         /// </summary>
@@ -2476,7 +2517,14 @@ namespace MeritMod.Core
             List<Tuple<CharacterObject, CharacterObject, int>> upgrades,
             List<Tuple<CharacterObject, int>> prisonerRecruits)
         {
-            if (currentData == null || snap == null) return;
+            if (currentData == null || snap == null)
+            {
+                ClearRetainerRosterDeltas();
+                ClearPromotionConsume();
+                return;
+            }
+            // 先消费本会话内部身份转换 delta；后续任何异常/早退都不会污染下一次部队界面。
+            Dictionary<string, int> retainerDeltas = ConsumeRetainerRosterDeltas();
             int day = GetCurrentDay();
             var mode = snap.SceneMode;
             bool isLoot = mode == PartyScreenHelper.PartyScreenMode.Loot;
@@ -2547,6 +2595,15 @@ namespace MeritMod.Core
                 PendingPromotionConsume.Clear();
             }
 
+            // ── 2.6) 亲兵编入/解编：服务已完成档案身份变化，只冲抵主队名册基线，禁止普通净差再次增/减档案。
+            // delta 正负号与 roster 实际变化同向：编入=原兵种-1/模板+1；解编相反。
+            foreach (var delta in retainerDeltas)
+            {
+                DictAdd(rightBase, delta.Key, delta.Value);
+                MeritDebug.Log("精确转移", string.Format("亲兵名册内部转换冲抵基线 {0} {1:+#;-#;0} @{2}",
+                    delta.Key, delta.Value, rightLoc));
+            }
+
             // 纯俘虏/赎金面板：没有士兵在左右间转移，到此为止
             if (isPrisonerOnly) { ConsolidateBatches(); return; }
 
@@ -2608,7 +2665,7 @@ namespace MeritMod.Core
             }
 
             // ── 3.5) 左侧被跟踪容器的「位置自愈同步」──
-            // （2026-09-16 修「护民队里明明有兵，功勋面板那个条目却一条档案都没有」）
+            // （ 修「护民队里明明有兵，功勋面板那个条目却一条档案都没有」）
             //
             // ⚠️ 上面整个第 3 步都以**玩家侧净变化 rDelta** 为准。一旦玩家侧本来就没有该兵种的可追踪兵
             //   （典型：兵早就放进左侧容器了），rDelta 恒为 0 ⇒ 全部 continue，档案永远留在旧位置。
@@ -2732,7 +2789,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// ⚠️ 2026-10-21（维护者报「档案里居然出现途中收编，像是升级士兵的老 bug」）：
+        /// ⚠️ （维护者报「档案里居然出现途中收编，像是升级士兵的老 bug」）：
         ///   只要「途中收编」这条兜底**真的被用上**，就必须留永久级证据 —— 记下是谁、当时人在哪、下一步会建谁的档案。
         ///   目的：下一次一出现就能在日志里定位是招募漏捕、升级配对失败、还是读档补差。
         /// </summary>
@@ -2816,9 +2873,9 @@ namespace MeritMod.Core
                 enemy = SoldierChangeTracker.LastBattleEnemyName;
             }
             if (!string.IsNullOrEmpty(enemy))
-                return string.Format("从{0}手中拯救", enemy);          // 2026-10-21：来源不带时间
+                return string.Format("从{0}手中拯救", enemy);          // ：来源不带时间
             if (isLoot)
-                return "战斗中拯救";                                    // 2026-10-21：来源不带时间
+                return "战斗中拯救";                                    // ：来源不带时间
             // 非战后上下文：定居点招募，野外则标来源补录（不再笼统写"招募"）
             var s = MobileParty.MainParty?.CurrentSettlement;
             if (s != null) return string.Format("在{0}招募", s.Name?.ToString() ?? s.StringId);
@@ -2877,7 +2934,8 @@ namespace MeritMod.Core
             // 同位置中间态roster不可信，不做幽灵老兵清理（兵只是被临时拖到另一侧视图）
             foreach (var vet in Veterans.Where(v => !sameLocation && v.IsAlive && !v.IsPromoted && v.LocationId == leftLoc).ToList())
             {
-                int actualCount = preUpgradeActual.ContainsKey(vet.TroopId) ? preUpgradeActual[vet.TroopId] : 0;
+                string vetTroopId = GetEffectiveTroopId(vet);
+                int actualCount = preUpgradeActual.ContainsKey(vetTroopId) ? preUpgradeActual[vetTroopId] : 0;
                 if (actualCount <= 0)
                 {
                     // 冻结窗口内不清理玩家部队“幽灵老兵”（兵被剧情临时移走、稍后归还）
@@ -2968,7 +3026,10 @@ namespace MeritMod.Core
 
                 var ids = new HashSet<string>(actualCounts.Keys);
                 foreach (var v in Veterans.Where(v => v.IsAlive && !v.IsPromoted && v.LocationId == locationId))
-                    ids.Add(v.TroopId);
+                {
+                    string effectiveId = GetEffectiveTroopId(v);
+                    if (!string.IsNullOrEmpty(effectiveId)) ids.Add(effectiveId);
+                }
 
                 var deficits = new List<KeyValuePair<string, int>>();
                 var surpluses = new List<KeyValuePair<string, int>>();
@@ -3105,7 +3166,10 @@ namespace MeritMod.Core
             var trackedTroopIds = new HashSet<string>(
                 Batches.Where(b => b.LocationId == locationId).Select(b => b.TroopId));
             foreach (var v in Veterans.Where(v => v.IsAlive && !v.IsPromoted && v.LocationId == locationId))
-                trackedTroopIds.Add(v.TroopId);
+            {
+                string effectiveId = GetEffectiveTroopId(v);
+                if (!string.IsNullOrEmpty(effectiveId)) trackedTroopIds.Add(effectiveId);
+            }
 
             // 加上实际存在的兵种
             foreach (var k in actualCounts.Keys) trackedTroopIds.Add(k);
@@ -3235,7 +3299,7 @@ namespace MeritMod.Core
 
             int vetsMoved = 0;
             var vetsQuery = Veterans
-                .Where(v => v.IsAlive && !v.IsPromoted && v.TroopId == troopId && v.LocationId == fromLoc);
+                .Where(v => v.IsAlive && !v.IsPromoted && GetEffectiveTroopId(v) == troopId && v.LocationId == fromLoc);
             var vetsAtFrom = (highMeritFirst
                 ? vetsQuery.OrderByDescending(v => v.MeritScore).ThenByDescending(v => v.TotalKills)
                 : vetsQuery.OrderBy(v => v.MeritScore).ThenBy(v => v.TotalKills)).ToList();
@@ -3256,7 +3320,7 @@ namespace MeritMod.Core
                 remaining--;
             }
 
-            // ── ⭐ 2026-10-21（P0-1）：**不再落批次** ──
+            // ── ⭐ （P0-1）：**不再落批次** ──
             // 旧逻辑：老兵不够就"拿批次凑数"——先把源批次减掉，再在目标位置 `Batches.Add` 建一条同键批次。
             // 为什么必须停：全员档案制之后批次已不是活账本（读档即由 `MigrateBatchesToVeterans` 展开成个体档案），
             //   在这里造批次等于造出"只有数量、没有档案"的**幽灵士兵** ⇒ 兵种档案数与队伍人数在存档前后对不上；
@@ -3292,11 +3356,12 @@ namespace MeritMod.Core
             int moved = 0;
             foreach (var vet in Veterans.Where(v => v.IsAlive && !v.IsPromoted).ToList())
             {
+                string vetTroopId = GetEffectiveTroopId(vet);
                 int actualAtLoc = 0;
                 if (vet.LocationId == leftLoc)
-                    actualAtLoc = leftActual.ContainsKey(vet.TroopId) ? leftActual[vet.TroopId] : 0;
+                    actualAtLoc = leftActual.ContainsKey(vetTroopId) ? leftActual[vetTroopId] : 0;
                 else if (vet.LocationId == rightLoc)
-                    actualAtLoc = rightActual.ContainsKey(vet.TroopId) ? rightActual[vet.TroopId] : 0;
+                    actualAtLoc = rightActual.ContainsKey(vetTroopId) ? rightActual[vetTroopId] : 0;
                 else
                     continue;
 
@@ -3304,7 +3369,7 @@ namespace MeritMod.Core
                 {
                     string otherLoc = vet.LocationId == leftLoc ? rightLoc : leftLoc;
                     var otherActual = vet.LocationId == leftLoc ? rightActual : leftActual;
-                    int otherCount = otherActual.ContainsKey(vet.TroopId) ? otherActual[vet.TroopId] : 0;
+                    int otherCount = otherActual.ContainsKey(vetTroopId) ? otherActual[vetTroopId] : 0;
 
                     if (otherCount > 0 && otherLoc != null)
                     {
@@ -3890,7 +3955,7 @@ namespace MeritMod.Core
                 }
 
                 LastSettlementDay = currentDay;
-                // ⚠️ 2026-10-21（P0-1）：这里原本印 `Batches.Count`（"创建 N 个初始批次"）——
+                // ⚠️ （P0-1）：这里原本印 `Batches.Count`（"创建 N 个初始批次"）——
                 //    但 `AddTroops` 早就是**逐人建档案**、批次恒为 0 ⇒ 那条日志在说假话（真建了档案却报 0）。
                 //    现在印真实的档案数。
                 MeritModSubModule.LogInfo("首次扫描玩家部队完成，已建档案 " + Veterans.Count + " 条（逐人建档，不再有批次）");
@@ -3926,7 +3991,22 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// 获取指定兵种的存活总人数（批次+老兵）
+        /// 【有效兵种投影】名册/战斗/对账口径下，这条档案当前占用的兵种 id。
+        /// · 亲兵在名册里统一占 `merit_retainer` 模板，档案 `TroopId` 仍保留原兵种（展示/解编/晋升来源）
+        ///   ⇒ 仅当 `IsRetainer && !IsPromoted` 时投影为 `RetainerConstants.TroopId`；
+        /// · ⚠️ 这里**故意不判 `IsAlive`**：`ProcessBattleEnd` 先 `ProcessDeaths` 标死、再 `ProcessKills`
+        ///   读真实账；若阵亡亲兵投影回原兵种，他生前的击杀就会从 `merit_retainer` 账里漏掉。
+        /// · 展示、履历、解编、晋升来源一律不要用本方法，继续用 `TroopId` / `SourceTroopId`。
+        /// </summary>
+        public static string GetEffectiveTroopId(VeteranRecord v)
+        {
+            if (v == null) return null;
+            if (v.IsRetainer && !v.IsPromoted) return MeritMod.Retainer.RetainerConstants.TroopId;
+            return v.TroopId;
+        }
+
+        /// <summary>
+        /// 获取指定兵种的存活总人数（批次+老兵）；亲兵按有效兵种计入 `merit_retainer`
         /// </summary>
         public static int GetAliveTroopCount(string troopId, string locationId = null)
         {
@@ -3936,7 +4016,7 @@ namespace MeritMod.Core
                 .Sum(b => b.Count);
 
             int vetCount = Veterans
-                .Count(v => v.IsAlive && !v.IsPromoted && v.TroopId == troopId &&
+                .Count(v => v.IsAlive && !v.IsPromoted && GetEffectiveTroopId(v) == troopId &&
                        (locationId == null || v.LocationId == locationId));
 
             return batchCount + vetCount;

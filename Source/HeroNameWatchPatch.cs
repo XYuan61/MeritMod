@@ -9,7 +9,7 @@ namespace MeritMod.Core
     /// <summary>
     /// 【原生改名监听】—— 玩家用**原生家族界面**给英雄改名时，把新名字回写进我们的档案。
     ///
-    /// ⚠️ 为什么需要它（2026-10-23 维护者定）：
+    /// ⚠️ 为什么需要它（ 维护者定）：
     ///   游戏里对同一个英雄现在有**两条**改名路：
     ///     ① 我们的「赐名」按钮（`MeritTitleNameUI`）⇒ 写档案 + `Hero.SetName`；
     ///     ② **原生家族界面**的「Change Name」（`ClanLordItemVM.ExecuteRename`）⇒ 只调 `Hero.SetName`。

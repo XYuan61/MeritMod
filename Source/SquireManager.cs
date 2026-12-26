@@ -152,7 +152,7 @@ namespace MeritMod.Core
         public int TavernRoleRaw { get; set; }
 
         /// <summary>
-        /// 【驻留身份轴 · 岗位与头人的解耦位】驻留者**是不是"只当岗位"的人**（维护者 2026-10-15 定案）。
+        /// 【驻留身份轴 · 岗位与头人的解耦位】驻留者**是不是"只当岗位"的人**（维护者  定案）。
         ///
         /// <para>**为什么需要它**：驻留（在院里）与占不占**头人栏位**本来是两回事，旧代码把两者绑死
         /// ——凡驻留者都算头人，侍女只能靠在 `MeritHallMaidService.IsActiveMaid` 里**逐个特判排除**。
@@ -238,7 +238,7 @@ namespace MeritMod.Core
         /// <summary>斩首汇报文本里显示的目标领主名字</summary>
         public string AssassinateTargetName { get; set; }
 
-        // —— 领地清剿强锁定（2026-09-12 维护者定稿规则）——
+        // —— 领地清剿强锁定（ 维护者定稿规则）——
         // 只打领地内的敌人；追出领地暂时返回；同一支部队来回超过 3 次 → 强锁定：
         // 突破领地限制、由 MeritMobilePartyAIModel 完全接管（不依赖原生评分），直到打败目标才停止；
         // 追不上（锁定满 0.5 游戏天仍未结束）自动解除。
@@ -644,7 +644,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 把【头衔（称呼）】同步进侍从记录 —— `SquireInfo.CustomPrefix` 是称呼的**权威源之一**
         /// （英灵快照、侍从面板都从它取）。未晋升的士兵没有侍从记录，直接跳过。
-        /// ⚠️ 2026-10-05 口径改造：从 `MeritPanelVM` 搬到这里（称呼是数据层的事，UI 不该互相依赖）。
+        /// ⚠️  口径改造：从 `MeritPanelVM` 搬到这里（称呼是数据层的事，UI 不该互相依赖）。
         /// </summary>
         public static void SyncCustomPrefix(VeteranRecord record, string newPrefix)
         {
@@ -883,12 +883,12 @@ namespace MeritMod.Core
     /// <summary>
     /// 侍从等级（按绑定老兵档案的累计战功 MeritScore，实时计算、只增不减）。
     ///
-    /// ⭐ 2026-10-18（计划书 T1 · 维护者定案）：**3 档 → 5 档**，曲线 **1000 / 3000 / 10000 / 20000 / 30000**
+    /// ⭐ （计划书 T1 · 维护者定案）：**3 档 → 5 档**，曲线 **1000 / 3000 / 10000 / 20000 / 30000**
     ///   （见习侍从 / 熟练侍从 / 见习骑士 / 熟练骑士 / 传奇骑士）。前 3 档刻意不动 ⇒
     ///   分封门槛（`VassalClanService.RequiredMerit` = `Rank3Merit` = 10000）**零改动**、旧档**零迁移**。
     ///   ⚠️ 等级只决定「威名爵位的前三档 + 分封门槛」（T3 换血后改为军衔序列），**不决定带兵人数**。
     ///
-    /// ⚠️⚠️ 2026-10-17 维护者改口径（需求 2 + 需求 3），两件事一起变了：
+    /// ⚠️⚠️  维护者改口径（需求 2 + 需求 3），两件事一起变了：
     ///   ① **带兵上限不再由等阶决定**（维护者原话：「直接取消，由 perk 和管理等等来控制」）：
     ///      `GetLeaderCap` 从此**统一返回 -1 = 不覆盖原生上限** ⇒ 侍从独立队走原生
     ///      `PartySizeLimitModel`（20 + 0.25×管理技能 + perk + 家族/政策加成，见反编译
@@ -901,17 +901,17 @@ namespace MeritMod.Core
     /// </summary>
     public static class SquireRank
     {
-        // ⚠️ 2026-10-17：下面三个阈值**不再直接使用常量**，走 MCM 读取口（带单调钳制）。
+        // ⚠️ ：下面三个阈值**不再直接使用常量**，走 MCM 读取口（带单调钳制）。
         //    保留 public 属性名是为了让 `VassalClanService.RequiredMerit` 等老调用点零改动。
         public static int Rank1Merit => MeritModSettings.SquireRank1MeritOn;
         public static int Rank2Merit => MeritModSettings.SquireRank2MeritOn;
         public static int Rank3Merit => MeritModSettings.SquireRank3MeritOn;
-        // ⭐ 2026-10-18（计划书 T1 · 维护者定案）：3 档 → **5 档**，曲线 1000 / 3000 / 10000 / 20000 / 30000。
+        // ⭐ （计划书 T1 · 维护者定案）：3 档 → **5 档**，曲线 1000 / 3000 / 10000 / 20000 / 30000。
         //    前 3 档刻意不动 ⇒ 分封门槛（`VassalClanService.RequiredMerit` = Rank3Merit = 10000）零改动、旧档零迁移。
         public static int Rank4Merit => MeritModSettings.SquireRank4MeritOn;
         public static int Rank5Merit => MeritModSettings.SquireRank5MeritOn;
 
-        // ⚠️ **已退役（2026-10-17 需求 2）**：带兵上限改由原生 Model 计算，不再由等阶覆盖。
+        // ⚠️ **已退役（ 需求 2）**：带兵上限改由原生 Model 计算，不再由等阶覆盖。
         //    常量留着只为对得上历史文档/旧日志（`SquirePartyBrain` 的排查行还会打 `位阶=`）。
         public const int Rank1Cap = 25;
         public const int Rank2Cap = 50;
@@ -943,7 +943,7 @@ namespace MeritMod.Core
         public static int GetRank(Hero squire)
         {
             int rank = GetRankByMerit(GetSquireMerit(squire));
-            // ⭐ 2026-10-03 维护者要求：MCM「解除战功限制」开启时，战功不足 1000 也按**一级**算 ⇒ 可以带队
+            // ⭐  维护者要求：MCM「解除战功限制」开启时，战功不足 1000 也按**一级**算 ⇒ 可以带队
             //    ⚠️ 这里是**唯一出口**，全项目等阶判据都走它。
             if (rank < 1 && MeritModSettings.VassalIgnoreMeritLimitsOn) rank = 1;
             return rank;
@@ -951,7 +951,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 该等级独立部队单支部队带兵上限。
-        /// ⚠️ 2026-10-17 维护者要求「直接取消」⇒ **一律返回 -1（不覆盖原生上限）**，
+        /// ⚠️  维护者要求「直接取消」⇒ **一律返回 -1（不覆盖原生上限）**，
         ///    实际人数由原生 `PartySizeLimitModel` 按 perk / 管理技能 / 家族等级算。
         ///    `SquireRankLeaderCapRetired == true` 就是这条改动的判据。
         /// </summary>
@@ -1015,6 +1015,39 @@ namespace MeritMod.Core
                 if (l != null && SquireManager.IsSquire(l)) n++;
             }
             return n;
+        }
+
+        /// <summary>解析侍从对应的展示用老兵档案：精确源档案→绑定档案→合成临时档案（不入数据层）</summary>
+        public static VeteranRecord ResolveDisplayRecord(SquireInfo info, Hero hero)
+        {
+            VeteranRecord rec = null;
+            if (info != null && !string.IsNullOrEmpty(info.SourceVeteranId))
+                rec = MeritDataManager.Veterans.FirstOrDefault(v => v.InstanceId == info.SourceVeteranId);
+            if (rec == null && info != null && !string.IsNullOrEmpty(info.HeroStringId))
+                rec = MeritDataManager.Veterans.FirstOrDefault(v => v.BoundHeroStringId == info.HeroStringId);
+            if (rec != null) return rec;
+            if (info == null) return null;
+
+            // 关联断裂（如读档自愈补建、源老兵档案缺失）：合成临时展示档案
+            int nowDay = MeritDataManager.GetCurrentDay();
+            var display = new VeteranRecord
+            {
+                InstanceId = "display_" + info.HeroStringId,
+                TroopId = string.IsNullOrEmpty(info.SourceTroopId)
+                    ? (hero?.CharacterObject?.StringId ?? "")
+                    : info.SourceTroopId,
+                EnlistDay = 0,
+                BoundHeroStringId = info.HeroStringId,
+                // 置一个晋升日让 IsPromoted=true，列表/详情才会按侍从显示名字
+                PromotedDay = info.PromotionDay > 0 ? info.PromotionDay : nowDay,
+                CustomName = info.CustomPrefix,
+                OriginText = "档案关联缺失（读档自愈展示）",
+                LocationId = "",
+                TotalKills = info.KillsAtPromotion,
+                History = new List<VeteranHistoryEntry>()
+            };
+            display.ServiceDays = info.ServiceDaysAtPromotion;
+            return display;
         }
     }
 }

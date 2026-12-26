@@ -204,7 +204,7 @@ namespace MeritMod.Core
         ///
         /// ⚠️⚠️ 「荣军院有多少护民队兵」**必须用这个，不能用 `CountEscort`** ——
         ///   护民队基本常年外派（村民队伍一出村就把**全部健康兵**拨走，只留伤员），
-        ///   所以 `CountEscort` 常年只看到零头甚至 0（维护者 2026-09-17 指出）。
+        ///   所以 `CountEscort` 常年只看到零头甚至 0（维护者  指出）。
         ///
         /// ⚠️ 两部分**互斥、不会重复计**：拨走时已从护民队自己的 roster 扣掉
         ///   （`Dispatch` 里 `src.AddToCounts(c, -n)`），详见 `CountLent` 注释。
@@ -265,7 +265,7 @@ namespace MeritMod.Core
             return garrison / 2;
         }
 
-        /// <summary>各等级护民队编制上限：**一级 25 / 二级 50 / 三级 100**（2026-09-25 维护者拍板削弱）</summary>
+        /// <summary>各等级护民队编制上限：**一级 25 / 二级 50 / 三级 100**（ 维护者拍板削弱）</summary>
         public static int GetEscortTroopCap(int hallLevel)
         {
             if (hallLevel <= 1) return 25;

@@ -9,7 +9,7 @@ using TaleWorlds.Library;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 「荣军院调整」子菜单（2026-09-16 维护者要求归拢）：**改名 / 撤销 / 搬迁** 三项收敛到一个子菜单里，
+    /// 「荣军院调整」子菜单（ 维护者要求归拢）：**改名 / 撤销 / 搬迁** 三项收敛到一个子菜单里，
     /// 免得村庄菜单被一堆荣军院选项撑爆。
     ///
     /// 结构照项目既有的子菜单范式（英灵殿 `ValhallaMenuId`、酒馆 `TavernMenuId`）：
@@ -91,7 +91,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 弹出「为荣军院改名」输入框（**唯一实现**）。
-        /// ⚠️ 2026-10-15：由 `private` 提为 `public`，供军务台「领地管理」面板直接转调 ——
+        /// ⚠️ ：由 `private` 提为 `public`，供军务台「领地管理」面板直接转调 ——
         ///   面板**不重写**改名逻辑，改名口径全项目只有这一处（纪律：同一概念禁止两处判据）。
         /// </summary>
         public static void ShowRenameDialog(Settlement s)

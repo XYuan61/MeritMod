@@ -15,7 +15,7 @@ namespace MeritMod.UI
     /// 本 mod 的 dll 是「一包多版本加载器」延后 `Assembly.LoadFrom` 载入的 ⇒ **晚于建表那一刻**，
     /// 表里没有我们的类型 ⇒ `CreateInstance` 返回 null ⇒ `TextureWidget.OnRender` 第一行就 return
     /// ⇒ **整个控件什么都不画**，而那句 `Debug.FailedAssert` 在发布版被编译掉 ⇒ **零日志**。
-    /// （同一条坑的完整实证与症状指纹 ⇒ `WorkshopMod_C#\内部资料` §十七）
+    /// （同一条坑的完整实证与症状指纹 ⇒ `WorkshopMod_C#\内部经验记录` §十七）
     ///
     /// ==================== 做法（外科式，副作用为零） ====================
     /// · 拿 `TextureProviderFactory` 里那张 `private static Dictionary&lt;string, Type&gt;`（按**类型**找字段，不依赖字段名）；

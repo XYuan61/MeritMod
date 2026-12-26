@@ -13,7 +13,7 @@ namespace MeritMod.UI
     ///
     /// ==================== 为什么走 TextureProvider（不是 Sprite） ====================
     /// 骑砍的 `Sprite="分类\名字"` 只认**图集资源**：官方图集打在 `AssetPackages\*.tpac` 里，
-    /// 松散 PNG（`GUI\SpriteParts\` / `GUI\Sprites\`）在运行期**不是资源**（WorkshopMod 实机推翻过，见其经验记录 §十一 / §十四）。
+    /// 松散 PNG（`GUI\SpriteParts\` / `GUI\Sprites\`）在运行期**不是资源**（WorkshopMod 实机推翻过，见其内部经验记录 §十一 / §十四）。
     /// 引擎给控件留的正路是 `TextureWidget` + `TextureProvider`：控件每帧向 provider 要纹理，
     /// provider 自己去读文件 ⇒ 不碰图集、不碰 tpac、换图不必重编。
     /// ⚠️ provider 靠**类名**登记（`TextureProviderFactory.CreateInstance(type.Name)`），

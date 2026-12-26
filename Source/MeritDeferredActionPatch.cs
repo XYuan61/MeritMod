@@ -12,7 +12,7 @@ namespace MeritMod.Core
     ///   后者在 v1.4.8 上**实测从不派发**（`SquireFollowTickPatch` 的血泪史），
     ///   而 `Campaign.Tick()` 是**每帧无条件**被调用的（暂停也驱动）。
     ///
-    /// ⚠️⚠️ **但它只在"场景之外"**（2026-10-04 深夜实证）：`Campaign.Tick` 在 Mission
+    /// ⚠️⚠️ **但它只在"场景之外"**（ 深夜实证）：`Campaign.Tick` 在 Mission
     ///   （对话 tableau / 战斗场景）期间**根本不跑** ⇒ 只靠本补丁时，队列会整段冻结
     ///   （日志：入队到执行差 **8 秒 / 52 秒**）。
     ///   ⇒ **第二条驱动** = `MeritMissionBehavior.OnMissionTick()`（管场景内）。两条互补，缺一不可。
@@ -46,7 +46,7 @@ namespace MeritMod.Core
     }
 
     /// <summary>
-    /// 【第三条驱动】Postfix `TaleWorlds.Core.GameStateManager.OnTick(float dt)` —— 2026-10-04 深夜补。
+    /// 【第三条驱动】Postfix `TaleWorlds.Core.GameStateManager.OnTick(float dt)` ——  深夜补。
     ///
     /// ⚠️⚠️ **为什么非要有第三条：前两条在「大地图对话」里会同时哑火。**
     ///   · 第①条 `Campaign.Tick` 的调用点在 `MapState.OnMapModeTick()` 里（`MapState.cs:189`），

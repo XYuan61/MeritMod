@@ -11,7 +11,7 @@ using TaleWorlds.Library;
 namespace MeritMod.Core
 {
     /// <summary>
-    /// 【配偶安置 + 附庸家族带兵】—— 2026-10-04 维护者定的机制。
+    /// 【配偶安置 + 附庸家族带兵】——  维护者定的机制。
     ///
     /// **背景（原生婚配的副作用，我们一行没写）**：`MarriageAction.HandleClanChangeAfterMarriageForHero`
     /// 对"换家族"的那一方会**解散她的领主部队**（`DisbandPartyAction.StartDisband`）并
@@ -58,7 +58,7 @@ namespace MeritMod.Core
                 Settlement estate = ResolveEstateSettlementForHero(target);
                 if (estate != null)
                 {
-                    MoveToSettlement(spouse, estate, "成婚后安置到骑士领");
+                    MoveToSettlement(spouse, estate, "成婚后安置到封地");
                 }
                 else if (HasOwnClanOutsidePlayer(spouse))
                 {
@@ -69,7 +69,7 @@ namespace MeritMod.Core
                 }
                 else
                 {
-                    // 侍从阶段（还没骑士领、也还在玩家家族）⇒ 进玩家队伍（维护者 2026-10-04 定）
+                    // 侍从阶段（还没骑士领、也还在玩家家族）⇒ 进玩家队伍（维护者  定）
                     MoveToMainParty(spouse, "成婚后安置进玩家队伍");
                 }
             }
@@ -80,7 +80,7 @@ namespace MeritMod.Core
         }
 
         /// <summary>
-        /// ⭐ **我方（被安排者）在婚后的重整**（维护者 2026-10-04 实测报"她脱离我的队伍"）。
+        /// ⭐ **我方（被安排者）在婚后的重整**（维护者  实测报"她脱离我的队伍"）。
         ///
         /// ⚠️⚠️ 原生 `MarriageAction.HandleClanChangeAfterMarriageForHero` 对**换家族的那一方**会做三件事：
         ///   ① `hero.PartyBelongedTo.MemberRoster.RemoveTroop(hero)` —— **把她从"当前所在队伍"里移除**。
@@ -125,7 +125,7 @@ namespace MeritMod.Core
                 }
 
                 Settlement estate = ResolveEstateSettlementForHero(ourHero);
-                if (estate != null) MoveToSettlement(ourHero, estate, "婚后重整：回骑士领");
+                if (estate != null) MoveToSettlement(ourHero, estate, "婚后重整：回封地");
                 else if (HasOwnClanOutsidePlayer(ourHero))
                 {
                     // ⭐ 她有自己家族 ⇒ 留在自家，进玩家队伍这条只留给"还在玩家家族的侍从"
@@ -196,7 +196,7 @@ namespace MeritMod.Core
         {
             try
             {
-                List<VassalClanRecord> recs = VassalClanManager.PlayerVassals;   // ⚠️ 2026-10-18 T6：彩礼系数只按玩家自己的附庸
+                List<VassalClanRecord> recs = VassalClanManager.PlayerVassals;   // ⚠️  T6：彩礼系数只按玩家自己的附庸
                 if (recs == null || recs.Count == 0) return;
 
                 for (int i = 0; i < recs.Count; i++)
@@ -229,7 +229,7 @@ namespace MeritMod.Core
 
         /// <summary>
         /// 家族的带兵栏位数 = **max(我们自己的家族等级, 原生 `GetPartyLimitForTier`)**。
-        /// ⚠️ 口径（维护者 2026-10-04）：「**按我们自己的 tier**，2 级家族两个带兵栏位；
+        /// ⚠️ 口径（维护者 ）：「**按我们自己的 tier**，2 级家族两个带兵栏位；
         /// **有额外带兵栏位就加一部队**；**家族没人就空着**」——
         /// 前半句 = `FamilyRank`（1 级 1 个 / 2 级 2 个 / …），后半句 = 原生给得更多时就用原生的（取 max）。
         /// ⚠️ 级 1（村贵族家）只有 1 个栏位 = 领袖自己那支 ⇒ 配偶**带不了兵**，正好留在村里当"流动头人"。
@@ -337,7 +337,7 @@ namespace MeritMod.Core
                 MeritModSubModule.LogInfo(string.Format("[婚配] 配偶安置：{0} ⇒ 住进「{1}」（{2}）",
                     Name(hero), SettlementName(settlement), reason));
 
-                // ⭐ 2026-10-04 深夜（维护者报"模型部件透明/缺部件"）：**安置这一刻**顺手做一次外观 + 装备体检。
+                // ⭐  深夜（维护者报"模型部件透明/缺部件"）：**安置这一刻**顺手做一次外观 + 装备体检。
                 //   ⚠️ 打在这里是对的 —— 上面那条 `StayingInSettlement == settlement` 的去重保证了
                 //      "只有真的改变住处"才打一行，不会随每日巡检刷屏（见 `MeritHeroProbe` 的说明）。
                 MeritHeroProbe.Log("安置", hero);
@@ -401,7 +401,7 @@ namespace MeritMod.Core
                     if (!h.IsActive) ClearBadStates(h);
                     if (!h.IsActive) continue;
 
-                    MoveToSettlement(h, estate, "巡检：无部队领主归位骑士领");
+                    MoveToSettlement(h, estate, "巡检：无部队领主归位封地");
                 }
             }
             catch (Exception ex)
@@ -426,7 +426,7 @@ namespace MeritMod.Core
             {
                 if (clan == null || estate == null) return;
 
-                // ⭐ 2026-10-24 修「领主部队卡在原地不动」的**存量**部分：
+                // ⭐  修「领主部队卡在原地不动」的**存量**部分：
                 //   旧建队代码把 spawnSettlement 传成了队伍所在的那座城 ⇒ DefaultBehavior 被钉死成 GoToSettlement
                 //   且 TargetSettlement == 自己所在的城 ⇒ 队伍在城里"前往这座城"；MobilePartyAi.GetBehaviors:572
                 //   那段在 CurrentSettlement == TargetSettlement 时只走 GetInSettlementBehavior（只管交战、
@@ -447,7 +447,7 @@ namespace MeritMod.Core
                     MobileParty party = null;
                     try
                     {
-                        // ⭐⭐ 2026-10-24 修「领主部队卡在原地不动」—— 逐条对照原生 MobilePartyHelper.SpawnLordParty(hero, position, radius)（MobilePartyHelper.cs:22-30）：
+                        // ⭐⭐  修「领主部队卡在原地不动」—— 逐条对照原生 MobilePartyHelper.SpawnLordParty(hero, position, radius)（MobilePartyHelper.cs:22-30）：
                         //   ① 出生点必须用 **GatePosition（城门外，必在可通行面上）**。传 estate.Position（城中心）时，
                         //      InitializeMobilePartyAroundPosition 会先调 NavigationHelper.FindReachablePointAroundPosition
                         //      (城中心, Default, 3f, 0f) 找可达点，而那个函数 **250 次都找不到就原样返回中心**
@@ -503,7 +503,7 @@ namespace MeritMod.Core
                         ClanName(clan), rec != null ? rec.FamilyRank : 0, Name(commander),
                         party.StringId, party.MemberRoster != null ? party.MemberRoster.TotalManCount : 0,
                         have, slots));
-                    // ⭐ 2026-10-25 归属校验量具（维护者：「加个日志就行了」—— **只观察，不加守卫**）
+                    // ⭐  归属校验量具（维护者：「加个日志就行了」—— **只观察，不加守卫**）
                     //   回答一个问题：**我们建出来的队，到底算谁家的**（会不会变成玩家家族的部队）。
                     //   反编译依据 `LordPartyComponent.cs:120`（在 `OnMobilePartySetOnCreation` 里）：
                     //     `base.MobileParty.ActualClan = Owner.Clan;`
@@ -576,7 +576,7 @@ namespace MeritMod.Core
         /// <summary>
         /// 把"已经在城里、DefaultBehavior 却仍要求前往**同一座城**"的家族部队改回 Hold。
         ///
-        /// ⚠️ 这正是 2026-10-24 之前那版建队代码留下的状态（CreateLordParty 的 spawnSettlement 传了队伍
+        /// ⚠️ 这正是  之前那版建队代码留下的状态（CreateLordParty 的 spawnSettlement 传了队伍
         ///   所在的那座城）：DefaultBehavior 被钉死成 GoToSettlement 且目标点 = 自己脚下，
         ///   MobilePartyAi.GetBehaviors 里 `case AiBehavior.GoToSettlement` 在
         ///   `CurrentSettlement == TargetSettlement` 时只调 GetInSettlementBehavior（只处理交战，
@@ -638,7 +638,7 @@ namespace MeritMod.Core
             {
                 if (clan == null) return null;
 
-                // ⚠️⚠️ 2026-10-23 **实证修正**（此前我一直用推理，错了三轮）：
+                // ⚠️⚠️  **实证修正**（此前我一直用推理，错了三轮）：
                 //   **不能只遍历 `clan.Heroes`** —— 读档后这个缓存字段可能是空的
                 //   （`Clan._heroesCache` 由 `OnLordAdded/Removed` 维护，读档时英雄的 `Hero.Clan` 恢复了
                 //    但这个缓存不一定重建）。日志实证：
@@ -689,7 +689,7 @@ namespace MeritMod.Core
                     if (score > best) { best = score; pick = h; }
                 }
 
-                // ⭐ 2026-10-23 诊断（实测：pool 现数 4 人、但补队仍 0 家成功、且无「建立家族部队」正面日志
+                // ⭐  诊断（实测：pool 现数 4 人、但补队仍 0 家成功、且无「建立家族部队」正面日志
                 //   ⇒ 说明这里返回了 null）。逐人打印**被哪一道闸挡住** —— 这是唯一还没被证实的环节。
                 if (pick == null)
                 {
@@ -760,8 +760,24 @@ namespace MeritMod.Core
         {
             try
             {
-                if (rec == null || string.IsNullOrEmpty(rec.EstateVillageId)) return null;
-                return VassalClanManager.ResolveVillage(rec.EstateVillageId);
+                if (rec == null) return null;
+                // ① 村庄骑士领优先
+                if (!string.IsNullOrEmpty(rec.EstateVillageId))
+                {
+                    Settlement village = VassalClanManager.ResolveVillage(rec.EstateVillageId);
+                    if (village != null) return village;
+                }
+                // ② 城/堡封臣没有骑士领，取 DomainSettlementIds 的第一处封地
+                //    （配偶安置 / 每日归位 / 带兵栏位对两条受封路径同一口径）
+                if (rec.DomainSettlementIds != null)
+                {
+                    for (int i = 0; i < rec.DomainSettlementIds.Count; i++)
+                    {
+                        Settlement domain = VassalClanManager.ResolveVillage(rec.DomainSettlementIds[i]);
+                        if (domain != null) return domain;
+                    }
+                }
+                return null;
             }
             catch { return null; }
         }

@@ -186,7 +186,7 @@ namespace MeritMod.Core
 
                     int garrison = MeritHallGarrisonService.CountGarrison(village);
                     // ⚠️ 护民队**必须用名义总兵力**：它基本常年外派在村民队伍里护航，
-                    //   只看自己 roster 的话 `CountEscort` 常年是 0 或零头（维护者 2026-09-17 指出）。
+                    //   只看自己 roster 的话 `CountEscort` 常年是 0 或零头（维护者  指出）。
                     int escortHere = MeritHallEscortService.CountEscort(village);
                     int escortLent = MeritHallEscortDispatchBehavior.CountLent(village.StringId);
                     int escort = escortHere + escortLent;
