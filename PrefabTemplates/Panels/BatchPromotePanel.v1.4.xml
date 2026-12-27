@@ -1,132 +1,136 @@
 <Prefab>
   <Constants>
-    <Constant Name="Panel.Width" Value="1100" />
-    <Constant Name="Panel.Height" Value="720" />
-    <Constant Name="Item.Height" Value="76" />
-    <Constant Name="CloseButton.Size" Value="36" />
+    <Constant Name="Panel.Width" Value="1650" />
+    <Constant Name="Panel.Height" Value="1080" />
+    <Constant Name="Item.Height" Value="114" />
+    <Constant Name="CloseButton.Size" Value="54" />
   </Constants>
   <Window>
     <Widget Id="BatchPromoteRoot" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent">
       <Children>
 
-        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.6" />
 
-        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Panel.Width" SuggestedHeight="!Panel.Height" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <!-- 2026-12-27 全屏底：背景铺满整屏；内容页按原比例放大居中（不拉伸元素/字体） -->
+        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent">
           <Children>
             <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="StdAssets\Popup\canvas" />
             <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="StdAssets\Popup\canvas_gradient" />
-            <TextureWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" TextureProviderName="MeritPanelArt1100x720Provider" />
-            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="2" VerticalAlignment="Top" MarginTop="8" MarginLeft="8" MarginRight="8" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.55" />
-            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="2" VerticalAlignment="Bottom" MarginBottom="8" MarginLeft="8" MarginRight="8" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
-            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="2" HorizontalAlignment="Left" MarginLeft="8" MarginTop="10" MarginBottom="10" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
-            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="2" HorizontalAlignment="Right" MarginRight="8" MarginTop="10" MarginBottom="10" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
+          </Children>
+        </Widget>
 
-            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="60" MarginTop="8" HorizontalAlignment="Center" Brush.FontSize="30" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="批量晋升" />
-            <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="26" MarginTop="86" MarginLeft="-10" MarginRight="-10" Sprite="StdAssets\Popup\divider" />
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Panel.Width" SuggestedHeight="!Panel.Height" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Children>
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="3" VerticalAlignment="Top" MarginTop="12" MarginLeft="12" MarginRight="12" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.55" />
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="3" VerticalAlignment="Bottom" MarginBottom="12" MarginLeft="12" MarginRight="12" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="3" HorizontalAlignment="Left" MarginLeft="12" MarginTop="15" MarginBottom="15" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="3" HorizontalAlignment="Right" MarginRight="12" MarginTop="15" MarginBottom="15" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
 
-            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!CloseButton.Size" SuggestedHeight="!CloseButton.Size" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="12" MarginRight="12" Command.Click="ExecuteClose" Brush="MeritHub.CloseButton" UpdateChildrenStates="true">
+            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="90" MarginTop="12" HorizontalAlignment="Center" Brush.FontSize="45" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="批量晋升" />
+            <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="39" MarginTop="129" MarginLeft="-15" MarginRight="-15" Sprite="StdAssets\Popup\divider" />
+
+            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!CloseButton.Size" SuggestedHeight="!CloseButton.Size" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="18" MarginRight="18" Command.Click="ExecuteClose" Brush="Popup.CloseButton" UpdateChildrenStates="true">
               <Children>
                 <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="MeritHub.CardHover" />
               </Children>
             </ButtonWidget>
 
             <!-- 计数 -->
-            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="760" SuggestedHeight="30" MarginTop="108" MarginLeft="24" Brush.FontSize="18" Brush.TextVerticalAlignment="Center" Text="@CountText" Brush.FontColor="#DAA520FF" />
+            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1140" SuggestedHeight="45" MarginTop="162" MarginLeft="36" Brush.FontSize="27" Brush.TextVerticalAlignment="Center" Text="@CountText" Brush.FontColor="#DAA520FF" />
 
             <!-- 左侧：候选列表（勾选） -->
-            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="760" SuggestedHeight="500" HorizontalAlignment="Left" VerticalAlignment="Top" MarginTop="142" MarginLeft="24" Sprite="scrollable_field_9">
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1140" SuggestedHeight="750" HorizontalAlignment="Left" VerticalAlignment="Top" MarginTop="213" MarginLeft="36" Sprite="scrollable_field_9">
               <Children>
-                <ScrollablePanel Id="ToScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="6" ClipRect="ToClipRect" InnerPanel="ToClipRect\ToCandidates" AutoHideScrollBars="true" MouseScrollAxis="Vertical" VerticalScrollbar="..\ToScrollbar">
+                <ScrollablePanel Id="ToScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="9" ClipRect="ToClipRect" InnerPanel="ToClipRect\ToCandidates" AutoHideScrollBars="true" MouseScrollAxis="Vertical" VerticalScrollbar="..\ToScrollbar">
                   <Children>
-                    <Widget Id="ToClipRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true" MarginLeft="10" MarginRight="10" MarginTop="8" MarginBottom="8">
+                    <Widget Id="ToClipRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true" MarginLeft="15" MarginRight="15" MarginTop="12" MarginBottom="12">
                       <Children>
                         <NavigatableListPanel Id="ToCandidates" DataSource="{Candidates}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
                           <ItemTemplate>
-                            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="!Item.Height" MarginTop="2" MarginBottom="2" Command.Click="ExecuteSelect" Brush="MeritHub.ListRow">
+                            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="!Item.Height" MarginTop="3" MarginBottom="3" Command.Click="ExecuteSelect" Brush="MeritHub.ListRow">
                               <Children>
-                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="18" SuggestedHeight="18" HorizontalAlignment="Left" VerticalAlignment="Center" MarginLeft="4" Sprite="BlankWhiteSquare_9" Color="#DAA520FF" IsVisible="@IsChecked" />
-                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="130" SuggestedHeight="63" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="30" MarginTop="6" Brush="Party.TroopBack">
+                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="27" SuggestedHeight="27" HorizontalAlignment="Left" VerticalAlignment="Center" MarginLeft="6" Sprite="BlankWhiteSquare_9" Color="#DAA520FF" IsVisible="@IsChecked" />
+                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="195" SuggestedHeight="95" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="45" MarginTop="9" Brush="Party.TroopBack">
                                   <Children>
-                                    <ImageIdentifierWidget DataSource="{Portrait}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="2" MarginRight="2" MarginTop="2" MarginBottom="2" AdditionalArgs="@AdditionalArgs" ImageId="@Id" TextureProviderName="@TextureProviderName" IsBig="true" />
+                                    <ImageIdentifierWidget DataSource="{Portrait}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="3" MarginRight="3" MarginTop="3" MarginBottom="3" AdditionalArgs="@AdditionalArgs" ImageId="@Id" TextureProviderName="@TextureProviderName" IsBig="true" />
                                   </Children>
                                 </Widget>
-                                <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="168" MarginRight="120" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="252" MarginRight="180" StackLayout.LayoutMethod="VerticalTopToBottom">
                                   <Children>
-                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="24" Brush.FontSize="18" Brush.TextVerticalAlignment="Center" Text="@TroopName" />
-                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="20" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Text="@KillText" Brush.FontColor="#FF6347FF" />
-                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="18" Brush.FontSize="12" Brush.TextVerticalAlignment="Center" Text="@OriginText" Brush.FontColor="#AAAAAAFF" />
+                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="36" Brush.FontSize="27" Brush.TextVerticalAlignment="Center" Text="@TroopName" />
+                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Text="@KillText" Brush.FontColor="#FF6347FF" />
+                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="27" Brush.FontSize="18" Brush.TextVerticalAlignment="Center" Text="@OriginText" Brush.FontColor="#AAAAAAFF" />
                                   </Children>
                                 </ListPanel>
-                                <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="110" HorizontalAlignment="Right" MarginRight="6" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="165" HorizontalAlignment="Right" MarginRight="9" StackLayout.LayoutMethod="VerticalTopToBottom">
                                   <Children>
-                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="38" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Right" Text="@ServiceText" Brush.FontColor="#87CEEBFF" />
-                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="38" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Right" Text="@StatusText" Brush.FontColor="#90EE90FF" />
+                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="57" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Right" Text="@ServiceText" Brush.FontColor="#87CEEBFF" />
+                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="57" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Right" Text="@StatusText" Brush.FontColor="#90EE90FF" />
                                   </Children>
                                 </ListPanel>
                               </Children>
                             </ButtonWidget>
                           </ItemTemplate>
                         </NavigatableListPanel>
-                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40" MarginTop="20" Brush.FontSize="16" Brush.TextHorizontalAlignment="Center" Text="部队里没有可晋升的亲兵" IsVisible="@NoCandidates" Brush.FontColor="#999999FF" />
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="60" MarginTop="30" Brush.FontSize="24" Brush.TextHorizontalAlignment="Center" Text="部队里没有可晋升的亲兵" IsVisible="@NoCandidates" Brush.FontColor="#999999FF" />
                       </Children>
                     </Widget>
                   </Children>
                 </ScrollablePanel>
-                <ScrollbarWidget Id="ToScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="6" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="6" MarginTop="8" MarginBottom="8" AlignmentAxis="Vertical" Handle="ToScrollHandle" MaxValue="100" MinValue="0">
+                <ScrollbarWidget Id="ToScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="9" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="9" MarginTop="12" MarginBottom="12" AlignmentAxis="Vertical" Handle="ToScrollHandle" MaxValue="100" MinValue="0">
                   <Children>
-                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" AlphaFactor="0.2" Color="#5A4033FF" />
-                    <ImageWidget Id="ToScrollHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="6" SuggestedHeight="10" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="6" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" AlphaFactor="0.2" Color="#5A4033FF" />
+                    <ImageWidget Id="ToScrollHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="9" SuggestedHeight="15" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
                   </Children>
                 </ScrollbarWidget>
               </Children>
             </Widget>
 
             <!-- 右侧：身份三选一 -->
-            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="26" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="142" MarginRight="24" Brush.FontSize="20" Brush.TextVerticalAlignment="Center" Text="整批身份" Brush.FontColor="#DAA520FF" />
-            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="64" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="176" MarginRight="24" Command.Click="ExecutePickSquire" Brush="MeritHub.ActionButton" UpdateChildrenStates="true">
+            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="390" SuggestedHeight="39" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="213" MarginRight="36" Brush.FontSize="30" Brush.TextVerticalAlignment="Center" Text="整批身份" Brush.FontColor="#DAA520FF" />
+            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="390" SuggestedHeight="96" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="264" MarginRight="36" Command.Click="ExecutePickSquire" Brush="MeritHub.ActionButton" UpdateChildrenStates="true">
               <Children>
                 <TextureWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" Brush="MeritHub.PaintedButton" TextureProviderName="MeritButtonArtWideProvider" />
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="侍从" Brush.FontColor="@SquireColor" />
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="侍从" Brush.FontColor="#777777FF" IsVisible="@!IsSquire" />
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="27" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="侍从" Brush.FontColor="@SquireColor" />
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="27" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="侍从" Brush.FontColor="#777777FF" IsVisible="@!IsSquire" />
               </Children>
             </ButtonWidget>
-            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="64" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="248" MarginRight="24" Command.Click="ExecutePickLord" Brush="MeritHub.ActionButton" UpdateChildrenStates="true">
+            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="390" SuggestedHeight="96" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="372" MarginRight="36" Command.Click="ExecutePickLord" Brush="MeritHub.ActionButton" UpdateChildrenStates="true">
               <Children>
                 <TextureWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" Brush="MeritHub.PaintedButton" TextureProviderName="MeritButtonArtWideProvider" />
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="领主" Brush.FontColor="@LordColor" />
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="领主" Brush.FontColor="#777777FF" IsVisible="@!IsLord" />
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="27" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="领主" Brush.FontColor="@LordColor" />
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="27" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="领主" Brush.FontColor="#777777FF" IsVisible="@!IsLord" />
               </Children>
             </ButtonWidget>
-            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="64" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="320" MarginRight="24" Command.Click="ExecutePickCompanion" Brush="MeritHub.ActionButton" UpdateChildrenStates="true">
+            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="390" SuggestedHeight="96" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="480" MarginRight="36" Command.Click="ExecutePickCompanion" Brush="MeritHub.ActionButton" UpdateChildrenStates="true">
               <Children>
                 <TextureWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" Brush="MeritHub.PaintedButton" TextureProviderName="MeritButtonArtWideProvider" />
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="同伴" Brush.FontColor="@CompanionColor" />
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="同伴" Brush.FontColor="#777777FF" IsVisible="@!IsCompanion" />
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="27" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="同伴" Brush.FontColor="@CompanionColor" />
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="27" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="同伴" Brush.FontColor="#777777FF" IsVisible="@!IsCompanion" />
               </Children>
             </ButtonWidget>
-            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="90" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="392" MarginRight="24" Brush.FontSize="14" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="侍从：本Mod亲卫，可带队
+            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="390" SuggestedHeight="135" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="588" MarginRight="36" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="侍从：本Mod亲卫，可带队
 领主：家族封臣
 同伴：占同伴上限" Brush.FontColor="#AAAAAAFF" />
 
             <!-- 底部：全选 / 全不选 / 开始晋升 -->
-            <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="860" SuggestedHeight="60" HorizontalAlignment="Center" VerticalAlignment="Bottom" MarginBottom="22" StackLayout.LayoutMethod="HorizontalLeftToRight">
+            <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1290" SuggestedHeight="90" HorizontalAlignment="Center" VerticalAlignment="Bottom" MarginBottom="33" StackLayout.LayoutMethod="HorizontalLeftToRight">
               <Children>
-                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="150" MarginRight="20" Command.Click="ExecuteSelectAll" Brush="MeritHub.ActionButton" UpdateChildrenStates="true">
+                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="225" MarginRight="30" Command.Click="ExecuteSelectAll" Brush="MeritHub.ActionButton" UpdateChildrenStates="true">
                   <Children>
                     <TextureWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" Brush="MeritHub.PaintedButton" TextureProviderName="MeritButtonArtWideProvider" />
-                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="全选" />
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="27" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="全选" />
                   </Children>
                 </ButtonWidget>
-                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="150" MarginRight="20" Command.Click="ExecuteSelectNone" Brush="MeritHub.ActionButton" UpdateChildrenStates="true">
+                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="225" MarginRight="30" Command.Click="ExecuteSelectNone" Brush="MeritHub.ActionButton" UpdateChildrenStates="true">
                   <Children>
                     <TextureWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" Brush="MeritHub.PaintedButton" TextureProviderName="MeritButtonArtWideProvider" />
-                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="全不选" />
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="27" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="全不选" />
                   </Children>
                 </ButtonWidget>
-                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="220" Command.Click="ExecuteBegin" Brush="MeritHub.ActionButton" UpdateChildrenStates="true">
+                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="330" Command.Click="ExecuteBegin" Brush="MeritHub.ActionButton" UpdateChildrenStates="true">
                   <Children>
                     <TextureWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" Brush="MeritHub.PaintedButton" TextureProviderName="MeritButtonArtWideProvider" />
-                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="20" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="开始晋升" Brush.FontColor="#DAA520FF" />
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="30" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="开始晋升" Brush.FontColor="#DAA520FF" />
                   </Children>
                 </ButtonWidget>
               </Children>

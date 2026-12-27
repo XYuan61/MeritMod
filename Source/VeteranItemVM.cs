@@ -22,6 +22,7 @@ namespace MeritMod.UI
         private bool _isSelected;
         private bool _isHeader;
         private string _headerText;
+        private string _metaText;
 
         public VeteranRecord Record { get; }
         public CharacterObject Character { get; }
@@ -67,6 +68,14 @@ namespace MeritMod.UI
         {
             get => _statusText;
             set { _statusText = value; OnPropertyChanged(); }
+        }
+
+        /// <summary>列表行末行：服役天数 · 招募/阵亡日期（合并显示，给名字与战功行让出宽度）。</summary>
+        [DataSourceProperty]
+        public string MetaText
+        {
+            get => _metaText;
+            set { _metaText = value; OnPropertyChanged(); }
         }
 
         [DataSourceProperty]
@@ -118,7 +127,7 @@ namespace MeritMod.UI
             TroopName = BuildTroopName();
 
             // 「巨大战功」= 斩将 + 先登 + 陷阵 + 夺旗的**总次数**（明细在履历界面另起一行；此处宽度只有 ~236px，不能展开）
-            KillText = string.Format("战功 {0} | 击杀 {1} 受伤 {2} 巨大战功 {3}", record.MeritScore, record.TotalKills, record.WoundCount, record.GreatMeritCount);
+            KillText = string.Format("战功 {0} · 击杀 {1} · 受伤 {2} · 巨大 {3}", record.MeritScore, record.TotalKills, record.WoundCount, record.GreatMeritCount);
             ServiceText = string.Format("服役 {0} 天", record.ServiceDays);
             OriginText = record.OriginText ?? "未知";
             IsAlive = record.IsAlive;
@@ -128,6 +137,7 @@ namespace MeritMod.UI
                 : record.IsDismissed
                     ? string.Format("遣散于 {0}", MeritDataManager.FormatDay(record.DismissDay ?? 0))
                     : string.Format("阵亡于 {0}", MeritDataManager.FormatDay(record.DeathDay ?? 0));
+            MetaText = string.Format("{0} · {1}", ServiceText, StatusText);
         }
 
         public virtual void ExecuteSelect()
@@ -182,6 +192,7 @@ namespace MeritMod.UI
         public void RefreshFromRecord()
         {
             TroopName = BuildTroopName();
+            MetaText = string.Format("{0} · {1}", ServiceText, StatusText);
         }
 
         /// <summary>通过StringId查找侍从Hero并返回名字</summary>

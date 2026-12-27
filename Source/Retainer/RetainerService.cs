@@ -241,84 +241,97 @@ namespace MeritMod.Retainer
             int templateCountBefore = main.MemberRoster.GetTroopCount(tpl);
             string role = DefaultRoleFor(src);
             bool goldTouched = false;
-            bool rosterMoved = false;
             bool poolTouched = false;
             try
             {
                 // 1) 付款（买断全身装备）
                 if (cost > 0) { Hero.MainHero.Gold -= cost; goldTouched = true; }
-                // 2) 名册：原兵种 −1 → 亲兵模板 +1
-                main.MemberRoster.AddToCounts(src, -1, false);
-                rosterMoved = true;
-                main.MemberRoster.AddToCounts(tpl, 1, false);
-                // 3) 档案身份
-                record.SourceTroopId = record.TroopId;
-                record.IsRetainer = true;
-                record.RetainerDay = MeritDataManager.GetCurrentDay();
-                record.RetainerRole = role;
-                record.RetainerGroupId = null;
-                // 3b) 亲兵背景（0.7.0：背景提前到亲兵阶段；晋升时沿用档案背景）
-                RetainerBackgroundService.Ensure(record, src);
-                // 4) 熟练度初值（已存在的技能值保留：解编后再编入不重置）
-                RetainerProgression.EnsureState(record, src);
-                // 5) 装备：把原兵种战斗装备记为「自带」（兜底），按默认价值买断入组池；再随机配装一次
-                var slots = new List<RetainerEquipSlot>();
-                Equipment srcEq = src.FirstBattleEquipment;
-                if (srcEq != null)
+                // 2)~6) 名册转换 + 档案身份 + 装备/履历是 mod 自己的内部身份转换，不是外部减员：
+                // 整段压进 RosterChangeTracker 的高层窗口（OnCountChange 不挂起/不配对，OnPartySizeChangedSafe 也不看差值）。
+                // 否则原兵种 −1 会挂起成「任务消耗」，下次打开部队界面/每日 tick 冲刷时错遣散同兵种另一名普通士兵档案。
+                RosterChangeTracker.EnterHighLevel();
+                try
                 {
-                    for (int s = 0; s < 12; s++)
+                    // 2) 名册：原兵种 −1 → 亲兵模板 +1
+                    main.MemberRoster.AddToCounts(src, -1, false);
+                    main.MemberRoster.AddToCounts(tpl, 1, false);
+                    // 3) 档案身份
+                    record.SourceTroopId = record.TroopId;
+                    record.IsRetainer = true;
+                    record.RetainerDay = MeritDataManager.GetCurrentDay();
+                    record.RetainerRole = role;
+                    record.RetainerGroupId = null;
+                    // 3b) 亲兵背景（0.7.0：背景提前到亲兵阶段；晋升时沿用档案背景）
+                    RetainerBackgroundService.Ensure(record, src);
+                    // 4) 熟练度初值（已存在的技能值保留：解编后再编入不重置）
+                    RetainerProgression.EnsureState(record, src);
+                    // 5) 装备：把原兵种战斗装备记为「自带」（兜底），按默认价值买断入组池；再随机配装一次
+                    var slots = new List<RetainerEquipSlot>();
+                    Equipment srcEq = src.FirstBattleEquipment;
+                    if (srcEq != null)
                     {
-                        EquipmentElement el = srcEq.GetEquipmentFromSlot((EquipmentIndex)s);
-                        if (el.Item == null) continue;
-                        slots.Add(new RetainerEquipSlot
+                        for (int s = 0; s < 12; s++)
                         {
-                            Slot = s,
-                            ItemId = el.Item.StringId,
-                            ModifierId = el.ItemModifier != null ? el.ItemModifier.StringId : null,
-                            Locked = false
-                        });
-                        if (RetainerPoolService.AddItemToPool(role, el.Item, el.ItemModifier, 1)) poolTouched = true;
+                            EquipmentElement el = srcEq.GetEquipmentFromSlot((EquipmentIndex)s);
+                            if (el.Item == null) continue;
+                            slots.Add(new RetainerEquipSlot
+                            {
+                                Slot = s,
+                                ItemId = el.Item.StringId,
+                                ModifierId = el.ItemModifier != null ? el.ItemModifier.StringId : null,
+                                Locked = false
+                            });
+                            if (RetainerPoolService.AddItemToPool(role, el.Item, el.ItemModifier, 1)) poolTouched = true;
+                        }
                     }
+                    record.RetainerEquipment = slots;
+                    RetainerEquipmentService.AutoEquipOnEnlist(record);
+                    // 6) 履历
+                    record.AddHistory(VeteranHistoryEntry.CreateRetainerEnlist(record.RetainerDay ?? MeritDataManager.GetCurrentDay(), SafeTroopName(src, record.TroopId)));
+                    int sourceDelta = main.MemberRoster.GetTroopCount(src) - sourceCountBefore;
+                    int templateDelta = main.MemberRoster.GetTroopCount(tpl) - templateCountBefore;
+                    MeritDataManager.RecordRetainerRosterDelta(src.StringId, sourceDelta);
+                    MeritDataManager.RecordRetainerRosterDelta(tpl.StringId, templateDelta);
+                    MeritDebug.Log("亲兵", string.Format(
+                        "编为亲兵: {0}（{1}）｜原兵种={2}｜兵种组={3}｜费用={4}｜亲兵={5}/{6}",
+                        record.DisplayName ?? record.InstanceId, record.InstanceId, record.TroopId, role, cost,
+                        CountActiveRetainers(), cap));
                 }
-                record.RetainerEquipment = slots;
-                RetainerEquipmentService.AutoEquipOnEnlist(record);
-                // 6) 履历
-                record.AddHistory(VeteranHistoryEntry.CreateRetainerEnlist(record.RetainerDay ?? MeritDataManager.GetCurrentDay(), SafeTroopName(src, record.TroopId)));
-                int sourceDelta = main.MemberRoster.GetTroopCount(src) - sourceCountBefore;
-                int templateDelta = main.MemberRoster.GetTroopCount(tpl) - templateCountBefore;
-                MeritDataManager.RecordRetainerRosterDelta(src.StringId, sourceDelta);
-                MeritDataManager.RecordRetainerRosterDelta(tpl.StringId, templateDelta);
-                MeritDebug.Log("亲兵", string.Format(
-                    "编为亲兵: {0}（{1}）｜原兵种={2}｜兵种组={3}｜费用={4}｜亲兵={5}/{6}",
-                    record.DisplayName ?? record.InstanceId, record.InstanceId, record.TroopId, role, cost,
-                    CountActiveRetainers(), cap));
+                finally { RosterChangeTracker.ExitHighLevel(); }
                 return true;
             }
             catch (Exception ex)
             {
+                // 回滚与档案复位也在同一个内部转换窗口里做完（窗口内 OnCountChange / 人数兜底都让路）。
+                RosterChangeTracker.EnterHighLevel();
                 try
                 {
-                    if (rosterMoved)
+                    try
                     {
-                        main.MemberRoster.AddToCounts(tpl, -1, false);
-                        main.MemberRoster.AddToCounts(src, 1, false);
+                        // 按名册实际差量回滚（名册两行只完成一半时也安全）：
+                        // 源兵种只补回实际少掉的份数；亲兵模板只扣实际多出来的份数，绝不动到队里原有的亲兵。
+                        int sourceMissing = sourceCountBefore - main.MemberRoster.GetTroopCount(src);
+                        int templateExcess = main.MemberRoster.GetTroopCount(tpl) - templateCountBefore;
+                        if (templateExcess > 0) main.MemberRoster.AddToCounts(tpl, -templateExcess, false);
+                        if (sourceMissing > 0) main.MemberRoster.AddToCounts(src, sourceMissing, false);
                     }
+                    catch (Exception rex) { MeritModSubModule.LogError("亲兵入编·名册回滚失败", rex); }
+                    try
+                    {
+                        if (goldTouched && Hero.MainHero != null) Hero.MainHero.Gold += cost;
+                    }
+                    catch (Exception gex) { MeritModSubModule.LogError("亲兵入编·金币回滚失败", gex); }
+                    try
+                    {
+                        record.IsRetainer = false;
+                        record.RetainerDay = null;
+                        record.RetainerRole = null;
+                        record.RetainerGroupId = null;
+                        record.RetainerEquipment = null;
+                    }
+                    catch { }
                 }
-                catch (Exception rex) { MeritModSubModule.LogError("亲兵入编·名册回滚失败", rex); }
-                try
-                {
-                    if (goldTouched && Hero.MainHero != null) Hero.MainHero.Gold += cost;
-                }
-                catch (Exception gex) { MeritModSubModule.LogError("亲兵入编·金币回滚失败", gex); }
-                try
-                {
-                    record.IsRetainer = false;
-                    record.RetainerDay = null;
-                    record.RetainerRole = null;
-                    record.RetainerGroupId = null;
-                    record.RetainerEquipment = null;
-                }
-                catch { }
+                finally { RosterChangeTracker.ExitHighLevel(); }
                 reason = "入编失败：" + ex.Message;
                 MeritModSubModule.LogError("亲兵入编异常" + (poolTouched ? "（注意：可能有装备已进池）" : ""), ex);
                 return false;
@@ -345,27 +358,35 @@ namespace MeritMod.Retainer
             int sourceCountBefore = main.MemberRoster.GetTroopCount(src);
             try
             {
-                // 1) 身上装备退回组池（失败不阻塞解编，但记错误）
-                try { RetainerEquipmentService.ReturnAllToPool(record); }
-                catch (Exception wex) { MeritModSubModule.LogError("亲兵解编·退装备异常", wex); }
-                record.RetainerEquipment = new List<RetainerEquipSlot>();
-                // 2) 名册：亲兵 −1 → 原兵种 +1
-                main.MemberRoster.AddToCounts(tpl, -1, false);
-                main.MemberRoster.AddToCounts(src, 1, false);
-                // 3) 身份与履历（保留熟练度与 RetainerDay）
-                int day = MeritDataManager.GetCurrentDay();
-                record.AddHistory(VeteranHistoryEntry.CreateRetainerRelease(day, SafeTroopName(src, record.SourceTroopId ?? record.TroopId)));
-                record.IsRetainer = false;
-                record.RetainerRole = null;
-                record.RetainerGroupId = null;
-                record.TitleKindId = null;   // 解编回普通士兵 ⇒ 不再持有亲兵专属战斗职位
-                int templateDelta = main.MemberRoster.GetTroopCount(tpl) - templateCountBefore;
-                int sourceDelta = main.MemberRoster.GetTroopCount(src) - sourceCountBefore;
-                MeritDataManager.RecordRetainerRosterDelta(tpl.StringId, templateDelta);
-                MeritDataManager.RecordRetainerRosterDelta(src.StringId, sourceDelta);
-                MeritDebug.Log("亲兵", string.Format("放回原兵种: {0}（{1}）｜原兵种={2}｜熟练度保留",
-                    record.DisplayName ?? record.InstanceId, record.InstanceId, record.SourceTroopId ?? record.TroopId));
-                return true;
+                // 解编是 mod 自己的内部身份转换：退装备 → 名册「亲兵 −1、原兵种 +1」→ 档案身份复位。
+                // 整段放进 RosterChangeTracker 的高层窗口：否则亲兵模板 −1 会被挂起、原兵种 +1 被配成「升级」，
+                // 退出窗口的瞬间人数兜底还会把 tracked(merit_retainer)=1 / actual=0 当成任务消耗，把这条亲兵档案自己标遣散。
+                RosterChangeTracker.EnterHighLevel();
+                try
+                {
+                    // 1) 身上装备退回组池（失败不阻塞解编，但记错误）
+                    try { RetainerEquipmentService.ReturnAllToPool(record); }
+                    catch (Exception wex) { MeritModSubModule.LogError("亲兵解编·退装备异常", wex); }
+                    record.RetainerEquipment = new List<RetainerEquipSlot>();
+                    // 2) 名册：亲兵 −1 → 原兵种 +1
+                    main.MemberRoster.AddToCounts(tpl, -1, false);
+                    main.MemberRoster.AddToCounts(src, 1, false);
+                    // 3) 身份与履历（保留熟练度与 RetainerDay）
+                    int day = MeritDataManager.GetCurrentDay();
+                    record.AddHistory(VeteranHistoryEntry.CreateRetainerRelease(day, SafeTroopName(src, record.SourceTroopId ?? record.TroopId)));
+                    record.IsRetainer = false;
+                    record.RetainerRole = null;
+                    record.RetainerGroupId = null;
+                    record.TitleKindId = null;   // 解编回普通士兵 ⇒ 不再持有亲兵专属战斗职位
+                    int templateDelta = main.MemberRoster.GetTroopCount(tpl) - templateCountBefore;
+                    int sourceDelta = main.MemberRoster.GetTroopCount(src) - sourceCountBefore;
+                    MeritDataManager.RecordRetainerRosterDelta(tpl.StringId, templateDelta);
+                    MeritDataManager.RecordRetainerRosterDelta(src.StringId, sourceDelta);
+                    MeritDebug.Log("亲兵", string.Format("放回原兵种: {0}（{1}）｜原兵种={2}｜熟练度保留",
+                        record.DisplayName ?? record.InstanceId, record.InstanceId, record.SourceTroopId ?? record.TroopId));
+                    return true;
+                }
+                finally { RosterChangeTracker.ExitHighLevel(); }
             }
             catch (Exception ex)
             {

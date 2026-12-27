@@ -331,6 +331,7 @@
     <Compile Include="..\Source\Retainer\RetainerGrowthPatches.cs" />
     <Compile Include="..\Source\Retainer\RetainerSkillInjectionPatch.cs" />
     <Compile Include="..\Source\Retainer\RetainerSpawnEquipmentPatch.cs" />
+    <Compile Include="..\Source\Retainer\RetainerDisplayEquipmentService.cs" />
     <Compile Include="..\Source\Retainer\RetainerSaveData.cs" />
     <Compile Include="..\Source\Retainer\RetainerBackgroundService.cs" />
     <Compile Include="..\Source\Retainer\RetainerPoolService.cs" />
@@ -412,6 +413,7 @@
     <Compile Include="..\Source\BatchItemVM.cs" />
     <Compile Include="..\Source\MeritHubPanelManager.cs" />
     <Compile Include="..\Source\MeritHubHotkey.cs" />
+    <Compile Include="..\Source\MeritPanelScreenHost.cs" />
     <Compile Include="..\Source\MeritArmoryPanelManager.cs" />
     <Compile Include="..\Source\MeritArmoryPanelVM.cs" />
     <Compile Include="..\Source\MeritHubArtProvider.cs" />

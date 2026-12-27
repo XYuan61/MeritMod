@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Reflection;
 using Bannerlord.UIExtenderEx;
@@ -534,6 +534,9 @@ namespace MeritMod
 
             if (!IsPrimaryHere) return;   // 副份不驱动面板与每帧服务
 
+            // 亲兵模板“随机代表”装备预览（每 2 秒节流，只在装备/档案变化时刷新）
+            try { MeritMod.Retainer.RetainerDisplayEquipmentService.Tick(dt); } catch (Exception exRetPreview) { LogError("亲兵预览 Tick 异常", exRetPreview); }
+
             // 批量服务：批量晋升队列（每帧只处理 1 个，见 MeritBatchService 类注释）
             try { MeritBatchService.Tick(); } catch (Exception ex) { LogError("批量服务 Tick 异常", ex); }
 
@@ -541,6 +544,7 @@ namespace MeritMod
             TryAttachKingdomLabelView();
 
             try { MeritMod.UI.MeritHubHotkey.Tick(); } catch (Exception ex) { LogError("军务台热键 Tick 异常", ex); }
+            try { MeritMod.UI.MeritPanelScreenHost.Tick(); } catch (Exception exFsHost) { LogError("全屏面板宿主 Tick 异常", exFsHost); }
 
             bool childWasOpen = MeritHubPanelManager.HasOpenChild();
             bool inquiry = TaleWorlds.Library.InformationManager.IsAnyInquiryActive();

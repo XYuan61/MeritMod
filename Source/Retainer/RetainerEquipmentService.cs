@@ -21,6 +21,45 @@ namespace MeritMod.Retainer
         private const string LogTag = "亲兵装备";
         private const int SlotCount = 12;
 
+        /// <summary>
+        /// 界面显示的装备槽顺序（11 个）：武器1~4（原生 Weapon0~Weapon3）+ 头/身/腿/手/披风 + 马/马具。
+        /// 原生 ExtraWeaponSlot(4，箭矢/投掷等 Drop 类物品) 仍保留在数据与自动配装里（SlotCount=12），但不在界面列出，
+        /// 也不叫「武器栏」——显示口径：武器栏就是四个，写成武器1~4。
+        /// </summary>
+        public static readonly EquipmentIndex[] DisplaySlotOrder = new EquipmentIndex[]
+        {
+            EquipmentIndex.Weapon0, EquipmentIndex.Weapon1, EquipmentIndex.Weapon2, EquipmentIndex.Weapon3,
+            EquipmentIndex.Head, EquipmentIndex.Body, EquipmentIndex.Leg, EquipmentIndex.Gloves, EquipmentIndex.Cape,
+            EquipmentIndex.Horse, EquipmentIndex.HorseHarness
+        };
+
+        /// <summary>界面槽名（仅显示槽有名字；ExtraWeaponSlot 不在界面显示，返回「附加」只作日志兜底）。</summary>
+        public static string GetDisplaySlotName(EquipmentIndex slot)
+        {
+            switch (slot)
+            {
+                case EquipmentIndex.Weapon0: return "武器1";
+                case EquipmentIndex.Weapon1: return "武器2";
+                case EquipmentIndex.Weapon2: return "武器3";
+                case EquipmentIndex.Weapon3: return "武器4";
+                case EquipmentIndex.Head: return "头";
+                case EquipmentIndex.Body: return "身";
+                case EquipmentIndex.Leg: return "腿";
+                case EquipmentIndex.Gloves: return "手";
+                case EquipmentIndex.Cape: return "披风";
+                case EquipmentIndex.Horse: return "马";
+                case EquipmentIndex.HorseHarness: return "马具";
+                default: return "附加";
+            }
+        }
+
+        /// <summary>该原生槽是否在界面显示（ExtraWeaponSlot 不显示）。</summary>
+        public static bool IsDisplayedSlot(EquipmentIndex slot)
+        {
+            for (int i = 0; i < DisplaySlotOrder.Length; i++) if (DisplaySlotOrder[i] == slot) return true;
+            return false;
+        }
+
         private static string NormalizeModifierId(ItemModifier modifier)
         {
             return modifier == null ? null : RetainerPoolService.NormalizeModifierId(modifier.StringId);

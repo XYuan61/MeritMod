@@ -45,6 +45,13 @@ namespace MeritMod.Core
         public static void EnterHighLevel() { _highLevelAddDepth++; }
         public static void ExitHighLevel() { if (_highLevelAddDepth > 0) _highLevelAddDepth--; }
 
+        /// <summary>
+        /// 是否正处在 mod 自己的名册改动窗口内（高层加兵 / 亲兵编入与解编 / 晋升扣亲兵模板）。
+        /// 窗口里 OnCountChange 直接让路；人数兜底 OnPartySizeChangedSafe 也必须让路——
+        /// 这些名册改动是业务主动做的内部转换，档案身份由业务同一步落账，不是外部消耗。
+        /// </summary>
+        public static bool IsInHighLevelChange { get { return _highLevelAddDepth > 0; } }
+
         public static void ClearSession()
         {
             _pendingLoss.Clear();

@@ -221,7 +221,7 @@ namespace MeritMod.UI
                 info.PartyMode == SquirePartyMode.Assassinate ? "斩首目标：" + (info.AssassinateTargetName ?? "未指定") : "无募兵/劫掠/斩首进度";
 
             DetailText = string.Format(
-                "{0} · {1}（战功 {2}｜可带战团下属 {3} 名）\n所属战团：{4}\n状态：{5}｜自动募兵：{6}\n{7}\n{8}\n{9}",
+                "{0} · {1}\n战功：{2}    可带战团下属：{3} 名\n所属战团：{4}\n状态：{5}    自动募兵：{6}\n{7}\n{8}\n{9}",
                 hero.Name, SquireRank.GetRankName(rank), merit, WarbandManager.GetCapacityForRank(rank), warbandDesc, status,
                 info.AutoRecruit ? "开" : "关", troops, job,
                 party == null ? "组建部队后可下达独立行动指令" : SquirePartyBrain.GetCommandSnapshot(party));

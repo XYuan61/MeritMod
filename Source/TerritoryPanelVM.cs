@@ -611,7 +611,7 @@ namespace MeritMod.UI
                 }
 
                 FeedbackText = "送兵队已建立。把兵搬进去，关掉界面它就会自己出发。";
-                TerritoryPanelManager.Close();          // 先收自己的层，再开原生界面（避免叠层收尾的坑）
+                MeritPanelScreenHost.CloseAllToMap();   // 全屏面板要切原生部队界面 ⇒ 连军务台一起收回地图（见 MeritPanelScreenHost）
                 PartyScreenHelper.OpenScreenAsManageTroops(party);
                 MeritModSubModule.LogInfo(string.Format(
                     "[领地管理] 已为 {0} 建立送兵队并打开部队界面（送往 {1}）",
@@ -628,7 +628,7 @@ namespace MeritMod.UI
             //   ⚠️ 这个标签串是给 `WithHall` 用的**提示前缀**（不是菜单项名），保持"头人管理"。
             WithHall("头人管理", s =>
             {
-                TerritoryPanelManager.Close();      // 多层 Inquiry，面板先让位
+                MeritPanelScreenHost.CloseAllToMap();   // 多层 Inquiry，面板先让位（连带军务台回地图）
                 MeritHallHeadmanManageUI.OpenHeadmanMenu(s);
             });
         }
@@ -732,7 +732,7 @@ namespace MeritMod.UI
         {
             WithHall("为荣军院改名", s =>
             {
-                TerritoryPanelManager.Close();      // 改名走文本 Inquiry，面板先让位
+                MeritPanelScreenHost.CloseAllToMap();   // 改名走文本 Inquiry，面板先让位（连带军务台回地图）
                 MeritHallAdjustMenuBehavior.ShowRenameDialog(s);
             });
         }
@@ -781,7 +781,7 @@ namespace MeritMod.UI
         {
             WithHall("荣军院人手", s =>
             {
-                TerritoryPanelManager.Close();
+                MeritPanelScreenHost.CloseAllToMap();   // 切面板/原生部队界面前，连军务台一起收回地图
                 // ⚠️ 必须把当前院传进去：不传的话面板会列所有院的驻留者、
                 //    从而出现"在 A 院的人手面板里改到 B 院的岗位"。
                 TavernPanelManager.Open(s);
@@ -851,7 +851,7 @@ namespace MeritMod.UI
                     party = VassalEstateGarrisonService.EnsureGarrison(vrec, est, v);
                     if (party == null) { FeedbackText = "建立骑士领驻军失败（详见日志）。"; return; }
                 }
-                TerritoryPanelManager.Close();
+                MeritPanelScreenHost.CloseAllToMap();   // 切面板/原生部队界面前，连军务台一起收回地图
                 PartyScreenHelper.OpenScreenAsManageTroops(party);
             }
             catch (Exception ex)

@@ -212,7 +212,7 @@ namespace MeritMod.UI
     public class MeritArmoryPanelVM : ViewModel
     {
         public static MeritArmoryPanelVM Current { get; private set; }
-        private static readonly string[] SlotNames = { "主手", "副手", "武器3", "武器4", "弓/箭", "头", "身", "腿", "手", "披风", "马", "马具" };
+
 
         private string _roleId = RetainerConstants.RoleInfantry;
         private string _squadId = null; // 当前选中子组（始祖组下的默认/自建子组）
@@ -226,7 +226,7 @@ namespace MeritMod.UI
         private VeteranRecord _selectedRecord;
         private int _selectedSlotIndex = 0;
         private string _selectedRetainerNameText = "未选亲兵";
-        private string _selectedSlotText = "当前槽：主手";
+        private string _selectedSlotText = "当前槽：武器1";
         private string _selectedSchemeId = null;
 
         private MBBindingList<MeritArmoryBagItemVM> _bagItems = new MBBindingList<MeritArmoryBagItemVM>();
@@ -427,7 +427,7 @@ namespace MeritMod.UI
                 string reason;
                 if (RetainerEquipmentService.SetSlotLocked(_selectedRecord, (EquipmentIndex)vm.SlotIndex, !vm.IsLocked, out reason))
                 {
-                    FeedbackText = string.Format("{0}：{1}", SlotNames[vm.SlotIndex], vm.IsLocked ? "解锁" : "锁定");
+                    FeedbackText = string.Format("{0}：{1}", RetainerEquipmentService.GetDisplaySlotName((EquipmentIndex)vm.SlotIndex), vm.IsLocked ? "解锁" : "锁定");
                     RefreshGear();
                 }
                 else FeedbackText = "锁槽失败：" + (reason ?? "未知原因");
@@ -443,7 +443,7 @@ namespace MeritMod.UI
                 string reason;
                 if (RetainerEquipmentService.TryUnequipSlotToPool(_selectedRecord, (EquipmentIndex)vm.SlotIndex, out reason))
                 {
-                    FeedbackText = "已卸下：" + SlotNames[vm.SlotIndex];
+                    FeedbackText = "已卸下：" + RetainerEquipmentService.GetDisplaySlotName((EquipmentIndex)vm.SlotIndex);
                     RefreshGear();
                 }
                 else FeedbackText = "卸下失败：" + (reason ?? "未知原因");
@@ -460,7 +460,7 @@ namespace MeritMod.UI
                 string reason;
                 if (RetainerEquipmentService.TryAssignPoolEntryToSlot(_selectedRecord, (EquipmentIndex)_selectedSlotIndex, entry, out reason))
                 {
-                    FeedbackText = string.Format("已装备：{0} → {1}", vm.NameText, SlotNames[_selectedSlotIndex]);
+                    FeedbackText = string.Format("已装备：{0} → {1}", vm.NameText, RetainerEquipmentService.GetDisplaySlotName((EquipmentIndex)_selectedSlotIndex));
                     RefreshGear();
                 }
                 else FeedbackText = "装备失败：" + (reason ?? "未知原因");
@@ -864,17 +864,19 @@ namespace MeritMod.UI
                 SelectedRetainerNameText = _selectedRecord == null ? "本组暂无亲兵" : ("亲兵：" + (!string.IsNullOrEmpty(_selectedRecord.CustomName) ? _selectedRecord.CustomName : (!string.IsNullOrEmpty(_selectedRecord.GivenName) ? _selectedRecord.GivenName : _selectedRecord.TroopId)));
                 if (_selectedRecord == null) SelectedRetainerNameText = "本组暂无亲兵";
 
-                // 槽位
+                // 槽位：界面只列 11 个显示槽（武器1~4 + 防具5 + 坐骑2）；原生 ExtraWeaponSlot(4) 不在界面显示（数据/自动配装仍保留）
                 WeaponSlots = new MBBindingList<MeritArmorySlotVM>();
                 ArmorSlots = new MBBindingList<MeritArmorySlotVM>();
                 MountSlots = new MBBindingList<MeritArmorySlotVM>();
-                if (_selectedSlotIndex < 0 || _selectedSlotIndex > 11) _selectedSlotIndex = 0;
-                for (int s = 0; s < 12; s++)
+                if (!RetainerEquipmentService.IsDisplayedSlot((EquipmentIndex)_selectedSlotIndex)) _selectedSlotIndex = 0;
+                for (int di = 0; di < RetainerEquipmentService.DisplaySlotOrder.Length; di++)
                 {
+                    EquipmentIndex slotIdx = RetainerEquipmentService.DisplaySlotOrder[di];
+                    int s = (int)slotIdx;
                     string itemName = "（空）"; bool locked = false;
                     if (_selectedRecord != null)
                     {
-                        var slot = RetainerEquipmentService.GetEquippedSlot(_selectedRecord, (EquipmentIndex)s);
+                        var slot = RetainerEquipmentService.GetEquippedSlot(_selectedRecord, slotIdx);
                         if (slot != null && !string.IsNullOrEmpty(slot.ItemId))
                         {
                             var it = RetainerPoolService.GetItemObject(slot.ItemId);
@@ -882,12 +884,12 @@ namespace MeritMod.UI
                             locked = slot.Locked;
                         }
                     }
-                    var vm = new MeritArmorySlotVM(this, s, SlotNames[s] + ": " + itemName + (locked ? " [锁]" : ""), locked, s == _selectedSlotIndex);
-                    if (s <= 4) WeaponSlots.Add(vm);
-                    else if (s <= 9) ArmorSlots.Add(vm);
+                    var vm = new MeritArmorySlotVM(this, s, RetainerEquipmentService.GetDisplaySlotName(slotIdx) + ": " + itemName + (locked ? " [锁]" : ""), locked, s == _selectedSlotIndex);
+                    if (slotIdx <= EquipmentIndex.Weapon3) WeaponSlots.Add(vm);
+                    else if (slotIdx <= EquipmentIndex.Cape) ArmorSlots.Add(vm);
                     else MountSlots.Add(vm);
                 }
-                SelectedSlotText = "当前槽：" + SlotNames[_selectedSlotIndex];
+                SelectedSlotText = "当前槽：" + RetainerEquipmentService.GetDisplaySlotName((EquipmentIndex)_selectedSlotIndex);
 
                 // 可装备到当前槽的池物品（当前子组的池）
                 EquipItems = new MBBindingList<MeritArmoryEquipItemVM>();

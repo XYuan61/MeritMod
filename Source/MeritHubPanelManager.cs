@@ -78,6 +78,16 @@ namespace MeritMod.UI
                 OpenInternal(true);
                 return;
             }
+            if (!MeritPanelScreenHost.IsHostActive)
+            {
+                // 所有入口都走全屏宿主：不允许再把 Hub 直接叠到 MapScreen 上（否则会绕开时间冻结与互斥）。
+                if (!MeritPanelScreenHost.OpenHub())
+                {
+                    MeritModSubModule.LogError("MeritHubPanelManager.Open: 全屏宿主未激活且无法进入（需在纯大地图触发）", null);
+                    return;
+                }
+                if (IsOpen) return;   // Host.OpenHub 已经递归调了本方法并装好层
+            }
             try
             {
                 // ⚠️ 这一层挂的是 Screen 层（不是全局层）⇒ 宿主 Screen 必须现在有效
@@ -133,6 +143,7 @@ namespace MeritMod.UI
 
                 TearDownLayer();
                 MeritModSubModule.LogInfo("[军务台] 军务台面板已关闭");
+                MeritPanelScreenHost.NotifyHubClosed();   // 收层后再弹出全屏 Screen 回地图，恢复时间档位
             }
             catch (Exception ex)
             {

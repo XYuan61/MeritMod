@@ -1,72 +1,76 @@
 <Prefab>
   <Constants>
-    <Constant Name="Panel.Width" Value="1100" />
-    <Constant Name="Panel.Height" Value="720" />
-    <Constant Name="LeftColumn.Width" Value="520" />
-    <Constant Name="Item.Height" Value="76" />
-    <Constant Name="CloseButton.Size" Value="36" />
-    <Constant Name="FilterDropdown.Width" Value="200" />
-    <Constant Name="RightColumn.Width" Value="500" />
+    <Constant Name="Panel.Width" Value="1650" />
+    <Constant Name="Panel.Height" Value="1080" />
+    <Constant Name="LeftColumn.Width" Value="780" />
+    <Constant Name="Item.Height" Value="114" />
+    <Constant Name="CloseButton.Size" Value="54" />
+    <Constant Name="FilterDropdown.Width" Value="300" />
+    <Constant Name="RightColumn.Width" Value="750" />
   </Constants>
   <Window>
     <Widget Id="HeroMeritRoot" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent">
       <Children>
 
-        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.6" />
 
-        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Panel.Width" SuggestedHeight="!Panel.Height" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <!-- 2026-12-27 全屏底：背景铺满整屏；内容页按原比例放大居中（不拉伸元素/字体） -->
+        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent">
           <Children>
             <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="StdAssets\Popup\canvas" />
             <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="StdAssets\Popup\canvas_gradient" />
+          </Children>
+        </Widget>
+
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Panel.Width" SuggestedHeight="!Panel.Height" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Children>
             <!-- 自绘底图（2026-11-03 UI 统一）：这行贴图没读到就退到上面的原生画布 -->
-            <TextureWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" TextureProviderName="MeritPanelArt1100x720Provider" />
             <!-- 内描金线：上亮下暗、左右两条竖线，做出“一块嵌在框里的板”的层次（与军务台同构） -->
-            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="2" VerticalAlignment="Top" MarginTop="8" MarginLeft="8" MarginRight="8" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.55" />
-            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="2" VerticalAlignment="Bottom" MarginBottom="8" MarginLeft="8" MarginRight="8" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
-            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="2" HorizontalAlignment="Left" MarginLeft="8" MarginTop="10" MarginBottom="10" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
-            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="2" HorizontalAlignment="Right" MarginRight="8" MarginTop="10" MarginBottom="10" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="3" VerticalAlignment="Top" MarginTop="12" MarginLeft="12" MarginRight="12" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.55" />
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="3" VerticalAlignment="Bottom" MarginBottom="12" MarginLeft="12" MarginRight="12" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="3" HorizontalAlignment="Left" MarginLeft="12" MarginTop="15" MarginBottom="15" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="3" HorizontalAlignment="Right" MarginRight="12" MarginTop="15" MarginBottom="15" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
 
-            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="60" MarginTop="8" HorizontalAlignment="Center" Brush.FontSize="30" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="英雄功勋" />
-            <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="26" MarginTop="86" MarginLeft="-10" MarginRight="-10" Sprite="StdAssets\Popup\divider" />
+            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="90" MarginTop="12" HorizontalAlignment="Center" Brush.FontSize="45" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="英雄功勋" />
+            <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="39" MarginTop="129" MarginLeft="-15" MarginRight="-15" Sprite="StdAssets\Popup\divider" />
 
-            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!CloseButton.Size" SuggestedHeight="!CloseButton.Size" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="12" MarginRight="12" Command.Click="ExecuteClose" Brush="MeritHub.CloseButton" UpdateChildrenStates="true">
+            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!CloseButton.Size" SuggestedHeight="!CloseButton.Size" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="18" MarginRight="18" Command.Click="ExecuteClose" Brush="Popup.CloseButton" UpdateChildrenStates="true">
               <Children>
                 <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="MeritHub.CardHover" />
               </Children>
             </ButtonWidget>
 
             <!-- 存活/阵亡 筛选下拉 -->
-            <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" VerticalAlignment="Top" MarginTop="116" MarginLeft="20" StackLayout.LayoutMethod="VerticalTopToBottom">
+            <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" VerticalAlignment="Top" MarginTop="174" MarginLeft="30" StackLayout.LayoutMethod="VerticalTopToBottom">
               <Children>
-                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="60" SuggestedHeight="20" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Text="分类" Brush.FontColor="#AAAAAAFF" />
-                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="!FilterDropdown.Width" MarginTop="2">
+                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="90" SuggestedHeight="30" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Text="分类" Brush.FontColor="#AAAAAAFF" />
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="!FilterDropdown.Width" MarginTop="3">
                   <Children>
                     <AnimatedDropdownWidget DataSource="{FilterSelector}" Id="HmFilterDropdownParent" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="!FilterDropdown.Width" DropdownContainerWidget="HmFilterClipWidget\HmFilterContainerWidget" ListPanel="HmFilterClipWidget\HmFilterContainerWidget\HmFilterScroll\HmFilterClipRect\HmFilterList" Button="HmFilterBtnContainer\HmFilterButton" CurrentSelectedIndex="@SelectedIndex" TextWidget="HmFilterBtnContainer\HmFilterButton\HmFilterSelectedText" DropdownClipWidget="HmFilterClipWidget" ScrollbarWidget="HmFilterClipWidget\HmFilterContainerWidget\HmFilterScrollbar">
                       <Children>
-                        <Widget Id="HmFilterBtnContainer" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Widget Id="HmFilterBtnContainer" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="45" HorizontalAlignment="Center" VerticalAlignment="Center">
                           <Children>
                             <ButtonWidget Id="HmFilterButton" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotPassEventsToChildren="true" Brush="MeritHub.ActionButton" UpdateChildrenStates="true">
                               <Children>
                                 <TextureWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" Brush="MeritHub.PaintedButton" TextureProviderName="MeritButtonArtWideProvider" />
-                                <ScrollingRichTextWidget Id="HmFilterSelectedText" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Center" VerticalAlignment="Center" MarginLeft="7" MarginRight="7" PositionYOffset="1" Brush="SPOptions.Dropdown.Center.Text" IsAutoScrolling="false" ScrollOnHoverWidget="..\..\HmFilterButton" />
+                                <ScrollingRichTextWidget Id="HmFilterSelectedText" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Center" VerticalAlignment="Center" MarginLeft="11" MarginRight="11" PositionYOffset="2" Brush="SPOptions.Dropdown.Center.Text" IsAutoScrolling="false" ScrollOnHoverWidget="..\..\HmFilterButton" />
                               </Children>
                             </ButtonWidget>
                           </Children>
                         </Widget>
                         <Widget Id="HmFilterClipWidget" WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" ClipContents="true" WidgetToCopyHeightFrom="HmFilterContainerWidget\HmFilterScroll">
                           <Children>
-                            <BrushWidget Id="HmFilterContainerWidget" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" VerticalAlignment="Bottom" SuggestedWidth="!FilterDropdown.Width" SuggestedHeight="100" HorizontalAlignment="Center" Brush="MeritHub.Card">
+                            <BrushWidget Id="HmFilterContainerWidget" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" VerticalAlignment="Bottom" SuggestedWidth="!FilterDropdown.Width" SuggestedHeight="150" HorizontalAlignment="Center" Brush="MeritHub.Card">
                               <Children>
-                                <ScrollablePanel Id="HmFilterScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" AutoHideScrollBars="true" ClipRect="HmFilterClipRect" MarginBottom="10" VerticalAlignment="Bottom" InnerPanel="HmFilterClipRect\HmFilterList" MaxHeight="80" VerticalScrollbar="..\HmFilterScrollbar">
+                                <ScrollablePanel Id="HmFilterScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" AutoHideScrollBars="true" ClipRect="HmFilterClipRect" MarginBottom="15" VerticalAlignment="Bottom" InnerPanel="HmFilterClipRect\HmFilterList" MaxHeight="120" VerticalScrollbar="..\HmFilterScrollbar">
                                   <Children>
-                                    <Widget Id="HmFilterClipRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" ClipContents="true" MaxHeight="80">
+                                    <Widget Id="HmFilterClipRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" ClipContents="true" MaxHeight="120">
                                       <Children>
                                         <ListPanel Id="HmFilterList" DataSource="{ItemList}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" StackLayout.LayoutMethod="VerticalTopToBottom">
                                           <ItemTemplate>
-                                            <ButtonWidget Id="HmFilterItemButton" DoNotUseCustomScale="true" DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="29" MarginLeft="10" MarginRight="10" HorizontalAlignment="Center" VerticalAlignment="Bottom" ButtonType="Radio" UpdateChildrenStates="true" IsEnabled="@CanBeSelected" Brush="MeritHub.ListRow">
+                                            <ButtonWidget Id="HmFilterItemButton" DoNotUseCustomScale="true" DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="44" MarginLeft="15" MarginRight="15" HorizontalAlignment="Center" VerticalAlignment="Bottom" ButtonType="Radio" UpdateChildrenStates="true" IsEnabled="@CanBeSelected" Brush="MeritHub.ListRow">
                                               <Children>
-                                                <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="5" MarginRight="5" Brush="MeritHub.ListRow" />
-                                                <ScrollingRichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Center" MarginLeft="7" MarginRight="7" VerticalAlignment="Center" Brush="SPOptions.Dropdown.Item.Text" Text="@StringItem" IsAutoScrolling="false" ScrollOnHoverWidget="..\..\HmFilterItemButton" />
+                                                <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="8" MarginRight="8" Brush="MeritHub.ListRow" />
+                                                <ScrollingRichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Center" MarginLeft="11" MarginRight="11" VerticalAlignment="Center" Brush="SPOptions.Dropdown.Item.Text" Text="@StringItem" IsAutoScrolling="false" ScrollOnHoverWidget="..\..\HmFilterItemButton" />
                                               </Children>
                                             </ButtonWidget>
                                           </ItemTemplate>
@@ -75,10 +79,10 @@
                                     </Widget>
                                   </Children>
                                 </ScrollablePanel>
-                                <ScrollbarWidget Id="HmFilterScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" HorizontalAlignment="Right" VerticalAlignment="Center" MarginTop="10" MarginBottom="10" AlignmentAxis="Vertical" Handle="HmFilterScrollHandle" IsVisible="false" MaxValue="100" MinValue="0">
+                                <ScrollbarWidget Id="HmFilterScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="12" HorizontalAlignment="Right" VerticalAlignment="Center" MarginTop="15" MarginBottom="15" AlignmentAxis="Vertical" Handle="HmFilterScrollHandle" IsVisible="false" MaxValue="100" MinValue="0">
                                   <Children>
-                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" AlphaFactor="0.2" Color="#5A4033FF" />
-                                    <ImageWidget Id="HmFilterScrollHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8" SuggestedHeight="10" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="6" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" AlphaFactor="0.2" Color="#5A4033FF" />
+                                    <ImageWidget Id="HmFilterScrollHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="12" SuggestedHeight="15" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
                                   </Children>
                                 </ScrollbarWidget>
                               </Children>
@@ -95,37 +99,37 @@
             <!-- 家族 筛选下拉（⭐ 2026-10-04 维护者要求：按家族查看该家族全体成员）
                  ⚠️ 同水平行**第三个**下拉 ⇒ `SuggestedWidth` 一律用固定像素，绝不写 `!同名.Width` 自引用：
                     项目记过这条 —— 首帧时序竞争会 `0xC0000005` 崩溃。 -->
-            <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" VerticalAlignment="Top" MarginTop="116" MarginLeft="460" StackLayout.LayoutMethod="VerticalTopToBottom">
+            <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" VerticalAlignment="Top" MarginTop="174" MarginLeft="690" StackLayout.LayoutMethod="VerticalTopToBottom">
               <Children>
-                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="60" SuggestedHeight="20" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Text="家族" Brush.FontColor="#AAAAAAFF" />
-                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="180" MarginTop="2">
+                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="90" SuggestedHeight="30" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Text="家族" Brush.FontColor="#AAAAAAFF" />
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="270" MarginTop="3">
                   <Children>
-                    <AnimatedDropdownWidget DataSource="{ClanSelector}" Id="HmClanDropdownParent" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="180" DropdownContainerWidget="HmClanClipWidget\HmClanContainerWidget" ListPanel="HmClanClipWidget\HmClanContainerWidget\HmClanScroll\HmClanClipRect\HmClanList" Button="HmClanBtnContainer\HmClanButton" CurrentSelectedIndex="@SelectedIndex" TextWidget="HmClanBtnContainer\HmClanButton\HmClanSelectedText" DropdownClipWidget="HmClanClipWidget" ScrollbarWidget="HmClanClipWidget\HmClanContainerWidget\HmClanScrollbar">
+                    <AnimatedDropdownWidget DataSource="{ClanSelector}" Id="HmClanDropdownParent" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="270" DropdownContainerWidget="HmClanClipWidget\HmClanContainerWidget" ListPanel="HmClanClipWidget\HmClanContainerWidget\HmClanScroll\HmClanClipRect\HmClanList" Button="HmClanBtnContainer\HmClanButton" CurrentSelectedIndex="@SelectedIndex" TextWidget="HmClanBtnContainer\HmClanButton\HmClanSelectedText" DropdownClipWidget="HmClanClipWidget" ScrollbarWidget="HmClanClipWidget\HmClanContainerWidget\HmClanScrollbar">
                       <Children>
-                        <Widget Id="HmClanBtnContainer" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Widget Id="HmClanBtnContainer" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="45" HorizontalAlignment="Center" VerticalAlignment="Center">
                           <Children>
                             <ButtonWidget Id="HmClanButton" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotPassEventsToChildren="true" Brush="MeritHub.ActionButton" UpdateChildrenStates="true">
                               <Children>
                                 <TextureWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" Brush="MeritHub.PaintedButton" TextureProviderName="MeritButtonArtWideProvider" />
-                                <ScrollingRichTextWidget Id="HmClanSelectedText" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Center" VerticalAlignment="Center" MarginLeft="7" MarginRight="7" PositionYOffset="1" Brush="SPOptions.Dropdown.Center.Text" IsAutoScrolling="false" ScrollOnHoverWidget="..\..\HmClanButton" />
+                                <ScrollingRichTextWidget Id="HmClanSelectedText" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Center" VerticalAlignment="Center" MarginLeft="11" MarginRight="11" PositionYOffset="2" Brush="SPOptions.Dropdown.Center.Text" IsAutoScrolling="false" ScrollOnHoverWidget="..\..\HmClanButton" />
                               </Children>
                             </ButtonWidget>
                           </Children>
                         </Widget>
                         <Widget Id="HmClanClipWidget" WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" ClipContents="true" WidgetToCopyHeightFrom="HmClanContainerWidget\HmClanScroll">
                           <Children>
-                            <BrushWidget Id="HmClanContainerWidget" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" VerticalAlignment="Bottom" SuggestedWidth="180" SuggestedHeight="180" HorizontalAlignment="Center" Brush="MeritHub.Card">
+                            <BrushWidget Id="HmClanContainerWidget" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" VerticalAlignment="Bottom" SuggestedWidth="270" SuggestedHeight="270" HorizontalAlignment="Center" Brush="MeritHub.Card">
                               <Children>
-                                <ScrollablePanel Id="HmClanScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" AutoHideScrollBars="true" ClipRect="HmClanClipRect" MarginBottom="10" VerticalAlignment="Bottom" InnerPanel="HmClanClipRect\HmClanList" MaxHeight="180" VerticalScrollbar="..\HmClanScrollbar">
+                                <ScrollablePanel Id="HmClanScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" AutoHideScrollBars="true" ClipRect="HmClanClipRect" MarginBottom="15" VerticalAlignment="Bottom" InnerPanel="HmClanClipRect\HmClanList" MaxHeight="270" VerticalScrollbar="..\HmClanScrollbar">
                                   <Children>
-                                    <Widget Id="HmClanClipRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" ClipContents="true" MaxHeight="180">
+                                    <Widget Id="HmClanClipRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" ClipContents="true" MaxHeight="270">
                                       <Children>
                                         <ListPanel Id="HmClanList" DataSource="{ItemList}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" StackLayout.LayoutMethod="VerticalTopToBottom">
                                           <ItemTemplate>
-                                            <ButtonWidget Id="HmClanItemButton" DoNotUseCustomScale="true" DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="29" MarginLeft="10" MarginRight="10" HorizontalAlignment="Center" VerticalAlignment="Bottom" ButtonType="Radio" UpdateChildrenStates="true" IsEnabled="@CanBeSelected" Brush="MeritHub.ListRow">
+                                            <ButtonWidget Id="HmClanItemButton" DoNotUseCustomScale="true" DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="44" MarginLeft="15" MarginRight="15" HorizontalAlignment="Center" VerticalAlignment="Bottom" ButtonType="Radio" UpdateChildrenStates="true" IsEnabled="@CanBeSelected" Brush="MeritHub.ListRow">
                                               <Children>
-                                                <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="5" MarginRight="5" Brush="MeritHub.ListRow" />
-                                                <ScrollingRichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Center" MarginLeft="7" MarginRight="7" VerticalAlignment="Center" Brush="SPOptions.Dropdown.Item.Text" Text="@StringItem" IsAutoScrolling="false" ScrollOnHoverWidget="..\..\HmClanItemButton" />
+                                                <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="8" MarginRight="8" Brush="MeritHub.ListRow" />
+                                                <ScrollingRichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Center" MarginLeft="11" MarginRight="11" VerticalAlignment="Center" Brush="SPOptions.Dropdown.Item.Text" Text="@StringItem" IsAutoScrolling="false" ScrollOnHoverWidget="..\..\HmClanItemButton" />
                                               </Children>
                                             </ButtonWidget>
                                           </ItemTemplate>
@@ -134,10 +138,10 @@
                                     </Widget>
                                   </Children>
                                 </ScrollablePanel>
-                                <ScrollbarWidget Id="HmClanScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" HorizontalAlignment="Right" VerticalAlignment="Center" MarginTop="10" MarginBottom="10" AlignmentAxis="Vertical" Handle="HmClanScrollHandle" IsVisible="false" MaxValue="100" MinValue="0">
+                                <ScrollbarWidget Id="HmClanScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="12" HorizontalAlignment="Right" VerticalAlignment="Center" MarginTop="15" MarginBottom="15" AlignmentAxis="Vertical" Handle="HmClanScrollHandle" IsVisible="false" MaxValue="100" MinValue="0">
                                   <Children>
-                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" AlphaFactor="0.2" Color="#5A4033FF" />
-                                    <ImageWidget Id="HmClanScrollHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8" SuggestedHeight="10" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="6" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" AlphaFactor="0.2" Color="#5A4033FF" />
+                                    <ImageWidget Id="HmClanScrollHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="12" SuggestedHeight="15" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
                                   </Children>
                                 </ScrollbarWidget>
                               </Children>
@@ -152,37 +156,37 @@
             </ListPanel>
 
             <!-- 排序下拉 -->
-            <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" VerticalAlignment="Top" MarginTop="116" MarginLeft="250" StackLayout.LayoutMethod="VerticalTopToBottom">
+            <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" VerticalAlignment="Top" MarginTop="174" MarginLeft="375" StackLayout.LayoutMethod="VerticalTopToBottom">
               <Children>
-                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="60" SuggestedHeight="20" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Text="排序" Brush.FontColor="#AAAAAAFF" />
-                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="180" MarginTop="2">
+                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="90" SuggestedHeight="30" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Text="排序" Brush.FontColor="#AAAAAAFF" />
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="270" MarginTop="3">
                   <Children>
-                    <AnimatedDropdownWidget DataSource="{SortSelector}" Id="HmSortDropdownParent" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="180" DropdownContainerWidget="HmSortClipWidget\HmSortContainerWidget" ListPanel="HmSortClipWidget\HmSortContainerWidget\HmSortScroll\HmSortClipRect\HmSortList" Button="HmSortBtnContainer\HmSortButton" CurrentSelectedIndex="@SelectedIndex" TextWidget="HmSortBtnContainer\HmSortButton\HmSortSelectedText" DropdownClipWidget="HmSortClipWidget" ScrollbarWidget="HmSortClipWidget\HmSortContainerWidget\HmSortScrollbar">
+                    <AnimatedDropdownWidget DataSource="{SortSelector}" Id="HmSortDropdownParent" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="270" DropdownContainerWidget="HmSortClipWidget\HmSortContainerWidget" ListPanel="HmSortClipWidget\HmSortContainerWidget\HmSortScroll\HmSortClipRect\HmSortList" Button="HmSortBtnContainer\HmSortButton" CurrentSelectedIndex="@SelectedIndex" TextWidget="HmSortBtnContainer\HmSortButton\HmSortSelectedText" DropdownClipWidget="HmSortClipWidget" ScrollbarWidget="HmSortClipWidget\HmSortContainerWidget\HmSortScrollbar">
                       <Children>
-                        <Widget Id="HmSortBtnContainer" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Widget Id="HmSortBtnContainer" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="45" HorizontalAlignment="Center" VerticalAlignment="Center">
                           <Children>
                             <ButtonWidget Id="HmSortButton" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotPassEventsToChildren="true" Brush="MeritHub.ActionButton" UpdateChildrenStates="true">
                               <Children>
                                 <TextureWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" Brush="MeritHub.PaintedButton" TextureProviderName="MeritButtonArtWideProvider" />
-                                <ScrollingRichTextWidget Id="HmSortSelectedText" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Center" VerticalAlignment="Center" MarginLeft="7" MarginRight="7" PositionYOffset="1" Brush="SPOptions.Dropdown.Center.Text" IsAutoScrolling="false" ScrollOnHoverWidget="..\..\HmSortButton" />
+                                <ScrollingRichTextWidget Id="HmSortSelectedText" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Center" VerticalAlignment="Center" MarginLeft="11" MarginRight="11" PositionYOffset="2" Brush="SPOptions.Dropdown.Center.Text" IsAutoScrolling="false" ScrollOnHoverWidget="..\..\HmSortButton" />
                               </Children>
                             </ButtonWidget>
                           </Children>
                         </Widget>
                         <Widget Id="HmSortClipWidget" WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" ClipContents="true" WidgetToCopyHeightFrom="HmSortContainerWidget\HmSortScroll">
                           <Children>
-                            <BrushWidget Id="HmSortContainerWidget" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" VerticalAlignment="Bottom" SuggestedWidth="180" SuggestedHeight="120" HorizontalAlignment="Center" Brush="MeritHub.Card">
+                            <BrushWidget Id="HmSortContainerWidget" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" VerticalAlignment="Bottom" SuggestedWidth="270" SuggestedHeight="180" HorizontalAlignment="Center" Brush="MeritHub.Card">
                               <Children>
-                                <ScrollablePanel Id="HmSortScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" AutoHideScrollBars="true" ClipRect="HmSortClipRect" MarginBottom="10" VerticalAlignment="Bottom" InnerPanel="HmSortClipRect\HmSortList" MaxHeight="120" VerticalScrollbar="..\HmSortScrollbar">
+                                <ScrollablePanel Id="HmSortScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" AutoHideScrollBars="true" ClipRect="HmSortClipRect" MarginBottom="15" VerticalAlignment="Bottom" InnerPanel="HmSortClipRect\HmSortList" MaxHeight="180" VerticalScrollbar="..\HmSortScrollbar">
                                   <Children>
-                                    <Widget Id="HmSortClipRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" ClipContents="true" MaxHeight="120">
+                                    <Widget Id="HmSortClipRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" ClipContents="true" MaxHeight="180">
                                       <Children>
                                         <ListPanel Id="HmSortList" DataSource="{ItemList}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" StackLayout.LayoutMethod="VerticalTopToBottom">
                                           <ItemTemplate>
-                                            <ButtonWidget Id="HmSortItemButton" DoNotUseCustomScale="true" DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="29" MarginLeft="10" MarginRight="10" HorizontalAlignment="Center" VerticalAlignment="Bottom" ButtonType="Radio" UpdateChildrenStates="true" IsEnabled="@CanBeSelected" Brush="MeritHub.ListRow">
+                                            <ButtonWidget Id="HmSortItemButton" DoNotUseCustomScale="true" DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="44" MarginLeft="15" MarginRight="15" HorizontalAlignment="Center" VerticalAlignment="Bottom" ButtonType="Radio" UpdateChildrenStates="true" IsEnabled="@CanBeSelected" Brush="MeritHub.ListRow">
                                               <Children>
-                                                <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="5" MarginRight="5" Brush="MeritHub.ListRow" />
-                                                <ScrollingRichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Center" MarginLeft="7" MarginRight="7" VerticalAlignment="Center" Brush="SPOptions.Dropdown.Item.Text" Text="@StringItem" IsAutoScrolling="false" ScrollOnHoverWidget="..\..\HmSortItemButton" />
+                                                <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="8" MarginRight="8" Brush="MeritHub.ListRow" />
+                                                <ScrollingRichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Center" MarginLeft="11" MarginRight="11" VerticalAlignment="Center" Brush="SPOptions.Dropdown.Item.Text" Text="@StringItem" IsAutoScrolling="false" ScrollOnHoverWidget="..\..\HmSortItemButton" />
                                               </Children>
                                             </ButtonWidget>
                                           </ItemTemplate>
@@ -191,10 +195,10 @@
                                     </Widget>
                                   </Children>
                                 </ScrollablePanel>
-                                <ScrollbarWidget Id="HmSortScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" HorizontalAlignment="Right" VerticalAlignment="Center" MarginTop="10" MarginBottom="10" AlignmentAxis="Vertical" Handle="HmSortScrollHandle" IsVisible="false" MaxValue="100" MinValue="0">
+                                <ScrollbarWidget Id="HmSortScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="12" HorizontalAlignment="Right" VerticalAlignment="Center" MarginTop="15" MarginBottom="15" AlignmentAxis="Vertical" Handle="HmSortScrollHandle" IsVisible="false" MaxValue="100" MinValue="0">
                                   <Children>
-                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" AlphaFactor="0.2" Color="#5A4033FF" />
-                                    <ImageWidget Id="HmSortScrollHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8" SuggestedHeight="10" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="6" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" AlphaFactor="0.2" Color="#5A4033FF" />
+                                    <ImageWidget Id="HmSortScrollHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="12" SuggestedHeight="15" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
                                   </Children>
                                 </ScrollbarWidget>
                               </Children>
@@ -210,56 +214,56 @@
             </ListPanel>
 
             <!-- 内容区 -->
-            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="510" VerticalAlignment="Top" MarginTop="171" MarginLeft="20" MarginRight="20" ClipContents="true">
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="765" VerticalAlignment="Top" MarginTop="257" MarginLeft="30" MarginRight="30" ClipContents="true">
               <Children>
 
                 <!-- 左列：英雄列表 -->
                 <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="!LeftColumn.Width" HorizontalAlignment="Left" VerticalAlignment="Top">
                   <Children>
-                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" Brush.FontSize="22" Brush.TextVerticalAlignment="Center" Text="@CountText" Brush.FontColor="#DAA520FF" />
-                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="470" VerticalAlignment="Top" MarginTop="38" Sprite="scrollable_field_9">
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="48" Brush.FontSize="33" Brush.TextVerticalAlignment="Center" Text="@CountText" Brush.FontColor="#DAA520FF" />
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="705" VerticalAlignment="Top" MarginTop="57" Sprite="scrollable_field_9">
                       <Children>
-                        <ScrollablePanel Id="HmScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="6" ClipRect="HmClipRect" InnerPanel="HmClipRect\HmList" AutoHideScrollBars="true" MouseScrollAxis="Vertical" VerticalScrollbar="..\HmScrollbar">
+                        <ScrollablePanel Id="HmScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="9" ClipRect="HmClipRect" InnerPanel="HmClipRect\HmList" AutoHideScrollBars="true" MouseScrollAxis="Vertical" VerticalScrollbar="..\HmScrollbar">
                           <Children>
-                            <Widget Id="HmClipRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true" MarginLeft="10" MarginRight="10" MarginTop="8" MarginBottom="8">
+                            <Widget Id="HmClipRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true" MarginLeft="15" MarginRight="15" MarginTop="12" MarginBottom="12">
                               <Children>
                                 <NavigatableListPanel Id="HmList" DataSource="{Heroes}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
                                   <ItemTemplate>
-                                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="!Item.Height" MarginTop="2" MarginBottom="2" Command.Click="ExecuteSelect" Brush="MeritHub.ListRow">
+                                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="!Item.Height" MarginTop="3" MarginBottom="3" Command.Click="ExecuteSelect" Brush="MeritHub.ListRow">
                                       <Children>
-                                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Left" Sprite="BlankWhiteSquare_9" Color="#FFD700FF" IsVisible="@IsSelected" />
-                                        <BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="130" SuggestedHeight="63" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="6" MarginTop="6" Brush="Party.TroopBack">
+                                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="6" HorizontalAlignment="Left" Sprite="BlankWhiteSquare_9" Color="#FFD700FF" IsVisible="@IsSelected" />
+                                        <BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="195" SuggestedHeight="95" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="9" MarginTop="9" Brush="Party.TroopBack">
                                           <Children>
-                                            <ImageIdentifierWidget DataSource="{Portrait}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="2" MarginRight="2" MarginTop="2" MarginBottom="2" AdditionalArgs="@AdditionalArgs" ImageId="@Id" TextureProviderName="@TextureProviderName" IsBig="true" />
+                                            <ImageIdentifierWidget DataSource="{Portrait}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="3" MarginRight="3" MarginTop="3" MarginBottom="3" AdditionalArgs="@AdditionalArgs" ImageId="@Id" TextureProviderName="@TextureProviderName" IsBig="true" />
                                             <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#808080FF" AlphaFactor="0.55" IsVisible="@IsDead" />
                                           </Children>
                                         </BrushWidget>
-                                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="144" MarginRight="120" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="216" MarginRight="180" StackLayout.LayoutMethod="VerticalTopToBottom">
                                           <Children>
-                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="24" Brush.FontSize="18" Brush.TextVerticalAlignment="Center" Text="@TroopName" />
-                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="20" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Text="@KillText" Brush.FontColor="#FF6347FF" />
-                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="18" Brush.FontSize="12" Brush.TextVerticalAlignment="Center" Text="@OriginText" Brush.FontColor="#AAAAAAFF" />
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="36" Brush.FontSize="27" Brush.TextVerticalAlignment="Center" Text="@TroopName" />
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Text="@KillText" Brush.FontColor="#FF6347FF" />
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="27" Brush.FontSize="18" Brush.TextVerticalAlignment="Center" Text="@OriginText" Brush.FontColor="#AAAAAAFF" />
                                           </Children>
                                         </ListPanel>
-                                        <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="110" HorizontalAlignment="Right" MarginRight="6" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                        <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="165" HorizontalAlignment="Right" MarginRight="9" StackLayout.LayoutMethod="VerticalTopToBottom">
                                           <Children>
-                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="38" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Right" Text="@ServiceText" Brush.FontColor="#87CEEBFF" />
-                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="38" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Right" Text="@StatusText" Brush.FontColor="#90EE90FF" />
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="57" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Right" Text="@ServiceText" Brush.FontColor="#87CEEBFF" />
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="57" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Right" Text="@StatusText" Brush.FontColor="#90EE90FF" />
                                           </Children>
                                         </ListPanel>
                                       </Children>
                                     </ButtonWidget>
                                   </ItemTemplate>
                                 </NavigatableListPanel>
-                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40" MarginTop="20" Brush.FontSize="16" Brush.TextHorizontalAlignment="Center" Text="暂无英雄档案" IsVisible="@Parent.NoHeroes" Brush.FontColor="#999999FF" />
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="60" MarginTop="30" Brush.FontSize="24" Brush.TextHorizontalAlignment="Center" Text="暂无英雄档案" IsVisible="@Parent.NoHeroes" Brush.FontColor="#999999FF" />
                               </Children>
                             </Widget>
                           </Children>
                         </ScrollablePanel>
-                        <ScrollbarWidget Id="HmScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="6" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="6" MarginTop="8" MarginBottom="8" AlignmentAxis="Vertical" Handle="HmScrollHandle" MaxValue="100" MinValue="0">
+                        <ScrollbarWidget Id="HmScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="9" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="9" MarginTop="12" MarginBottom="12" AlignmentAxis="Vertical" Handle="HmScrollHandle" MaxValue="100" MinValue="0">
                           <Children>
-                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="3" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" AlphaFactor="0.2" Color="#5a4033FF" />
-                            <ImageWidget Id="HmScrollHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="6" SuggestedHeight="10" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="5" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" AlphaFactor="0.2" Color="#5a4033FF" />
+                            <ImageWidget Id="HmScrollHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="9" SuggestedHeight="15" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
                           </Children>
                         </ScrollbarWidget>
                       </Children>
@@ -274,39 +278,39 @@
                       <Children>
 
                         <!-- 身份信息 -->
-                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginBottom="10">
+                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginBottom="15">
                           <Children>
                             <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="scrollable_field_9" />
-                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" MarginLeft="16" MarginTop="10" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="身份信息" Brush.FontColor="#DAA520FF" />
-                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginLeft="16" MarginRight="16" MarginTop="42" MarginBottom="12" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Brush.WordWrap="true" Text="@IdentityText" />
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="45" MarginLeft="24" MarginTop="15" Brush.FontSize="27" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="身份信息" Brush.FontColor="#DAA520FF" />
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginLeft="24" MarginRight="24" MarginTop="63" MarginBottom="18" Brush.FontSize="24" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Brush.WordWrap="true" Text="@IdentityText" />
                           </Children>
                         </Widget>
 
                         <!-- 战斗数据 -->
-                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginBottom="10">
+                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginBottom="15">
                           <Children>
                             <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="scrollable_field_9" />
-                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" MarginLeft="16" MarginTop="10" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="战斗数据" Brush.FontColor="#87CEEBFF" />
-                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginLeft="16" MarginRight="16" MarginTop="42" MarginBottom="12" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Brush.WordWrap="true" Text="@CombatText" />
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="45" MarginLeft="24" MarginTop="15" Brush.FontSize="27" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="战斗数据" Brush.FontColor="#87CEEBFF" />
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginLeft="24" MarginRight="24" MarginTop="63" MarginBottom="18" Brush.FontSize="24" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Brush.WordWrap="true" Text="@CombatText" />
                           </Children>
                         </Widget>
 
                         <!-- 履历时间 -->
-                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginBottom="10">
+                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginBottom="15">
                           <Children>
                             <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="scrollable_field_9" />
-                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" MarginLeft="16" MarginTop="10" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="履历时间" Brush.FontColor="#90EE90FF" />
-                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginLeft="16" MarginRight="16" MarginTop="42" MarginBottom="12" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Brush.WordWrap="true" Text="@LifeText" />
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="45" MarginLeft="24" MarginTop="15" Brush.FontSize="27" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="履历时间" Brush.FontColor="#90EE90FF" />
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginLeft="24" MarginRight="24" MarginTop="63" MarginBottom="18" Brush.FontSize="24" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Brush.WordWrap="true" Text="@LifeText" />
                           </Children>
                         </Widget>
 
                       </Children>
                     </ListPanel>
 
-                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="140" SuggestedHeight="44" VerticalAlignment="Bottom" HorizontalAlignment="Center" MarginBottom="6" Command.Click="ExecuteShowHistory" Brush="MeritHub.ActionButton" UpdateChildrenStates="true">
+                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="66" VerticalAlignment="Bottom" HorizontalAlignment="Center" MarginBottom="9" Command.Click="ExecuteShowHistory" Brush="MeritHub.ActionButton" UpdateChildrenStates="true">
                       <Children>
                         <TextureWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" Brush="MeritHub.PaintedButton" TextureProviderName="MeritButtonArtWideProvider" />
-                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="服役记录" />
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush.FontSize="27" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="服役记录" />
                       </Children>
                     </ButtonWidget>
                   </Children>
@@ -319,66 +323,66 @@
             <Widget DataSource="{History}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" IsVisible="@IsVisible">
               <Children>
                 <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.5" />
-                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="680" SuggestedHeight="580" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1020" SuggestedHeight="870" HorizontalAlignment="Center" VerticalAlignment="Center">
                   <Children>
                     <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="StdAssets\Popup\canvas" />
                     <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="StdAssets\Popup\canvas_gradient" />
                     <!-- 自绘底图（2026-11-03 UI 统一）：这行贴图没读到就退到上面的原生画布 -->
                     <TextureWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" TextureProviderName="MeritPanelArt680x580Provider" />
                     <!-- 内描金线：上亮下暗、左右两条竖线，做出“一块嵌在框里的板”的层次（与军务台同构） -->
-                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="2" VerticalAlignment="Top" MarginTop="8" MarginLeft="8" MarginRight="8" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.55" />
-                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="2" VerticalAlignment="Bottom" MarginBottom="8" MarginLeft="8" MarginRight="8" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
-                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="2" HorizontalAlignment="Left" MarginLeft="8" MarginTop="10" MarginBottom="10" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
-                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="2" HorizontalAlignment="Right" MarginRight="8" MarginTop="10" MarginBottom="10" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
-                    <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="148" MarginTop="10" MarginLeft="20" MarginRight="20" StackLayout.LayoutMethod="VerticalTopToBottom">
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="3" VerticalAlignment="Top" MarginTop="12" MarginLeft="12" MarginRight="12" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.55" />
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="3" VerticalAlignment="Bottom" MarginBottom="12" MarginLeft="12" MarginRight="12" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="3" HorizontalAlignment="Left" MarginLeft="12" MarginTop="15" MarginBottom="15" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="3" HorizontalAlignment="Right" MarginRight="12" MarginTop="15" MarginBottom="15" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
+                    <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="222" MarginTop="15" MarginLeft="30" MarginRight="30" StackLayout.LayoutMethod="VerticalTopToBottom">
                       <Children>
-                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" Brush.FontSize="24" Brush.TextVerticalAlignment="Center" Text="@VeteranName" Brush.FontColor="#DAA520FF" />
-                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="22" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Text="@VeteranInfo" Brush.FontColor="#AAAAAAFF" />
-                        <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="26" MarginTop="6" HorizontalAlignment="Center" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="45" Brush.FontSize="36" Brush.TextVerticalAlignment="Center" Text="@VeteranName" Brush.FontColor="#DAA520FF" />
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="33" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Text="@VeteranInfo" Brush.FontColor="#AAAAAAFF" />
+                        <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="39" MarginTop="9" HorizontalAlignment="Center" StackLayout.LayoutMethod="HorizontalLeftToRight">
                           <Children>
-                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="110" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@TotalKillsText" Brush.FontColor="#FF6347FF" />
-                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="110" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@WoundCountText" Brush.FontColor="#CD5C5CFF" />
-                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="110" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@BattleCountText" Brush.FontColor="#87CEEBFF" />
-                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="110" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@PromotionCountText" Brush.FontColor="#90EE90FF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="165" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@TotalKillsText" Brush.FontColor="#FF6347FF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="165" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@WoundCountText" Brush.FontColor="#CD5C5CFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="165" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@BattleCountText" Brush.FontColor="#87CEEBFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="165" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@PromotionCountText" Brush.FontColor="#90EE90FF" />
                           </Children>
                         </ListPanel>
-                        <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="26" MarginTop="4" HorizontalAlignment="Center" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                        <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="39" MarginTop="6" HorizontalAlignment="Center" StackLayout.LayoutMethod="HorizontalLeftToRight">
                           <Children>
-                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="110" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@LeadKillsText" Brush.FontColor="#FFA500FF" />
-                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="120" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@LeadBattleCountText" Brush.FontColor="#FFC04DFF" />
-                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="110" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@LeadDeathsText" Brush.FontColor="#CD5C5CFF" />
-                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="110" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@CaptainKillsText" Brush.FontColor="#C9A0FFFF" />
-                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="120" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@CaptainBattleCountText" Brush.FontColor="#B07CFFFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="165" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@LeadKillsText" Brush.FontColor="#FFA500FF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="180" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@LeadBattleCountText" Brush.FontColor="#FFC04DFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="165" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@LeadDeathsText" Brush.FontColor="#CD5C5CFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="165" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@CaptainKillsText" Brush.FontColor="#C9A0FFFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="180" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@CaptainBattleCountText" Brush.FontColor="#B07CFFFF" />
                           </Children>
                         </ListPanel>
-                            <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="26" MarginTop="4" HorizontalAlignment="Center" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                            <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="39" MarginTop="6" HorizontalAlignment="Center" StackLayout.LayoutMethod="HorizontalLeftToRight">
                               <Children>
-                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="130" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@GreatMeritTotalText" Brush.FontColor="#FFD700FF" />
-                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="110" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@LordKillText" Brush.FontColor="#FFA500FF" />
-                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="110" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@FirstOverWallText" Brush.FontColor="#FF6347FF" />
-                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="110" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@BreakFormationText" Brush.FontColor="#87CEEBFF" />
-                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="110" Brush.FontSize="14" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@CaptureBannerText" Brush.FontColor="#C9A0FFFF" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="195" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@GreatMeritTotalText" Brush.FontColor="#FFD700FF" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="165" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@LordKillText" Brush.FontColor="#FFA500FF" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="165" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@FirstOverWallText" Brush.FontColor="#FF6347FF" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="165" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@BreakFormationText" Brush.FontColor="#87CEEBFF" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="165" Brush.FontSize="21" Brush.TextVerticalAlignment="Center" Brush.TextHorizontalAlignment="Center" Text="@CaptureBannerText" Brush.FontColor="#C9A0FFFF" />
                               </Children>
                             </ListPanel>
                       </Children>
                     </ListPanel>
-                    <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="26" MarginTop="158" MarginLeft="-10" MarginRight="-10" Sprite="StdAssets\Popup\divider" />
-                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!CloseButton.Size" SuggestedHeight="!CloseButton.Size" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="12" MarginRight="12" Command.Click="ExecuteClose" Brush="MeritHub.CloseButton" UpdateChildrenStates="true">
+                    <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="39" MarginTop="237" MarginLeft="-15" MarginRight="-15" Sprite="StdAssets\Popup\divider" />
+                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!CloseButton.Size" SuggestedHeight="!CloseButton.Size" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="18" MarginRight="18" Command.Click="ExecuteClose" Brush="MeritHub.CloseButton" UpdateChildrenStates="true">
                       <Children>
                         <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="MeritHub.CardHover" />
                       </Children>
                     </ButtonWidget>
-                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="390" VerticalAlignment="Top" MarginTop="193" MarginLeft="20" MarginRight="20" Sprite="scrollable_field_9">
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="585" VerticalAlignment="Top" MarginTop="290" MarginLeft="30" MarginRight="30" Sprite="scrollable_field_9">
                       <Children>
-                        <ScrollablePanel Id="HmHistoryScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="6" ClipRect="HmHistoryClipRect" InnerPanel="HmHistoryClipRect\HmHistoryList" AutoHideScrollBars="true" MouseScrollAxis="Vertical" VerticalScrollbar="..\HmHistoryScrollbar">
+                        <ScrollablePanel Id="HmHistoryScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="9" ClipRect="HmHistoryClipRect" InnerPanel="HmHistoryClipRect\HmHistoryList" AutoHideScrollBars="true" MouseScrollAxis="Vertical" VerticalScrollbar="..\HmHistoryScrollbar">
                           <Children>
-                            <Widget Id="HmHistoryClipRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true" MarginLeft="10" MarginRight="10" MarginTop="8" MarginBottom="8">
+                            <Widget Id="HmHistoryClipRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true" MarginLeft="15" MarginRight="15" MarginTop="12" MarginBottom="12">
                               <Children>
                                 <NavigatableListPanel Id="HmHistoryList" DataSource="{HistoryList}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
                                   <ItemTemplate>
-                                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="2" MarginBottom="2">
+                                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="3" MarginBottom="3">
                                       <Children>
-                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginLeft="10" MarginRight="10" MarginTop="6" MarginBottom="6" Brush.FontSize="15" Brush.TextVerticalAlignment="Center" Brush.WordWrap="true" Brush.FontColor="@TextColor" Text="@HistoryText" />
+                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginLeft="15" MarginRight="15" MarginTop="9" MarginBottom="9" Brush.FontSize="23" Brush.TextVerticalAlignment="Center" Brush.WordWrap="true" Brush.FontColor="@TextColor" Text="@HistoryText" />
                                       </Children>
                                     </Widget>
                                   </ItemTemplate>
@@ -387,10 +391,10 @@
                             </Widget>
                           </Children>
                         </ScrollablePanel>
-                        <ScrollbarWidget Id="HmHistoryScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="6" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="6" MarginTop="8" MarginBottom="8" AlignmentAxis="Vertical" Handle="HmHistoryScrollHandle" MaxValue="100" MinValue="0">
+                        <ScrollbarWidget Id="HmHistoryScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="9" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="9" MarginTop="12" MarginBottom="12" AlignmentAxis="Vertical" Handle="HmHistoryScrollHandle" MaxValue="100" MinValue="0">
                           <Children>
-                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="3" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" AlphaFactor="0.2" Color="#5a4033FF" />
-                            <ImageWidget Id="HmHistoryScrollHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="6" SuggestedHeight="10" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="5" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" AlphaFactor="0.2" Color="#5a4033FF" />
+                            <ImageWidget Id="HmHistoryScrollHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="9" SuggestedHeight="15" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
                           </Children>
                         </ScrollbarWidget>
                       </Children>

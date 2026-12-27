@@ -136,25 +136,49 @@ namespace MeritMod.UI
                 string reason = SquireCommandService.GetBlockedReason(hero, action);
                 if (!string.IsNullOrEmpty(reason)) { _vm?.SetFeedback(reason); return; }
                 var state = Game.Current?.GameStateManager?.ActiveState;
-                if (!(state is PartyState))
+                if (state is PartyState)
                 {
-                    _vm?.SetFeedback("当前不在部队界面，管理操作未执行。");
-                    MeritModSubModule.LogInfo("[侍从调度] 原生管理未执行：ActiveState=" + state?.GetType().Name);
+                    // 旧路径（从原生部队界面里的军务台打开调度台）：先收层 + 关旧部队界面，下一帧再开原生管理。
+                    MeritHubPanelManager.CloseAll();
+                    Close();
+                    PartyScreenClosePatch.ForceClosePartyPresentation(true, false);
+                    MeritDeferredAction.Enqueue(() =>
+                    {
+                        if (ReferenceEquals(Game.Current?.GameStateManager?.ActiveState, state))
+                        {
+                            MeritModSubModule.LogInfo("[侍从调度] 旧部队界面尚未退出，原生管理未执行：" + action);
+                            InformationManager.DisplayMessage(new InformationMessage("部队界面尚未关闭，本次管理未执行。"));
+                            return;
+                        }
+                        SquireCommandService.OpenNative(hero, action);
+                    });
                     return;
                 }
-                MeritHubPanelManager.CloseAll();
-                Close();
-                // 先让当前部队界面完成对账，避免 PartyScreenSession 被下一层覆盖。
-                PartyScreenClosePatch.ForceClosePartyPresentation(true, false);
+
+                // 全屏军务台：调度台现在是从大地图打开的全屏面板（ActiveState=MapState、TopScreen=MeritPanelScreen），
+                // 不能再要求"当前在部队界面"。先连军务台 + 本面板 + 全屏宿主一起收回大地图并恢复时间档位，下一帧再开原生部队/物品界面。
+                if (!(state is MapState))
+                {
+                    _vm?.SetFeedback("当前不在大地图或部队界面，管理操作未执行。");
+                    MeritModSubModule.LogInfo("[侍从调度] 原生管理未执行：ActiveState=" + (state == null ? "null" : state.GetType().Name));
+                    return;
+                }
+                MeritPanelScreenHost.CloseAllToMap();
                 MeritDeferredAction.Enqueue(() =>
                 {
-                    if (ReferenceEquals(Game.Current?.GameStateManager?.ActiveState, state))
+                    try
                     {
-                        MeritModSubModule.LogInfo("[侍从调度] 旧部队界面尚未退出，原生管理未执行：" + action);
-                        InformationManager.DisplayMessage(new InformationMessage("部队界面尚未关闭，本次管理未执行。"));
-                        return;
+                        GameStateManager gsm = Game.Current?.GameStateManager;
+                        var after = gsm?.ActiveState;
+                        if (!(after is MapState))
+                        {
+                            MeritModSubModule.LogInfo("[侍从调度] 收层后不是 MapState（实际=" + (after == null ? "null" : after.GetType().Name) + "），原生管理未执行：" + action);
+                            InformationManager.DisplayMessage(new InformationMessage("军务台尚未完全关闭，本次管理未执行。"));
+                            return;
+                        }
+                        SquireCommandService.OpenNative(hero, action);
                     }
-                    SquireCommandService.OpenNative(hero, action);
+                    catch (Exception ex) { MeritModSubModule.LogError("[侍从调度] 延迟打开原生管理异常", ex); }
                 });
             }
             catch (Exception ex) { MeritModSubModule.LogError("侍从调度原生管理跳转失败", ex); }

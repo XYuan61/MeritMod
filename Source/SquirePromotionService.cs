@@ -328,7 +328,12 @@ namespace MeritMod.Core
                         }
                         else if (mainRoster.GetTroopCount(consumedTroopChar) > 0)
                         {
-                            mainRoster.AddToCounts(consumedTroopChar, -1, false);
+                            // 亲兵模板 −1 是晋升的内部腾位，不是普通减员：压进 RosterChangeTracker 的高层窗口，
+                            // 否则 −1 会被挂起为「任务消耗」，下次冲刷时错遣散另一名亲兵档案；
+                            // 档案身份（PromotedDay / IsRetainer=false）在 Step 12 才冻结，其间 merit_retainer 不归人数兜底管。
+                            RosterChangeTracker.EnterHighLevel();
+                            try { mainRoster.AddToCounts(consumedTroopChar, -1, false); }
+                            finally { RosterChangeTracker.ExitHighLevel(); }
                             veteranConsumed = true;
                             // 登记这笔面板内晋升腾位减员（亲兵模板），供面板关闭精确转移时冲抵基线，避免再标一次遣散
                             MeritDataManager.RecordPromotionConsume(consumedTroopChar.StringId, 1);
@@ -420,7 +425,9 @@ namespace MeritMod.Core
                     {
                         try
                         {
-                            MobileParty.MainParty.MemberRoster.AddToCounts(consumedTroopChar, 1, false);
+                            RosterChangeTracker.EnterHighLevel();
+                            try { MobileParty.MainParty.MemberRoster.AddToCounts(consumedTroopChar, 1, false); }
+                            finally { RosterChangeTracker.ExitHighLevel(); }
                             MeritDataManager.RecordPromotionConsume(consumedTroopChar.StringId, -1);
                             MeritDebug.Log("晋升", "入队失败回滚: 已把提前消耗的1个亲兵模板加回部队");
                         }
@@ -556,37 +563,11 @@ namespace MeritMod.Core
                     var campaignType = typeof(Campaign);
                     var instanceFlags = BindingFlags.NonPublic | BindingFlags.Instance;
 
-                    // 1. Tick()
-                    var tickMethod = campaignType.GetMethod("Tick", instanceFlags);
-                    if (tickMethod != null)
-                    {
-                        tickMethod.Invoke(Campaign.Current, null);
-                        MeritDebug.Log("晋升", "已调用Campaign.Tick()");
-                    }
-
-                    // 2. RealTick(0.01f)
-                    var realTickMethod = campaignType.GetMethod("RealTick", instanceFlags);
-                    if (realTickMethod != null)
-                    {
-                        realTickMethod.Invoke(Campaign.Current, new object[] { 0.01f });
-                        MeritDebug.Log("晋升", "已调用Campaign.RealTick(0.01f)");
-                    }
-
-                    // 3. TickMapTime(0.01f)
-                    var tickMapTimeMethod = campaignType.GetMethod("TickMapTime", instanceFlags);
-                    if (tickMapTimeMethod != null)
-                    {
-                        tickMapTimeMethod.Invoke(Campaign.Current, new object[] { 0.01f });
-                        MeritDebug.Log("晋升", "已调用Campaign.TickMapTime(0.01f)");
-                    }
-
-                    // 4. LateAITick()
-                    var lateAITickMethod = campaignType.GetMethod("LateAITick", instanceFlags);
-                    if (lateAITickMethod != null)
-                    {
-                        lateAITickMethod.Invoke(Campaign.Current, null);
-                        MeritDebug.Log("晋升", "已调用Campaign.LateAITick()");
-                    }
+                    // 每个 tick 独立 try/catch：一个失败不拖累其它步骤，异常详情落日志（含内层异常）
+                    SafeInvokeTick(campaignType.GetMethod("Tick", instanceFlags), Campaign.Current, null, "Campaign.Tick()");
+                    SafeInvokeTick(campaignType.GetMethod("RealTick", instanceFlags), Campaign.Current, new object[] { 0.01f }, "Campaign.RealTick(0.01f)");
+                    SafeInvokeTick(campaignType.GetMethod("TickMapTime", instanceFlags), Campaign.Current, new object[] { 0.01f }, "Campaign.TickMapTime(0.01f)");
+                    SafeInvokeTick(campaignType.GetMethod("LateAITick", instanceFlags), Campaign.Current, null, "Campaign.LateAITick()");
                 }
                 catch (Exception ex)
                 {
@@ -1466,12 +1447,13 @@ namespace MeritMod.Core
                     try
                     {
                         CharacterObject charObj = hero.CharacterObject;
-                        if (charObj != null && charObj.FirstBattleEquipment != null && hero.BattleEquipment != null)
+                        Equipment charBattleEq = SafeGetFirstEquipment(charObj, Equipment.EquipmentType.Battle, label);
+                        if (charObj != null && charBattleEq != null && hero.BattleEquipment != null)
                         {
-                            if (IsEquipmentSharedWithTemplate(charObj, charObj.FirstBattleEquipment, Equipment.EquipmentType.Battle))
+                            if (IsEquipmentSharedWithTemplate(charObj, charBattleEq, Equipment.EquipmentType.Battle))
                                 MeritDebug.Log("晋升", "跳过同步 FirstBattleEquipment：与兵种模板共享同一对象");
                             else
-                                charObj.FirstBattleEquipment.FillFrom(hero.BattleEquipment);
+                                charBattleEq.FillFrom(hero.BattleEquipment);
                         }
                     }
                     catch (Exception ex) { MeritDebug.Log("晋升", label + "：同步 FirstBattleEquipment 异常: " + ex.Message); }
@@ -1612,45 +1594,48 @@ namespace MeritMod.Core
                     {
                         int synced = 0, skipped = 0;
 
-                        // 同步战斗装备
-                        if (hero.BattleEquipment != null && charObj.FirstBattleEquipment != null)
+                        // 同步战斗装备（安全取值：FirstXxxEquipment getter 自身可能抛空引用）
+                        Equipment charBattleEq = SafeGetFirstEquipment(charObj, Equipment.EquipmentType.Battle, "同步");
+                        if (hero.BattleEquipment != null && charBattleEq != null)
                         {
-                            if (IsEquipmentSharedWithTemplate(charObj, charObj.FirstBattleEquipment, Equipment.EquipmentType.Battle))
+                            if (IsEquipmentSharedWithTemplate(charObj, charBattleEq, Equipment.EquipmentType.Battle))
                             {
                                 skipped++;
                                 MeritDebug.Log("晋升", "⚠️ 跳过同步 BattleEquipment：它与兵种模板**共享同一对象** ⇒ 就地写会污染整个兵种（装备透明/缺件的根因）");
                             }
                             else
                             {
-                                charObj.FirstBattleEquipment.FillFrom(hero.BattleEquipment);
+                                charBattleEq.FillFrom(hero.BattleEquipment);
                                 synced++;
                             }
                         }
                         // 同步民用装备
-                        if (hero.CivilianEquipment != null && charObj.FirstCivilianEquipment != null)
+                        Equipment charCivilianEq = SafeGetFirstEquipment(charObj, Equipment.EquipmentType.Civilian, "同步");
+                        if (hero.CivilianEquipment != null && charCivilianEq != null)
                         {
-                            if (IsEquipmentSharedWithTemplate(charObj, charObj.FirstCivilianEquipment, Equipment.EquipmentType.Civilian))
+                            if (IsEquipmentSharedWithTemplate(charObj, charCivilianEq, Equipment.EquipmentType.Civilian))
                             {
                                 skipped++;
                                 MeritDebug.Log("晋升", "⚠️ 跳过同步 CivilianEquipment：与兵种模板共享同一对象（同上）");
                             }
                             else
                             {
-                                charObj.FirstCivilianEquipment.FillFrom(hero.CivilianEquipment);
+                                charCivilianEq.FillFrom(hero.CivilianEquipment);
                                 synced++;
                             }
                         }
                         // 同步潜行装备
-                        if (hero.StealthEquipment != null && charObj.FirstStealthEquipment != null)
+                        Equipment charStealthEq = SafeGetFirstEquipment(charObj, Equipment.EquipmentType.Stealth, "同步");
+                        if (hero.StealthEquipment != null && charStealthEq != null)
                         {
-                            if (IsEquipmentSharedWithTemplate(charObj, charObj.FirstStealthEquipment, Equipment.EquipmentType.Stealth))
+                            if (IsEquipmentSharedWithTemplate(charObj, charStealthEq, Equipment.EquipmentType.Stealth))
                             {
                                 skipped++;
                                 MeritDebug.Log("晋升", "⚠️ 跳过同步 StealthEquipment：与兵种模板共享同一对象（同上）");
                             }
                             else
                             {
-                                charObj.FirstStealthEquipment.FillFrom(hero.StealthEquipment);
+                                charStealthEq.FillFrom(hero.StealthEquipment);
                                 synced++;
                             }
                         }
@@ -1759,6 +1744,43 @@ namespace MeritMod.Core
         /// ⚠️ 模板取不到（null）时返回 false（= 允许写，保持原行为）；任何异常同样返回 false ——
         ///   宁可退回旧行为，也不凭空跳过（不过一旦跳过**一定会打日志**，不静默）。
         /// </summary>
+        /// <summary>安全取 CharacterObject 的三套初次装备（getter 自身可能因模板/Culture/空表抛异常，绝不让它炸晋升）。</summary>
+        private static Equipment SafeGetFirstEquipment(CharacterObject c, Equipment.EquipmentType type, string where)
+        {
+            if (c == null) return null;
+            try
+            {
+                if (type == Equipment.EquipmentType.Battle) return c.FirstBattleEquipment;
+                if (type == Equipment.EquipmentType.Civilian) return c.FirstCivilianEquipment;
+                if (type == Equipment.EquipmentType.Stealth) return c.FirstStealthEquipment;
+                return null;
+            }
+            catch (Exception ex)
+            {
+                string sid = "?"; bool isHero = false;
+                try { sid = c.StringId ?? "?"; isHero = c.IsHero; } catch { }
+                MeritDebug.Log("晋升", "[安全取值] 取 " + type + " 装备失败（" + where + "）：char=" + sid + " IsHero=" + isHero + " → 按 null 跳过（" + ex.GetType().Name + ": " + ex.Message + "）");
+                return null;
+            }
+        }
+
+        /// <summary>安全调用一次 Campaign 内部 tick（手动反射调 Campaign.Tick 曾触发 LeaveSettlementAction.ApplyForParty 空引用）。一次失败不影响后续步骤。</summary>
+        private static void SafeInvokeTick(MethodInfo method, object target, object[] args, string label)
+        {
+            if (method == null) return;
+            try
+            {
+                method.Invoke(target, args);
+                MeritDebug.Log("晋升", "已调用" + label);
+            }
+            catch (Exception ex)
+            {
+                Exception inner = ex;
+                if (ex is TargetInvocationException && ex.InnerException != null) inner = ex.InnerException;
+                MeritDebug.Log("晋升", label + " 异常（已隔离继续）：" + inner.GetType().Name + ": " + inner.Message);
+            }
+        }
+
         private static bool IsEquipmentSharedWithTemplate(CharacterObject charObj, Equipment eq, Equipment.EquipmentType type)
         {
             try
@@ -1767,11 +1789,7 @@ namespace MeritMod.Core
                 CharacterObject tpl = charObj.OriginalCharacter;
                 if (tpl == null) return false;
 
-                Equipment tplEq = null;
-                if (type == Equipment.EquipmentType.Battle) tplEq = tpl.FirstBattleEquipment;
-                else if (type == Equipment.EquipmentType.Civilian) tplEq = tpl.FirstCivilianEquipment;
-                else if (type == Equipment.EquipmentType.Stealth) tplEq = tpl.FirstStealthEquipment;
-
+                Equipment tplEq = SafeGetFirstEquipment(tpl, type, "模板 OriginalCharacter");
                 if (tplEq == null) return false;
                 return ReferenceEquals(eq, tplEq);
             }

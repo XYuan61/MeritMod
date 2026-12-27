@@ -1051,6 +1051,9 @@ namespace MeritMod.Core
                 // 底层 RosterChangeTracker 已挂起减员、正在等待紧邻增员配对升级时，
                 // 差值兜底不得在同一调用栈抢先遣散（否则升级会被误判任务消耗）；未配对减员由冲刷点落账
                 if (RosterChangeTracker.HasPendingLoss) return;
+                // mod 自己的内部名册转换（亲兵编入/解编、晋升腾位、高层加兵）期间，档案身份与名册由业务同一步落账；
+                // 中途看一眼差值会把「名册先动、档案后动」误判成任务消耗。
+                if (RosterChangeTracker.IsInHighLevelChange) return;
                 try { if (TaleWorlds.MountAndBlade.Mission.Current != null) return; }
                 catch { /* 非Mission上下文，忽略，继续检测 */ }
 
@@ -1078,6 +1081,10 @@ namespace MeritMod.Core
                 foreach (var v in MeritDataManager.Veterans)
                 {
                     string effectiveTroopId = MeritDataManager.GetEffectiveTroopId(v);
+                    // 亲兵不归人数兜底管：界面/逃兵保护、战斗结算、正常解编与晋升各有出口，被外部扣掉时由
+                    // RetainerService.ReconcileMainPartyRetainerCount 补回；这里绝不能把亲兵档案按「任务消耗」遣散
+                    // （放回原兵种的中间态曾出现 tracked=1/actual=0，兜底把正要回原兵种的档案标成了遣散）。
+                    if (effectiveTroopId == MeritMod.Retainer.RetainerConstants.TroopId) continue;
                     if (v.IsAlive && !v.IsPromoted && v.LocationId == MeritDataManager.PlayerPartyLocation
                         && !IsHeroTroopId(effectiveTroopId))
                         trackedIds.Add(effectiveTroopId);

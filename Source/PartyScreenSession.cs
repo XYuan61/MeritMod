@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 ﻿using System.Collections.Generic;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Encounters;
@@ -100,6 +100,8 @@ namespace MeritMod.Core
         {
             try
             {
+                // 每次打开部队界面随机选一名在世亲兵，把其实际装备写到亲兵模板用于预览
+                try { MeritMod.Retainer.RetainerDisplayEquipmentService.RefreshRepresentative(true, "部队界面打开"); } catch (Exception exPreview) { MeritModSubModule.LogError("亲兵预览刷新异常", exPreview); }
                 // ：建队流程（OpenNative.Create）先 SetPendingCreateParty 再开界面，
                 // 而本方法会 Reset() 把刚写入的 id 清掉，建队收尾（去重/撤衔/自动募兵/clanparty 定位）全部失效。
                 // Reset 只该清会话快照，不该清「本次界面要用的待建队队长」。

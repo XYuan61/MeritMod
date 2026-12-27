@@ -126,6 +126,7 @@ namespace MeritMod.UI
         private string _selectedBriefText = "";
         private string _selectedSkillsText = "";
         private string _selectedEquipmentText = "";
+        private string _selectedAssignmentText = "";
 
         [DataSourceProperty]
         public string SelectedBriefText
@@ -146,6 +147,14 @@ namespace MeritMod.UI
         {
             get => _selectedEquipmentText;
             set { _selectedEquipmentText = value; OnPropertyChanged(); }
+        }
+
+        /// <summary>选中者所属：兵种组 / 子组 / 职位（每行一项；普通士兵显示原兵种与提示）。</summary>
+        [DataSourceProperty]
+        public string SelectedAssignmentText
+        {
+            get => _selectedAssignmentText;
+            set { _selectedAssignmentText = value; OnPropertyChanged(); }
         }
 
         [DataSourceProperty]
@@ -370,7 +379,7 @@ namespace MeritMod.UI
             switch (_sortMode)
             {
                 case 1: key = v => v.TotalKills; break;
-                case 2: key = v => v.TotalLordKills; break;
+                case 2: key = v => v.GreatMeritCount; break;   // 重大战功 = 斩将+先登+陷阵+夺旗（与界面口径、VeteranRecord.GreatMeritCount 一致）
                 case 3: key = v => v.ServiceDays; break;
                 case 4: key = v => v.BattleCount; break;
                 case 5: key = v => v.LeadKills; break;
@@ -438,7 +447,9 @@ namespace MeritMod.UI
                 }
 
                 // 右栏：普通士兵按兵种分组（兵种名（N 人）+ 成员行）
-                foreach (var grp in soldierList.GroupBy(v => v.TroopId ?? "").OrderByDescending(g => g.Count()))
+                // 组顺序 = 已排序列表里兵种第一次出现的顺序（组内成员也保持 ApplySort 的顺序）；
+                // 以前这里写死 OrderByDescending(g => g.Count()) ⇒ 永远按人数排，选中的「按重大战功/服役/…」看起来像失效。
+                foreach (var grp in soldierList.GroupBy(v => v.TroopId ?? ""))
                 {
                     var anyChar = GetCharacterObject(grp.Key);
                     string troopLabel = anyChar != null && anyChar.Name != null ? anyChar.Name.ToString() : (string.IsNullOrEmpty(grp.Key) ? "未知兵种" : grp.Key);
@@ -536,14 +547,16 @@ namespace MeritMod.UI
             try
             {
                 var record = _selectedVeteran != null ? _selectedVeteran.Record : null;
-                if (record == null) { SelectedBriefText = ""; SelectedSkillsText = ""; SelectedEquipmentText = ""; return; }
-                SelectedBriefText = string.Format("战功 {0}｜击杀 {1}｜受伤 {2}｜巨大战功 {3}\n招募：{4}｜服役 {5} 天",
-                    record.MeritScore, record.TotalKills, record.WoundCount, record.GreatMeritCount,
-                    string.IsNullOrEmpty(record.OriginText) ? "未知" : record.OriginText, record.ServiceDays);
+                if (record == null) { SelectedBriefText = ""; SelectedSkillsText = ""; SelectedAssignmentText = ""; SelectedEquipmentText = ""; return; }
+                string origin = string.IsNullOrEmpty(record.OriginText) ? "未知" : record.OriginText;
+                // 可读性改造：不再把 10 来个字段塞成一段「｜」长文；每个分区在 prefab 里有独立小标题与分隔线，内部逐行展示。
+                SelectedBriefText = string.Format("战功  {0}    击杀  {1}    受伤  {2}    巨大战功  {3}\n招募于  {4}    服役  {5} 天",
+                    record.MeritScore, record.TotalKills, record.WoundCount, record.GreatMeritCount, origin, record.ServiceDays);
                 if (!record.IsRetainer)
                 {
-                    SelectedSkillsText = string.Format("原兵种 {0}", string.IsNullOrEmpty(record.OriginText) ? "未知" : record.OriginText);
-                    SelectedEquipmentText = "普通士兵：选中后点「编为亲兵」进入亲兵团";
+                    SelectedSkillsText = "尚未编为亲兵，暂无战斗技能数据。";
+                    SelectedAssignmentText = "原兵种：" + origin + "\n尚未编入兵种组 / 子组；编为亲兵后可在此查看归属与战斗职位。";
+                    SelectedEquipmentText = "尚未编为亲兵，暂无装备配置。\n编为亲兵后可在军械库配置 11 个装备槽（武器1~4、防具、坐骑）。";
                     return;
                 }
                 var sb = new System.Text.StringBuilder();
@@ -555,8 +568,8 @@ namespace MeritMod.UI
                     try { lv = MeritMod.Retainer.RetainerProgression.GetLevel(record, skillId); eff = MeritMod.Retainer.RetainerProgression.GetEfficiency(lv); } catch { }
                     string nm = skillId;
                     try { var sk = Game.Current != null && Game.Current.ObjectManager != null ? Game.Current.ObjectManager.GetObject<TaleWorlds.Core.SkillObject>(skillId) : null; if (sk != null && sk.Name != null) nm = sk.Name.ToString(); } catch { }
-                    if (i > 0) sb.Append("  ");
-                    sb.AppendFormat("{0} {1}({2}%)", nm, lv, (int)System.Math.Round(eff * 100f));
+                    if (i > 0) sb.Append("\n");
+                    sb.AppendFormat("· {0}   {1} 级   效率 {2}%", nm, lv, (int)System.Math.Round(eff * 100f));
                 }
                 SelectedSkillsText = sb.ToString();
 
@@ -566,33 +579,35 @@ namespace MeritMod.UI
                 try { var sq = MeritMod.Retainer.RetainerGroupService.GetSquad(MeritMod.Retainer.RetainerGroupService.GetEffectiveSquadId(record)); if (sq != null) squadName = sq.Name ?? ""; } catch { }
                 string title = "";
                 try { var kind = MeritCombatRoleService.GetKind(record); if (kind != null) title = kind.Name ?? ""; } catch { }
-                string head = string.Format("兵种组 {0}{1}{2}｜", string.IsNullOrEmpty(roleName) ? "?" : roleName,
-                    string.IsNullOrEmpty(squadName) ? "" : " / 子组 " + squadName,
-                    string.IsNullOrEmpty(title) ? "" : "｜职位 " + title);
-                string[] slotNames = { "主手", "副手", "武器3", "武器4", "弓/箭", "头", "身", "腿", "手", "披风", "马", "马具" };
+                SelectedAssignmentText = string.Format("兵种组：{0}\n子组：{1}\n职位：{2}",
+                    string.IsNullOrEmpty(roleName) ? "未分组" : roleName,
+                    string.IsNullOrEmpty(squadName) ? "未分组" : squadName,
+                    string.IsNullOrEmpty(title) ? "未任命" : title);
+                // 界面只列显示槽（武器1~4 + 头/身/腿/手/披风 + 马/马具）；原生 ExtraWeaponSlot(4) 不在界面显示（数据/自动配装仍保留）
                 var eb = new System.Text.StringBuilder();
-                for (int s = 0; s < 12; s++)
+                foreach (TaleWorlds.Core.EquipmentIndex slotIdx in MeritMod.Retainer.RetainerEquipmentService.DisplaySlotOrder)
                 {
                     string itemName = "";
                     try
                     {
-                        var slot = MeritMod.Retainer.RetainerEquipmentService.GetEquippedSlot(record, (TaleWorlds.Core.EquipmentIndex)s);
+                        var slot = MeritMod.Retainer.RetainerEquipmentService.GetEquippedSlot(record, slotIdx);
                         if (slot != null && !string.IsNullOrEmpty(slot.ItemId))
                         {
                             var it = MeritMod.Retainer.RetainerPoolService.GetItemObject(slot.ItemId);
                             itemName = it != null && it.Name != null ? it.Name.ToString() : "物品无法解析";
-                            if (slot.Locked) itemName += "[锁]";
+                            if (slot.Locked) itemName += " [锁]";
                         }
                     }
                     catch { itemName = "物品无法解析"; }
-                    if (eb.Length > 0) eb.Append("｜");
-                    eb.AppendFormat("{0}:{1}", slotNames[s], string.IsNullOrEmpty(itemName) ? "空" : itemName);
+                    if (eb.Length > 0) eb.Append("\n");
+                    eb.AppendFormat("{0}: {1}", MeritMod.Retainer.RetainerEquipmentService.GetDisplaySlotName(slotIdx), string.IsNullOrEmpty(itemName) ? "空" : itemName);
                 }
-                SelectedEquipmentText = head + eb.ToString();
+                SelectedEquipmentText = eb.ToString();
             }
             catch (Exception ex)
             {
                 SelectedSkillsText = "";
+                SelectedAssignmentText = "";
                 SelectedEquipmentText = "";
                 MeritModSubModule.LogError("士兵功勋：选中详情刷新异常", ex);
             }
@@ -936,7 +951,9 @@ namespace MeritMod.UI
                     InformationManager.DisplayMessage(new InformationMessage(
                         string.Format("{0} 已晋升为{1}！", hero.Name, identityName)));
                     _selectedVeteran = null;
-                    MeritPanelManager.Close();
+                    // 晋升侍从成功 → 马上要开感谢对话（原生对话要求 ActiveState=MapState）：连军务台一起收回地图，
+                    // 不能只关子面板把全屏 MeritPanelScreen 留在顶层（那会挡住对话直到玩家手动关面板）。
+                    MeritPanelScreenHost.CloseAllToMap();
 
                     if (identity == SquireManager.PromoteIdentity.Squire)
                     {
