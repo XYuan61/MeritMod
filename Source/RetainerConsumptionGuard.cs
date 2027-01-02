@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using MeritMod.Core;
@@ -69,7 +69,7 @@ namespace MeritMod.Retainer
         {
             try
             {
-                return character != null && string.Equals(character.StringId, RetainerConstants.TroopId, StringComparison.Ordinal);
+                return character != null && RetainerConstants.IsRetainerTroopId(character.StringId);
             }
             catch { return false; }
         }

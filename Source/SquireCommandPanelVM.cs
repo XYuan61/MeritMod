@@ -41,6 +41,64 @@ namespace MeritMod.UI
         [DataSourceProperty] public string PanelTitle => _isWarbandMode ? "战团调度台" : "侍从调度台";
         [DataSourceProperty] public string SwitchModeText => _isWarbandMode ? "切回：侍从队伍调度" : "切换：战团调度";
 
+        // 生命周期按钮态（只读计算自当前选中侍从与独立部队；选中/刷新/切模式后 Notify）
+        private SquireInfo SelectedCommandSquire => (_isWarbandMode || string.IsNullOrEmpty(_selectedId)) ? null : SquireManager.GetSquireByStringId(_selectedId);
+        private MobileParty SelectedCommandParty
+        {
+            get
+            {
+                SquireInfo info = SelectedCommandSquire;
+                if (info == null) return null;
+                try { return SquireFollowBehavior.GetIndependentParty(info); } catch { return null; }
+            }
+        }
+        private bool HasAliveSelectedSquire
+        {
+            get
+            {
+                SquireInfo info = SelectedCommandSquire;
+                Hero h = info?.GetHero();
+                return h != null && h.IsAlive && !h.IsPrisoner;
+            }
+        }
+        [DataSourceProperty] public bool CanCreate => HasAliveSelectedSquire && SelectedCommandParty == null;
+        [DataSourceProperty] public bool CanDisband => HasAliveSelectedSquire && SelectedCommandParty != null;
+        [DataSourceProperty] public bool CanTroops => CanDisband;
+        [DataSourceProperty] public bool CanEquipment => CanDisband;
+        [DataSourceProperty] public bool CanFollow => CanDisband;
+        [DataSourceProperty] public bool CanRecall => CanDisband;
+        [DataSourceProperty] public bool CanCancel => CanDisband;
+        [DataSourceProperty] public bool CanOrders => CanDisband;
+        /// <summary>战团调动：仅要求当前选中侍从存活（不随未带队禁用；执行仍走 ExecuteSquireWarbandTransfer 原守卫）。</summary>
+        [DataSourceProperty] public bool CanWarbandTransfer
+        {
+            get
+            {
+                SquireInfo info = SelectedCommandSquire;
+                Hero h = info?.GetHero();
+                return h != null && h.IsAlive;
+            }
+        }
+
+        [DataSourceProperty] public bool IsCreateDisabled => !CanCreate;
+        [DataSourceProperty] public bool IsDisbandDisabled => !CanDisband;
+        [DataSourceProperty] public bool IsTroopsDisabled => !CanTroops;
+        [DataSourceProperty] public bool IsEquipmentDisabled => !CanEquipment;
+        [DataSourceProperty] public bool IsFollowDisabled => !CanFollow;
+        [DataSourceProperty] public bool IsRecallDisabled => !CanRecall;
+        [DataSourceProperty] public bool IsCancelDisabled => !CanCancel;
+        [DataSourceProperty] public bool IsOrdersDisabled => !CanOrders;
+
+        private void NotifyLifecycleProps()
+        {
+            foreach (string property in new[] {
+                nameof(CanCreate), nameof(CanDisband), nameof(CanTroops), nameof(CanEquipment),
+                nameof(CanFollow), nameof(CanRecall), nameof(CanCancel), nameof(CanOrders), nameof(CanWarbandTransfer),
+                nameof(IsCreateDisabled), nameof(IsDisbandDisabled), nameof(IsTroopsDisabled), nameof(IsEquipmentDisabled),
+                nameof(IsFollowDisabled), nameof(IsRecallDisabled), nameof(IsCancelDisabled), nameof(IsOrdersDisabled)
+            }) OnPropertyChanged(property);
+        }
+
         private string _menu = "Main";
         [DataSourceProperty] public bool IsMainMenu => _menu == "Main";
         [DataSourceProperty] public bool IsSquireMainMenu => !_isWarbandMode && _menu == "Main";
@@ -66,6 +124,7 @@ namespace MeritMod.UI
                 nameof(IsOrdersMenu), nameof(IsSquireOrdersMenu), nameof(IsWarbandOrdersMenu), nameof(IsAttackMenu), nameof(IsDefenseMenu), nameof(IsRecruitMenu),
                 nameof(IsSubMenu), nameof(MenuTitle)
             }) OnPropertyChanged(property);
+            NotifyLifecycleProps();
         }
 
         private void SetMenu(string menu)
@@ -74,13 +133,29 @@ namespace MeritMod.UI
             NotifyMenuProps();
         }
 
-        public void ExecuteToggleWarbandMode()
+        public void ExecuteSwitchSquireMode()
         {
-            _isWarbandMode = !_isWarbandMode;
+            if (!_isWarbandMode) return;
+            _isWarbandMode = false;
             _menu = "Main";
             FeedbackText = "";
             NotifyMenuProps();
             Refresh();
+        }
+
+        public void ExecuteSwitchWarbandMode()
+        {
+            if (_isWarbandMode) return;
+            _isWarbandMode = true;
+            _menu = "Main";
+            FeedbackText = "";
+            NotifyMenuProps();
+            Refresh();
+        }
+
+        public void ExecuteToggleWarbandMode()
+        {
+            if (_isWarbandMode) ExecuteSwitchSquireMode(); else ExecuteSwitchWarbandMode();
         }
 
         public void ExecuteOrders() { SetMenu("Orders"); }
@@ -146,7 +221,7 @@ namespace MeritMod.UI
                 Squires = list;
                 if (string.IsNullOrEmpty(_selectedId) || !list.Any(x => x.HeroId == _selectedId))
                     _selectedId = list.FirstOrDefault()?.HeroId;
-                CountText = string.Format("侍从 {0}/{1} 人｜独立带队 {2}/{3}｜战团 {4} 支",
+                CountText = string.Format("侍从 {0}/{1} 人 | 独立带队 {2}/{3} | 战团 {4} 支",
                     list.Count, total, SquireRank.GetCurrentSquirePartyCount(), SquireRank.GetSquirePartyCapacity(),
                     WarbandManager.Warbands.Count);
                 Select(_selectedId);
@@ -191,7 +266,7 @@ namespace MeritMod.UI
                         SelectWarband, SelectWarbandMember));
                 }
                 WarbandGroups = groups;
-                CountText = string.Format("战团编制 {0} 支｜在阵总兵力 {1} 人（{2} 支带队）",
+                CountText = string.Format("战团编制 {0} 支 | 在阵总兵力 {1} 人（{2} 支带队）",
                     WarbandManager.Warbands.Count, totalHealthyAll, totalPartiesAll);
                 UpdateWarbandDetail();
             }
@@ -204,7 +279,7 @@ namespace MeritMod.UI
             foreach (var item in Squires) item.IsSelected = item.HeroId == id;
             SquireInfo info = string.IsNullOrEmpty(id) ? null : SquireManager.GetSquireByStringId(id);
             Hero hero = info?.GetHero();
-            if (hero == null) { DetailText = "没有可调度的侍从"; return; }
+            if (hero == null) { DetailText = "没有可调度的侍从"; NotifyLifecycleProps(); return; }
 
             MobileParty party = SquireFollowBehavior.GetIndependentParty(info);
             int merit = SquireRank.GetSquireMerit(hero);
@@ -213,7 +288,7 @@ namespace MeritMod.UI
 
             string status = hero.IsPrisoner ? "被俘" : info.PendingRebuild ? "待重建" :
                 !string.IsNullOrEmpty(info.StationedHallId) ? "荣军院驻留" : party == null ? "未独立带队" : SquirePartyBrain.GetStateShortText(info);
-            string troops = party == null ? "兵力：无独立部队" : string.Format("兵力：健康 {0} / 伤兵 {1} / 上限 {2}｜俘虏：{3}/{4}",
+            string troops = party == null ? "兵力：无独立部队" : string.Format("兵力：健康 {0} / 伤兵 {1} / 上限 {2} | 俘虏：{3}/{4}",
                 party.Party.NumberOfHealthyMembers, party.Party.NumberOfWoundedTotalMembers,
                 party.Party.PartySizeLimit, party.PrisonRoster.TotalManCount, party.Party.PrisonerSizeLimit);
             string job = SquireRecruitPartyService.HasActiveJob(hero) ? "募兵任务 " + SquireRecruitPartyService.DescribeProgress(hero) :
@@ -225,6 +300,7 @@ namespace MeritMod.UI
                 hero.Name, SquireRank.GetRankName(rank), merit, WarbandManager.GetCapacityForRank(rank), warbandDesc, status,
                 info.AutoRecruit ? "开" : "关", troops, job,
                 party == null ? "组建部队后可下达独立行动指令" : SquirePartyBrain.GetCommandSnapshot(party));
+            NotifyLifecycleProps();
         }
 
         private void SelectWarband(string warbandId)
@@ -323,7 +399,7 @@ namespace MeritMod.UI
                 ? "战团动向：队长未独立带队"
                 : "战团动向：" + SquirePartyBrain.GetCommandSnapshot(leaderParty);
 
-            string recordLine = string.Format("番号战功：{0} 战 {1} 胜｜累计杀敌 {2}｜累计战损 {3}",
+            string recordLine = string.Format("番号战功：{0} 战 {1} 胜 | 累计杀敌 {2} | 累计战损 {3}",
                 wb.TotalBattles, wb.TotalWins, wb.TotalKills, wb.TotalLosses);
 
             string recent = "近期战绩：暂无参战记录";
@@ -349,7 +425,7 @@ namespace MeritMod.UI
                 return;
             }
             string reason = SquireCommandService.GetBlockedReason(hero, action);
-            if (!string.IsNullOrEmpty(reason)) { FeedbackText = reason; MeritModSubModule.LogInfo("[侍从调度] 未执行：" + action + "｜" + reason); return; }
+            if (!string.IsNullOrEmpty(reason)) { FeedbackText = reason; MeritModSubModule.LogInfo("[侍从调度] 未执行：" + action + " | " + reason); return; }
             bool ok = SquireCommandService.Execute(hero, action);
             FeedbackText = ok ? (_isWarbandMode ? "战团指令已下达给队长，全团协同执行。" : "指令已受理；目标选择取消时不改变原任务")
                 : "指令未执行，请查看提示与运行日志";
@@ -688,7 +764,7 @@ namespace MeritMod.UI
         {
             var wb = WarbandManager.FindById(_selectedWarbandId);
             if (wb == null) { FeedbackText = "请先选择一个战团。"; return; }
-            string summary = string.Format("【{0}】建团于 {1}\n累计参战：{2} 场｜胜场：{3}｜总杀敌：{4}｜总战损：{5}\n\n",
+            string summary = string.Format("【{0}】建团于 {1}\n累计参战：{2} 场 | 胜场：{3} | 总杀敌：{4} | 总战损：{5}\n\n",
                 wb.Name, MeritDataManager.FormatDay(wb.CreatedDay),
                 wb.TotalBattles, wb.TotalWins, wb.TotalKills, wb.TotalLosses);
             string list = (wb.BattleRecords != null && wb.BattleRecords.Count > 0)

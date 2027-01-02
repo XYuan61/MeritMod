@@ -120,7 +120,7 @@ namespace MeritMod.UI
         public VeteranItemVM SelectedVeteran
         {
             get => _selectedVeteran;
-            set { _selectedVeteran = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasSelectedVeteran)); }
+            set { _selectedVeteran = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasSelectedVeteran)); NotifyActionStates(); }
         }
 
         private string _selectedBriefText = "";
@@ -142,6 +142,13 @@ namespace MeritMod.UI
             set { _selectedSkillsText = value; OnPropertyChanged(); }
         }
 
+        private string _selectedSkillsLeftText = "";
+        private string _selectedSkillsRightText = "";
+        [DataSourceProperty]
+        public string SelectedSkillsLeftText { get => _selectedSkillsLeftText; set { _selectedSkillsLeftText = value; OnPropertyChanged(); } }
+        [DataSourceProperty]
+        public string SelectedSkillsRightText { get => _selectedSkillsRightText; set { _selectedSkillsRightText = value; OnPropertyChanged(); } }
+
         [DataSourceProperty]
         public string SelectedEquipmentText
         {
@@ -159,6 +166,63 @@ namespace MeritMod.UI
 
         [DataSourceProperty]
         public bool HasSelectedVeteran => _selectedVeteran != null;
+
+        private bool IsEditableSelection
+        {
+            get
+            {
+                VeteranRecord r = _selectedVeteran != null ? _selectedVeteran.Record : null;
+                return r != null && r.IsAlive && !r.IsPromoted;
+            }
+        }
+
+        /// <summary>选中态动作守卫：命令内守卫保持，按钮据这些只读属性自动启停（互斥项置灰）。</summary>
+        [DataSourceProperty] public bool CanEnlist => IsEditableSelection && !_selectedVeteran.Record.IsRetainer;
+        [DataSourceProperty] public bool CanRelease => IsEditableSelection && _selectedVeteran.Record.IsRetainer;
+        [DataSourceProperty] public bool CanMoveGroup => CanRelease;
+        [DataSourceProperty] public bool CanChangeCombatRole => CanRelease;
+        [DataSourceProperty] public bool CanChangeTitle => IsEditableSelection;
+        [DataSourceProperty] public bool CanPromote
+        {
+            get
+            {
+                if (!CanRelease) return false;
+                try
+                {
+                    return _selectedVeteran.Record.MeritScore >= MeritMod.Retainer.RetainerBackgroundService.SquirePromotionMeritThreshold;
+                }
+                catch { return false; }
+            }
+        }
+
+        [DataSourceProperty] public bool IsRetainerSelected { get { VeteranRecord r = _selectedVeteran != null ? _selectedVeteran.Record : null; return r != null && r.IsRetainer; } }
+        /// <summary>左详情视口高度：亲兵330（止于所属，装备靠滚动）；士兵/未选/其它380（当前装备整行完整可见）。</summary>
+        [DataSourceProperty] public float DetailViewportHeight => IsRetainerSelected ? 330f : 390f;
+        [DataSourceProperty] public bool IsEnlistDisabled => !CanEnlist;
+        [DataSourceProperty] public bool IsReleaseDisabled => !CanRelease;
+        [DataSourceProperty] public bool IsMoveGroupDisabled => !CanMoveGroup;
+        [DataSourceProperty] public bool IsCombatRoleDisabled => !CanChangeCombatRole;
+        [DataSourceProperty] public bool IsTitleDisabled => !CanChangeTitle;
+        [DataSourceProperty] public bool IsPromoteDisabled => !CanPromote;
+
+        private void NotifyActionStates()
+        {
+            OnPropertyChanged(nameof(HasSelectedVeteran));
+            OnPropertyChanged(nameof(CanEnlist));
+            OnPropertyChanged(nameof(CanRelease));
+            OnPropertyChanged(nameof(CanMoveGroup));
+            OnPropertyChanged(nameof(CanChangeCombatRole));
+            OnPropertyChanged(nameof(CanChangeTitle));
+            OnPropertyChanged(nameof(CanPromote));
+            OnPropertyChanged(nameof(IsEnlistDisabled));
+            OnPropertyChanged(nameof(IsReleaseDisabled));
+            OnPropertyChanged(nameof(IsMoveGroupDisabled));
+            OnPropertyChanged(nameof(IsCombatRoleDisabled));
+            OnPropertyChanged(nameof(IsTitleDisabled));
+            OnPropertyChanged(nameof(IsPromoteDisabled));
+            OnPropertyChanged(nameof(IsRetainerSelected));
+            OnPropertyChanged(nameof(DetailViewportHeight));
+        }
 
         [DataSourceProperty]
         public bool HasVeterans => _veterans != null && _veterans.Count > 0;
@@ -423,7 +487,7 @@ namespace MeritMod.UI
                 {
                     var inRole = retainerList.Where(v => (MeritMod.Retainer.RetainerPoolService.NormalizeRole(v.RetainerRole) ?? MeritMod.Retainer.RetainerConstants.RoleInfantry) == roleId).ToList();
                     if (inRole.Count == 0) continue;
-                    Veterans.Add(new VeteranItemVM(string.Format("{0}（{1} 人）", MeritMod.Retainer.RetainerGroupService.GetRoleDisplayName(roleId), inRole.Count)));
+                    Veterans.Add(new VeteranItemVM(MeritMod.Retainer.RetainerGroupService.GetRoleDisplayName(roleId)));
                     var knownSquadIds = new System.Collections.Generic.HashSet<string>();
                     List<MeritMod.Retainer.RetainerSquad> squads = null;
                     try { squads = MeritMod.Retainer.RetainerGroupService.GetSquads(roleId); } catch { }
@@ -436,7 +500,7 @@ namespace MeritMod.UI
                             knownSquadIds.Add(sq.Id);
                             var members = inRole.Where(v => string.Equals(MeritMod.Retainer.RetainerGroupService.GetEffectiveSquadId(v), sq.Id, StringComparison.Ordinal)).ToList();
                             if (members.Count == 0) continue;
-                            Veterans.Add(new VeteranItemVM(string.Format("　· {0}（{1} 人）", string.IsNullOrEmpty(sq.Name) ? "小组" : sq.Name, members.Count)));
+                            Veterans.Add(new VeteranItemVM(string.Format("  · {0}", string.IsNullOrEmpty(sq.Name) ? "小组" : sq.Name)));
                             foreach (var vet in members)
                             {
                                 var character = GetCharacterObject(vet.TroopId);
@@ -446,19 +510,11 @@ namespace MeritMod.UI
                     }
                 }
 
-                // 右栏：普通士兵按兵种分组（兵种名（N 人）+ 成员行）
-                // 组顺序 = 已排序列表里兵种第一次出现的顺序（组内成员也保持 ApplySort 的顺序）；
-                // 以前这里写死 OrderByDescending(g => g.Count()) ⇒ 永远按人数排，选中的「按重大战功/服役/…」看起来像失效。
-                foreach (var grp in soldierList.GroupBy(v => v.TroopId ?? ""))
+                // 右栏：普通士兵无兵种折叠组头，按 ApplySort 后的顺序直接扁平列出（批次 ②）
+                foreach (var vet in soldierList)
                 {
-                    var anyChar = GetCharacterObject(grp.Key);
-                    string troopLabel = anyChar != null && anyChar.Name != null ? anyChar.Name.ToString() : (string.IsNullOrEmpty(grp.Key) ? "未知兵种" : grp.Key);
-                    Batches.Add(new VeteranItemVM(string.Format("{0}（{1} 人）", troopLabel, grp.Count())));
-                    foreach (var vet in grp)
-                    {
-                        var character = GetCharacterObject(vet.TroopId);
-                        if (character != null) Batches.Add(new VeteranItemVM(vet, character));
-                    }
+                    var character = GetCharacterObject(vet.TroopId);
+                    if (character != null) Batches.Add(new VeteranItemVM(vet, character));
                 }
 
                 // 默认选中：左栏亲兵第一个真实项优先；否则右栏第一个真实项（跳过标题行）
@@ -471,8 +527,8 @@ namespace MeritMod.UI
                 }
 
                 string filterLabel = _veteranFilter == 1 ? "阵亡" : (_veteranFilter == 2 ? "已遣散" : "存活");
-                VeteranCountText = string.Format("亲兵（{0}{1}人）", filterLabel, retainerList.Count);
-                BatchCountText = string.Format("士兵（{0}{1}人）", filterLabel, soldierList.Count);
+                VeteranCountText = string.Format("亲兵（{0}）", filterLabel);
+                BatchCountText = string.Format("士兵（{0}）", filterLabel);
                 GlobalStatsText = string.Format("历经战事 {0}  |  招募 {1}  |  阵亡 {2}  |  遣散 {3}",
                     MeritDataManager.TotalBattles, MeritDataManager.TotalRecruited,
                     MeritDataManager.TotalKilled, MeritDataManager.TotalDismissed);
@@ -509,13 +565,13 @@ namespace MeritMod.UI
                 if (again != null)
                 {
                     SelectVeteran(again);
-                    MeritDebug.Log("职位", string.Format("[职位] 任命后已重刷分栏：{0}｜现在位于「{1}」栏",
+                    MeritDebug.Log("职位", string.Format("[职位] 任命后已重刷分栏：{0} | 现在位于「{1}」栏",
                         MeritCombatRoleService.DescribeVeteran(record),
                         inVeteranColumn ? "亲兵" : "士兵"));
                 }
                 else
                 {
-                    MeritDebug.Log("职位", string.Format("[职位] 任命后重刷分栏：{0}｜不在当前筛选内（位置或生死筛选把他挡在外面）",
+                    MeritDebug.Log("职位", string.Format("[职位] 任命后重刷分栏：{0} | 不在当前筛选内（位置或生死筛选把他挡在外面）",
                         MeritCombatRoleService.DescribeVeteran(record)));
                 }
             }
@@ -547,20 +603,33 @@ namespace MeritMod.UI
             try
             {
                 var record = _selectedVeteran != null ? _selectedVeteran.Record : null;
-                if (record == null) { SelectedBriefText = ""; SelectedSkillsText = ""; SelectedAssignmentText = ""; SelectedEquipmentText = ""; return; }
-                string origin = string.IsNullOrEmpty(record.OriginText) ? "未知" : record.OriginText;
-                // 可读性改造：不再把 10 来个字段塞成一段「｜」长文；每个分区在 prefab 里有独立小标题与分隔线，内部逐行展示。
-                SelectedBriefText = string.Format("战功  {0}    击杀  {1}    受伤  {2}    巨大战功  {3}\n招募于  {4}    服役  {5} 天",
+                if (record == null) { SelectedBriefText = ""; SelectedSkillsText = ""; SelectedSkillsLeftText = ""; SelectedSkillsRightText = ""; SelectedAssignmentText = ""; SelectedEquipmentText = ""; NotifyActionStates(); return; }
+                string origin = string.IsNullOrEmpty(record.OriginText) ? "未知" : record.OriginText.Trim();
+                if (origin.StartsWith("在")) origin = origin.Substring(1);
+                if (origin.EndsWith("招募")) origin = origin.Substring(0, origin.Length - 2).TrimEnd();
+                if (string.IsNullOrEmpty(origin)) origin = "未知";
+                // 可读性改造：每个分区在 prefab 里有独立小标题与分隔线；服役天数单独一行，避免「服役 13 天」在窄列折行。
+                SelectedBriefText = string.Format("战功 {0}   击杀 {1}   受伤 {2}   巨大战功 {3}\n招募于 {4}\n服役 {5} 天",
                     record.MeritScore, record.TotalKills, record.WoundCount, record.GreatMeritCount, origin, record.ServiceDays);
                 if (!record.IsRetainer)
                 {
                     SelectedSkillsText = "尚未编为亲兵，暂无战斗技能数据。";
-                    SelectedAssignmentText = "原兵种：" + origin + "\n尚未编入兵种组 / 子组；编为亲兵后可在此查看归属与战斗职位。";
-                    SelectedEquipmentText = "尚未编为亲兵，暂无装备配置。\n编为亲兵后可在军械库配置 11 个装备槽（武器1~4、防具、坐骑）。";
+                    SelectedSkillsLeftText = "尚未编为亲兵，暂无战斗技能数据。";
+                    SelectedSkillsRightText = "";
+                    string troopName = "";
+                    try { var troopObj = GetCharacterObject(record.TroopId); if (troopObj != null && troopObj.Name != null) troopName = troopObj.Name.ToString(); } catch { }
+                    if (string.IsNullOrEmpty(troopName)) troopName = string.IsNullOrEmpty(record.TroopId) ? "未知兵种" : record.TroopId;
+                    SelectedAssignmentText = "原兵种：" + troopName + "\n尚未编入兵种组 / 子组";
+                    NotifyActionStates();
+                    SelectedEquipmentText = "尚未编入亲兵，暂无装备配置。";
                     return;
                 }
                 var sb = new System.Text.StringBuilder();
-                for (int i = 0; i < MeritMod.Retainer.RetainerConstants.BattleSkillIds.Length; i++)
+                var sbLeft = new System.Text.StringBuilder();
+                var sbRight = new System.Text.StringBuilder();
+                int skillCount = MeritMod.Retainer.RetainerConstants.BattleSkillIds.Length;
+                int half = (skillCount + 1) / 2;
+                for (int i = 0; i < skillCount; i++)
                 {
                     string skillId = MeritMod.Retainer.RetainerConstants.BattleSkillIds[i];
                     int lv = 0;
@@ -568,10 +637,16 @@ namespace MeritMod.UI
                     try { lv = MeritMod.Retainer.RetainerProgression.GetLevel(record, skillId); eff = MeritMod.Retainer.RetainerProgression.GetEfficiency(lv); } catch { }
                     string nm = skillId;
                     try { var sk = Game.Current != null && Game.Current.ObjectManager != null ? Game.Current.ObjectManager.GetObject<TaleWorlds.Core.SkillObject>(skillId) : null; if (sk != null && sk.Name != null) nm = sk.Name.ToString(); } catch { }
+                    int pct = (int)System.Math.Round(eff * 100f);
                     if (i > 0) sb.Append("\n");
-                    sb.AppendFormat("· {0}   {1} 级   效率 {2}%", nm, lv, (int)System.Math.Round(eff * 100f));
+                    sb.AppendFormat("· {0}   {1} 级   效率 {2}%", nm, lv, pct);
+                    var target = i < half ? sbLeft : sbRight;
+                    if (target.Length > 0) target.Append("\n");
+                    target.AppendFormat("·{0}  {1}级  {2}%", nm, lv, pct);
                 }
                 SelectedSkillsText = sb.ToString();
+                SelectedSkillsLeftText = sbLeft.ToString();
+                SelectedSkillsRightText = sbRight.ToString();
 
                 string roleName = "";
                 try { roleName = MeritMod.Retainer.RetainerGroupService.GetRoleDisplayName(record.RetainerRole); } catch { }
@@ -603,6 +678,7 @@ namespace MeritMod.UI
                     eb.AppendFormat("{0}: {1}", MeritMod.Retainer.RetainerEquipmentService.GetDisplaySlotName(slotIdx), string.IsNullOrEmpty(itemName) ? "空" : itemName);
                 }
                 SelectedEquipmentText = eb.ToString();
+                NotifyActionStates();
             }
             catch (Exception ex)
             {
@@ -710,31 +786,22 @@ namespace MeritMod.UI
             catch (Exception ex) { MeritModSubModule.LogError("士兵功勋：编为亲兵异常", ex); }
         }
 
-        /// <summary>批量编入：把右栏当前筛选的存活普通士兵逐个编为亲兵（上限/费用由 RetainerService 判定，失败即停并报原因）</summary>
+        /// <summary>批量面板提交后刷新士兵功勋主面板（批次 P3；由 BatchPromotePanelVM 调用）</summary>
+        public void RefreshAfterBatchOperation()
+        {
+            try { RefreshLists(string.IsNullOrEmpty(_currentLocationId) ? MeritDataManager.PlayerPartyLocation : _currentLocationId); }
+            catch (Exception ex) { MeritModSubModule.LogError("士兵功勋：批量后刷新异常", ex); }
+        }
+
+        /// <summary>批量编入：打开三合一自绘多选面板（Enlist 模式；核心提交在 BatchPromotePanelVM.ExecuteConfirm）</summary>
         public void ExecuteBatchEnlist()
         {
             try
             {
-                if (Batches == null || Batches.Count == 0) { InformationManager.DisplayMessage(new InformationMessage("右栏没有可编入的士兵")); return; }
-                int ok = 0; string lastReason = null;
-                var ids = new List<string>();
-                for (int i = 0; i < Batches.Count; i++)
-                {
-                    var item = Batches[i];
-                    var rec = item != null ? item.Record : null;
-                    if (rec == null || !rec.IsAlive || rec.IsPromoted || rec.IsRetainer) continue;
-                    string reason;
-                    if (MeritMod.Retainer.RetainerService.TryEnlist(rec, out reason)) { ok++; ids.Add(rec.InstanceId); }
-                    else { lastReason = reason; break; }
-                }
-                if (ok > 0)
-                {
-                    InformationManager.DisplayMessage(new InformationMessage(string.Format("批量编入：已编为亲兵 {0} 人{1}", ok, string.IsNullOrEmpty(lastReason) ? "" : "（停因：" + lastReason + "）")));
-                    RefreshListsKeepingSelection(null);
-                }
-                else InformationManager.DisplayMessage(new InformationMessage(lastReason ?? "没有可编入的士兵"));
+                if (MeritBatchService.IsRunning) { InformationManager.DisplayMessage(new InformationMessage("上一批还在处理中，请稍候")); return; }
+                BatchPromotePanelManager.Open(BatchPromoteMode.Enlist);
             }
-            catch (Exception ex) { MeritModSubModule.LogError("士兵功勋：批量编入异常", ex); }
+            catch (Exception ex) { MeritModSubModule.LogError("士兵功勋：打开批量编入面板异常", ex); }
         }
 
         /// <summary>放回原兵种（左栏亲兵 → 右栏士兵；熟练度保留、装备退回兵种组池）</summary>
@@ -745,6 +812,9 @@ namespace MeritMod.UI
                 if (_selectedVeteran == null) { InformationManager.DisplayMessage(new InformationMessage("先选一位亲兵")); return; }
                 var record = _selectedVeteran.Record;
                 if (record == null || !record.IsRetainer) { InformationManager.DisplayMessage(new InformationMessage("只有亲兵可以放回原兵种")); return; }
+                if (!record.IsAlive) { InformationManager.DisplayMessage(new InformationMessage("已阵亡或遣散的亲兵不能放回原兵种")); return; }
+                if (record.IsPromoted) { InformationManager.DisplayMessage(new InformationMessage("已晋升亲兵不能放回原兵种")); return; }
+                if (record.LocationId != MeritDataManager.PlayerPartyLocation) { InformationManager.DisplayMessage(new InformationMessage("只有玩家主队中的在役亲兵可以放回原兵种")); return; }
                 string name = record.DisplayName ?? record.TroopId;
                 InformationManager.ShowInquiry(new InquiryData("放回原兵种",
                     string.Format("确定将 {0} 放回原兵种？亲兵熟练度保留；身上装备退回所属兵种组池。", name),
@@ -768,6 +838,38 @@ namespace MeritMod.UI
             catch (Exception ex) { MeritModSubModule.LogError("士兵功勋：放回原兵种异常", ex); }
         }
 
+        /// <summary>批量放回：打开三合一自绘多选面板（Release 模式；核心提交仍走 RetainerService.TryReleaseBatch 安全快照/装备入池回滚）</summary>
+        public void ExecuteBatchRelease()
+        {
+            try
+            {
+                if (MeritBatchService.IsRunning) { InformationManager.DisplayMessage(new InformationMessage("上一批还在处理中，请稍候")); return; }
+                BatchPromotePanelManager.Open(BatchPromoteMode.Release);
+            }
+            catch (Exception ex) { MeritModSubModule.LogError("士兵功勋：打开批量放回面板异常", ex); }
+        }
+
+        private List<VeteranRecord> GetBatchReleaseCandidates()
+        {
+            var result = new List<VeteranRecord>();
+            if (Veterans == null || MeritDataManager.Veterans == null) return result;
+            var currentRecords = new Dictionary<string, VeteranRecord>(StringComparer.Ordinal);
+            foreach (var record in MeritDataManager.Veterans)
+                if (record != null && !string.IsNullOrEmpty(record.InstanceId)) currentRecords[record.InstanceId] = record;
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var row in Veterans)
+            {
+                var visible = row != null ? row.Record : null;
+                VeteranRecord record;
+                if (visible == null || string.IsNullOrEmpty(visible.InstanceId)
+                    || !seen.Add(visible.InstanceId) || !currentRecords.TryGetValue(visible.InstanceId, out record)) continue;
+                if (!record.IsAlive || record.IsPromoted || !record.IsRetainer
+                    || record.LocationId != MeritDataManager.PlayerPartyLocation) continue;
+                result.Add(record);
+            }
+            return result;
+        }
+
         /// <summary>移组（亲兵 → 四兵种组 / 已有小组）</summary>
         public void ExecuteMoveGroup()
         {
@@ -777,20 +879,21 @@ namespace MeritMod.UI
                 var record = _selectedVeteran.Record;
                 if (record == null || !record.IsRetainer || !record.IsAlive || record.IsPromoted) { InformationManager.DisplayMessage(new InformationMessage("只有未晋升的在役亲兵可以移组")); return; }
                 var elements = new List<InquiryElement>();
+                MeritMod.Retainer.RetainerGroupService.EnsureDefaultSquads(); // 极端旧档某兵种无小组时先兜底默认组（批次 ③）
                 string[] roleIds = MeritMod.Retainer.RetainerGroupService.GetRoleIds();
                 for (int i = 0; i < roleIds.Length; i++)
                 {
                     string role = roleIds[i];
                     string roleName = MeritMod.Retainer.RetainerGroupService.GetRoleDisplayName(role);
-                    elements.Add(new InquiryElement(role + "|", roleName + "（未分组）", null));
                     List<MeritMod.Retainer.RetainerSquad> squads = MeritMod.Retainer.RetainerGroupService.GetSquads(role);
                     for (int j = 0; j < squads.Count; j++)
                     {
                         var sq = squads[j];
-                        if (sq == null) continue;
-                        elements.Add(new InquiryElement(role + "|" + sq.Id, roleName + " / " + sq.Name, null));
+                        if (sq == null || string.IsNullOrEmpty(sq.Id)) continue;
+                        elements.Add(new InquiryElement(role + "|" + sq.Id, roleName + " / " + (string.IsNullOrEmpty(sq.Name) ? "小组" : sq.Name), null));
                     }
                 }
+                if (elements.Count == 0) { InformationManager.DisplayMessage(new InformationMessage("当前没有可用的小组，无法移组")); return; }
                 string display = record.DisplayName ?? record.TroopId;
                 var data = new MultiSelectionInquiryData("移组", "为 " + display + " 选择兵种组或小组：", elements, true, 1, 1, "确定", "取消",
                     new Action<List<InquiryElement>>(chosen =>
@@ -801,15 +904,33 @@ namespace MeritMod.UI
                             string id = chosen[0].Identifier as string;
                             if (string.IsNullOrEmpty(id)) return;
                             string[] parts = id.Split('|');
-                            string role = parts[0];
+                            string role = parts.Length > 0 ? parts[0] : null;
                             string squadId = parts.Length > 1 ? parts[1] : null;
+                            // 只接受真实存在的小组 id；空/未知一律拒绝（不再提供「未分组」入口）
+                            if (string.IsNullOrEmpty(role) || string.IsNullOrEmpty(squadId))
+                            {
+                                InformationManager.DisplayMessage(new InformationMessage("请选择一个有效小组"));
+                                return;
+                            }
+                            List<MeritMod.Retainer.RetainerSquad> validSquads = MeritMod.Retainer.RetainerGroupService.GetSquads(role);
+                            MeritMod.Retainer.RetainerSquad targetSquad = null;
+                            for (int si = 0; si < validSquads.Count; si++)
+                            {
+                                var sq = validSquads[si];
+                                if (sq != null && string.Equals(sq.Id, squadId, StringComparison.Ordinal)) { targetSquad = sq; break; }
+                            }
+                            if (targetSquad == null)
+                            {
+                                InformationManager.DisplayMessage(new InformationMessage("目标小组不存在或不属于该兵种组，移组已取消"));
+                                return;
+                            }
                             string reason;
-                            if (!MeritMod.Retainer.RetainerGroupService.TryMoveMember(record, role, string.IsNullOrEmpty(squadId) ? null : squadId, out reason))
+                            if (!MeritMod.Retainer.RetainerGroupService.TryMoveMember(record, role, squadId, out reason))
                             {
                                 InformationManager.DisplayMessage(new InformationMessage(reason ?? "移组失败"));
                                 return;
                             }
-                            InformationManager.DisplayMessage(new InformationMessage("已移动：" + display + " → " + MeritMod.Retainer.RetainerGroupService.GetRoleDisplayName(role) + (string.IsNullOrEmpty(squadId) ? "（未分组）" : " / 小组")));
+                            InformationManager.DisplayMessage(new InformationMessage("已移动：" + display + " → " + MeritMod.Retainer.RetainerGroupService.GetRoleDisplayName(role) + " / " + (string.IsNullOrEmpty(targetSquad.Name) ? "小组" : targetSquad.Name)));
                             RefreshListsKeepingSelection(record);
                         }
                         catch (Exception ex2) { MeritModSubModule.LogError("士兵功勋：移组回调异常", ex2); }
@@ -832,7 +953,7 @@ namespace MeritMod.UI
                     InformationManager.DisplayMessage(new InformationMessage("上一批还在处理中，请稍候"));
                     return;
                 }
-                BatchPromotePanelManager.Open();
+                BatchPromotePanelManager.Open(BatchPromoteMode.Promote);
             }
             catch (Exception ex)
             {

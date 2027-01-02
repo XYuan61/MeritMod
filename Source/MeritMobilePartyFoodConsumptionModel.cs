@@ -34,6 +34,66 @@ namespace MeritMod.Core
     /// </summary>
     public class MeritMobilePartyFoodConsumptionModel : DefaultMobilePartyFoodConsumptionModel
     {
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_NumberOfMenOnMapToEatOneFood;
+        public override int NumberOfMenOnMapToEatOneFood
+        {
+            get
+            {
+                if (_fw_NumberOfMenOnMapToEatOneFood) return base.NumberOfMenOnMapToEatOneFood;
+                MobilePartyFoodConsumptionModel p = null;
+                try { p = BaseModel; if (p is MeritMobilePartyFoodConsumptionModel) p = null; } catch { }
+                if (p == null) return base.NumberOfMenOnMapToEatOneFood;
+                bool prev = _fw_NumberOfMenOnMapToEatOneFood;
+                _fw_NumberOfMenOnMapToEatOneFood = true;
+                try { return p.NumberOfMenOnMapToEatOneFood; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 MobilePartyFoodConsumptionModel.NumberOfMenOnMapToEatOneFood 异常（回落原生）", ex);
+                    return base.NumberOfMenOnMapToEatOneFood;
+                }
+                finally { _fw_NumberOfMenOnMapToEatOneFood = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_CalculateDailyBaseFoodConsumptionf;
+        public override ExplainedNumber CalculateDailyBaseFoodConsumptionf(MobileParty party, bool includeDescription = false)
+        {
+            if (_fw_CalculateDailyBaseFoodConsumptionf) return base.CalculateDailyBaseFoodConsumptionf(party, includeDescription);
+            MobilePartyFoodConsumptionModel p = null;
+            try { p = BaseModel; if (p is MeritMobilePartyFoodConsumptionModel) p = null; } catch { }
+            if (p == null) return base.CalculateDailyBaseFoodConsumptionf(party, includeDescription);
+            bool prev = _fw_CalculateDailyBaseFoodConsumptionf;
+            _fw_CalculateDailyBaseFoodConsumptionf = true;
+            try { return p.CalculateDailyBaseFoodConsumptionf(party, includeDescription); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 MobilePartyFoodConsumptionModel.CalculateDailyBaseFoodConsumptionf 异常（回落原生）", ex);
+                return base.CalculateDailyBaseFoodConsumptionf(party, includeDescription);
+            }
+            finally { _fw_CalculateDailyBaseFoodConsumptionf = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_CalculateDailyFoodConsumptionf;
+        public override ExplainedNumber CalculateDailyFoodConsumptionf(MobileParty party, ExplainedNumber baseConsumption)
+        {
+            if (_fw_CalculateDailyFoodConsumptionf) return base.CalculateDailyFoodConsumptionf(party, baseConsumption);
+            MobilePartyFoodConsumptionModel p = null;
+            try { p = BaseModel; if (p is MeritMobilePartyFoodConsumptionModel) p = null; } catch { }
+            if (p == null) return base.CalculateDailyFoodConsumptionf(party, baseConsumption);
+            bool prev = _fw_CalculateDailyFoodConsumptionf;
+            _fw_CalculateDailyFoodConsumptionf = true;
+            try { return p.CalculateDailyFoodConsumptionf(party, baseConsumption); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 MobilePartyFoodConsumptionModel.CalculateDailyFoodConsumptionf 异常（回落原生）", ex);
+                return base.CalculateDailyFoodConsumptionf(party, baseConsumption);
+            }
+            finally { _fw_CalculateDailyFoodConsumptionf = prev; }
+        }
+
         // ⭐ 接链：先问上家（别的粮草 mod），我们只追加"免粮"豁免。
         [ThreadStatic] private static int _chainDepth;
 

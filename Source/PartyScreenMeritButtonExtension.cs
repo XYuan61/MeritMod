@@ -1,4 +1,4 @@
-﻿using System.Xml;
+using System.Xml;
 using Bannerlord.UIExtenderEx.Attributes;
 using Bannerlord.UIExtenderEx.Prefabs2;
 

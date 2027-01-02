@@ -304,6 +304,9 @@ namespace MeritMod.Core
                     Mission.Current != null && Mission.Current.IsSallyOutBattle,
                     Mission.Current != null && Mission.Current.IsNavalBattle));
                 if (Mission.Current == null) return;
+                // Custom Battle 等非战役 Mission 没有 Campaign.Current；
+                // BattleLedger/MeritDataManager 依赖 CampaignTime.Now，跳过即可。
+                if (Campaign.Current == null) return;
                 // 不在此处用 IsFieldBattle 等战斗类型早退：本方法在 Mission.AfterStart 极早阶段执行，
                 // 此时战斗类型标志可能尚未置位（野战 land_raid 实测仍为 False）。非战斗场景本就不会触发
                 // OnAgentRemoved/OnBattleEnded，战斗过滤交给运行时事件；这里只负责尽早建战场数据与英雄缓存，

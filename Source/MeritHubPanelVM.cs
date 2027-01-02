@@ -80,7 +80,7 @@ namespace MeritMod.UI
 
                 if (string.IsNullOrEmpty(LastActionText))
                 {
-                    LastActionText = "点卡片打开对应面板；关掉子面板就会回到这里。";
+                    LastActionText = "就绪";
                 }
             }
             catch (Exception ex)
@@ -172,7 +172,7 @@ namespace MeritMod.UI
             {
                 open();
 
-                LastActionText = string.Format("已打开：{0}（关掉它就会回到军务台）", name);
+                LastActionText = string.Format("已打开：{0}", name);
                 MeritModSubModule.LogInfo(string.Format("[军务台] 点开子面板：{0}", name));
             }
             catch (Exception ex)

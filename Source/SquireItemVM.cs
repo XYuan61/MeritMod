@@ -1,4 +1,4 @@
-﻿using MeritMod.Core;
+using MeritMod.Core;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 

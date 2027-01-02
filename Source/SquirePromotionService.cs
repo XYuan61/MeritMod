@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -315,37 +315,33 @@ namespace MeritMod.Core
                     }
                     else
                     {
-                        // 【P3】亲兵在名册里是统一模板 merit_retainer，不再按原兵种 veteran.TroopId 扣人；
-                        // 防呆：模板若异常为 Hero 或缺失则跳过腾位，绝不触碰原兵种名册。
-                        consumedTroopChar = RetainerService.GetTemplate();
+                        // 【C2】按该亲兵档案实际兵种模板（四新模板；旧档按角色映射/兜底旧模板）扣人，不再按原兵种扣，也不写死旧模板。
+                        string retTid = RetainerService.GetRecordRetainerTroopId(veteran);
+                        consumedTroopChar = FindCharacterObject(retTid);
                         if (consumedTroopChar == null) consumedTroopChar = FindCharacterObject(RetainerConstants.TroopId);
                         if (consumedTroopChar == null || consumedTroopChar.IsHero)
                         {
                             MeritDebug.Log("晋升", string.Format(
-                                "警告: 找不到亲兵模板 {0}，跳过腾位（不扣原兵种 {1}）",
-                                RetainerConstants.TroopId, veteran.TroopId));
+                                "警告: 找不到亲兵模板 {0}，跳过腾位（不扣原兵种 {1}）", retTid, veteran.TroopId));
                             consumedTroopChar = null;
                         }
                         else if (mainRoster.GetTroopCount(consumedTroopChar) > 0)
                         {
-                            // 亲兵模板 −1 是晋升的内部腾位，不是普通减员：压进 RosterChangeTracker 的高层窗口，
-                            // 否则 −1 会被挂起为「任务消耗」，下次冲刷时错遣散另一名亲兵档案；
-                            // 档案身份（PromotedDay / IsRetainer=false）在 Step 12 才冻结，其间 merit_retainer 不归人数兜底管。
+                            // 亲兵模板 −1 是晋升的内部腾位，不是普通减员：压进 RosterChangeTracker 的高层窗口。
                             RosterChangeTracker.EnterHighLevel();
                             try { mainRoster.AddToCounts(consumedTroopChar, -1, false); }
                             finally { RosterChangeTracker.ExitHighLevel(); }
                             veteranConsumed = true;
-                            // 登记这笔面板内晋升腾位减员（亲兵模板），供面板关闭精确转移时冲抵基线，避免再标一次遣散
                             MeritDataManager.RecordPromotionConsume(consumedTroopChar.StringId, 1);
                             MeritDebug.Log("晋升", string.Format(
-                                "入队前先消耗1个亲兵模板腾出位置: {0}（原兵种 {1}），消耗后总人数={2}",
-                                consumedTroopChar.StringId, veteran.TroopId, mainRoster.TotalManCount));
+                                "入队前先消耗1个亲兵模板腾出位置: {0}（档案原兵种 {1}），消耗后总人数={2}",
+                                consumedTroopChar.StringId, veteran.SourceTroopId ?? veteran.TroopId, mainRoster.TotalManCount));
                         }
                         else
                         {
                             MeritDebug.Log("晋升", string.Format(
                                 "警告: 入队前主力未找到亲兵模板 {0}（数量0），仍继续入队（不扣原兵种 {1}）",
-                                RetainerConstants.TroopId, veteran.TroopId));
+                                retTid, veteran.TroopId));
                         }
                     }
 
@@ -1892,7 +1888,7 @@ namespace MeritMod.Core
                     return;
                 }
 
-                string[] slotNames = { "头", "身", "腿", "臂", "肩", "武器0", "武器1", "武器2", "武器3", "坐骑", "马铠", "旗帜" };
+                string[] slotNames = { "武器0", "武器1", "武器2", "武器3", "额外武器", "头", "身", "腿", "臂", "披风", "坐骑", "马铠" };
                 var parts = new System.Collections.Generic.List<string>();
                 for (int i = 0; i < 12; i++)
                 {

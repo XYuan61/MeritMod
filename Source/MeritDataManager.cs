@@ -341,7 +341,7 @@ namespace MeritMod.Core
         {
             if (string.IsNullOrEmpty(troopId) || count <= 0) return;
             // 亲兵模板不是普通士兵：普通建档入口不得生成 IsRetainer=false 的 merit_retainer 档案。
-            if (string.Equals(troopId, MeritMod.Retainer.RetainerConstants.TroopId, StringComparison.Ordinal))
+            if (MeritMod.Retainer.RetainerConstants.IsRetainerTroopId(troopId))
             {
                 MeritDebug.Log("AddTroops", string.Format("跳过亲兵模板普通建档 {0} x{1}（来源：{2}）", troopId, count, originText));
                 return;
@@ -4001,7 +4001,7 @@ namespace MeritMod.Core
         public static string GetEffectiveTroopId(VeteranRecord v)
         {
             if (v == null) return null;
-            if (v.IsRetainer && !v.IsPromoted) return MeritMod.Retainer.RetainerConstants.TroopId;
+            if (v.IsRetainer && !v.IsPromoted) return MeritMod.Retainer.RetainerService.GetRecordRetainerTroopId(v);
             return v.TroopId;
         }
 

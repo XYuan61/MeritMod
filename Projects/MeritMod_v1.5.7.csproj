@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -332,6 +332,16 @@
     <Compile Include="..\Source\Retainer\RetainerSkillInjectionPatch.cs" />
     <Compile Include="..\Source\Retainer\RetainerSpawnEquipmentPatch.cs" />
     <Compile Include="..\Source\Retainer\RetainerDisplayEquipmentService.cs" />
+    <Compile Include="..\Source\Retainer\RetainerCombatPower.cs" />
+    <Compile Include="..\Source\Retainer\RetainerPerfProbe.cs" />
+    <Compile Include="..\Source\Retainer\RetainerSimulationBinding.cs" />
+    <Compile Include="..\Source\Retainer\MeritMilitaryPowerModel.cs" />
+    <Compile Include="..\Source\Retainer\MeritCombatSimulationModel.cs" />
+    <Compile Include="..\Source\Retainer\RetainerSquadDisplayService.cs" />
+    <Compile Include="..\Source\Retainer\RetainerSquadVM.cs" />
+    <Compile Include="..\Source\Retainer\RetainerEncyclopediaMixin.cs" />
+    <Compile Include="..\Source\Retainer\RetainerEncyclopediaPatch.cs" />
+    <Compile Include="..\Source\Retainer\RetainerEncyclopediaPrefabExtension.cs" />
     <Compile Include="..\Source\Retainer\RetainerSaveData.cs" />
     <Compile Include="..\Source\Retainer\RetainerBackgroundService.cs" />
     <Compile Include="..\Source\Retainer\RetainerPoolService.cs" />

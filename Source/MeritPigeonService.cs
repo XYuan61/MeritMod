@@ -11,6 +11,7 @@ using TaleWorlds.CampaignSystem.Encounters;
 using TaleWorlds.CampaignSystem.GameState;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
+using TaleWorlds.CampaignSystem.Siege;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
 using TaleWorlds.MountAndBlade;
@@ -77,8 +78,203 @@ namespace MeritMod.Core
 
         private static List<PigeonDispatch> _pending = new List<PigeonDispatch>();
 
+        // C3：会话代数 / 在途弹窗锁（owner+gen 比清）/ 顺延日志节流（全内存，不新增存档键）
+        private static readonly object _inFlightSync = new object();
+        private static int _sessionGeneration;
+        private static string _inFlightTargetId;
+        private static PigeonDispatch _inFlightOwner;
+        private static int _inFlightGen;
+        private static string _lastDeferLogKey;
+        private static int _lastDeferLogDay = -1;
+        private static int _deferRepeatCount;
+
         /// <summary>在途的信鸽（只读给日志/调试用）</summary>
         public static List<PigeonDispatch> Pending { get { return _pending; } }
+
+        /// <summary>C3 纯内存闸门状态（运行时 BuildArrivalGateState 读真实原生对象；离线可用同一生产纯函数逐条件验真）。</summary>
+        internal sealed class PigeonGateState
+        {
+            public bool CampaignReady = true;
+            public bool MapState = true;
+            public bool NoMission = true;
+            public bool NoEncounter = true;
+            public bool MainPartyExists = true;
+            public bool MainNotInMapEvent = true;
+            public bool MainNotInSiege = true;
+            public bool NoPlayerSiege = true;
+            public bool MainHeroExists = true;
+            public bool MainHeroNotPrisoner = true;
+            public bool MainNotAtSea = true;
+            public bool NotInConversation = true;
+            public bool NoInquiryActive = true;
+            public bool NoInFlight = true;
+        }
+
+        /// <summary>到点弹框统一安全闸门（纯函数）：仅全部条件满足才 true；任一不满足返回中文原因。</summary>
+        internal static bool EvaluateArrivalGate(PigeonGateState s, out string reason)
+        {
+            reason = null;
+            if (s == null) { reason = "闸门状态为空"; return false; }
+            if (!s.CampaignReady) { reason = "游戏尚未就绪(Campaign为空)"; return false; }
+            if (!s.MapState) { reason = "当前不是大地图状态"; return false; }
+            if (!s.NoMission) { reason = "当前处于场景/任务中"; return false; }
+            if (!s.NoEncounter) { reason = "当前有遭遇战"; return false; }
+            if (!s.MainPartyExists) { reason = "找不到玩家部队"; return false; }
+            if (!s.MainNotInMapEvent) { reason = "玩家部队正在战斗(MapEvent)"; return false; }
+            if (!s.MainNotInSiege) { reason = "玩家部队正在围城(SiegeEvent)"; return false; }
+            if (!s.NoPlayerSiege) { reason = "玩家正在围城(PlayerSiege)"; return false; }
+            if (!s.MainHeroExists) { reason = "找不到玩家角色"; return false; }
+            if (!s.MainHeroNotPrisoner) { reason = "玩家被俘"; return false; }
+            if (!s.MainNotAtSea) { reason = "玩家在海上"; return false; }
+            if (!s.NotInConversation) { reason = "正在对话中"; return false; }
+            if (!s.NoInquiryActive) { reason = "已有其他询问/弹窗进行中"; return false; }
+            if (!s.NoInFlight) { reason = "已有信鸽弹窗在途"; return false; }
+            return true;
+        }
+
+        /// <summary>目标在途战斗/围城补检（纯函数；PartyBelongedTo==null 的目标不拦）。</summary>
+        internal static string EvaluateTargetCombatBlocker(bool hasParty, bool inMapEvent, bool inSiegeEvent)
+        {
+            if (!hasParty) return null;
+            if (inMapEvent) return "他正在战斗里，等打完再传书吧。";
+            if (inSiegeEvent) return "他正在围城，顾不上拆信。";
+            return null;
+        }
+
+        private static string GetTargetCombatBlocker(Hero hero)
+        {
+            bool hasParty = false, inMap = false, inSiege = false;
+            try
+            {
+                MobileParty p = hero != null ? hero.PartyBelongedTo : null;
+                if (p != null) { hasParty = true; inMap = p.MapEvent != null; inSiege = p.SiegeEvent != null; }
+            }
+            catch { }
+            return EvaluateTargetCombatBlocker(hasParty, inMap, inSiege);
+        }
+
+        private static bool IsInConversation()
+        {
+            try { return IsBusyTalking(); } catch { return true; }
+        }
+
+        private static PigeonGateState BuildArrivalGateState()
+        {
+            var s = new PigeonGateState();
+            try { s.CampaignReady = Campaign.Current != null; } catch { s.CampaignReady = false; }
+            try { s.MapState = GameStateManager.Current != null && GameStateManager.Current.ActiveState is MapState; } catch { s.MapState = false; }
+            try { s.NoMission = Mission.Current == null; } catch { s.NoMission = false; }
+            try { s.NoEncounter = PlayerEncounter.Current == null; } catch { s.NoEncounter = false; }
+            MobileParty main = null;
+            try { main = MobileParty.MainParty; } catch { main = null; }
+            s.MainPartyExists = main != null;
+            try { s.MainNotInMapEvent = main != null && main.MapEvent == null; } catch { s.MainNotInMapEvent = false; }
+            try { s.MainNotInSiege = main != null && main.SiegeEvent == null; } catch { s.MainNotInSiege = false; }
+            try { s.NoPlayerSiege = PlayerSiege.PlayerSiegeEvent == null; } catch { s.NoPlayerSiege = false; }
+            Hero me = null;
+            try { me = Hero.MainHero; } catch { me = null; }
+            s.MainHeroExists = me != null;
+            try { s.MainHeroNotPrisoner = me != null && !me.IsPrisoner; } catch { s.MainHeroNotPrisoner = false; }
+            try { s.MainNotAtSea = main != null && !main.IsCurrentlyAtSea; } catch { s.MainNotAtSea = false; }
+            try { s.NotInConversation = !IsInConversation(); } catch { s.NotInConversation = false; }
+            try { s.NoInquiryActive = !InformationManager.IsAnyInquiryActive(); } catch { s.NoInquiryActive = false; }
+            s.NoInFlight = _inFlightTargetId == null;
+            return s;
+        }
+
+        private static bool CheckArrivalGate(out string reason)
+        {
+            try { return EvaluateArrivalGate(BuildArrivalGateState(), out reason); }
+            catch (Exception ex) { MeritModSubModule.LogError("信鸽：安全闸门读取异常", ex); reason = "闸门读取异常"; return false; }
+        }
+
+        private static bool IsSessionValid(int gen, PigeonDispatch rec)
+        {
+            return gen == _sessionGeneration && _pending != null && rec != null && _pending.Contains(rec);
+        }
+
+        private static bool TryReserveInFlight(PigeonDispatch rec, int gen)
+        {
+            lock (_inFlightSync)
+            {
+                if (rec == null || gen != _sessionGeneration) return false;
+                if (_inFlightTargetId != null) return false;
+                _inFlightTargetId = rec.TargetHeroId; _inFlightOwner = rec; _inFlightGen = gen;
+                return true;
+            }
+        }
+
+        private static void ReleaseInFlight(PigeonDispatch rec, int gen)
+        {
+            try
+            {
+                lock (_inFlightSync)
+                {
+                    if (rec == null || gen != _sessionGeneration || _inFlightTargetId == null) return;
+                    if (ReferenceEquals(_inFlightOwner, rec) && string.Equals(_inFlightTargetId, rec.TargetHeroId, StringComparison.Ordinal) && _inFlightGen == gen)
+                    { _inFlightTargetId = null; _inFlightOwner = null; _inFlightGen = 0; }
+                }
+            }
+            catch { }
+        }
+
+        private static void ResetDeferLogState()
+        {
+            _lastDeferLogKey = null; _lastDeferLogDay = -1; _deferRepeatCount = 0;
+        }
+
+        private static void LogStaleCallback(string callback, PigeonDispatch rec, int gen)
+        {
+            try
+            {
+                MeritDebug.Log(LogTag, string.Format(
+                    "[信鸽] 旧回调已丢弃：{0}｜目标={1}（{2}）｜发送代={3}，当前代={4}（或记录已结清）",
+                    callback, rec != null ? (rec.TargetNameSnapshot ?? "(未知)") : "(空)", rec != null ? (rec.TargetHeroId ?? "(空)") : "(空)", gen, _sessionGeneration));
+            }
+            catch { }
+        }
+
+        private static void LogDeferThrottled(PigeonDispatch rec, string reason)
+        {
+            try
+            {
+                int today = -1; try { today = (int)CampaignTime.Now.ToDays; } catch { }
+                string key = (rec != null ? rec.TargetHeroId : "") + "|" + (reason ?? "");
+                if (string.Equals(key, _lastDeferLogKey, StringComparison.Ordinal))
+                {
+                    _deferRepeatCount++;
+                    if (today != _lastDeferLogDay)
+                    {
+                        _lastDeferLogDay = today;
+                        MeritDebug.Log(LogTag, string.Format("[信鸽] 顺延持续（同因不刷屏）：目标={0}（{1}）｜原因={2}｜累计重复={3}",
+                            rec != null ? rec.TargetNameSnapshot : "(未知)", rec != null ? rec.TargetHeroId : "(空)", reason, _deferRepeatCount));
+                    }
+                    return;
+                }
+                _lastDeferLogKey = key; _lastDeferLogDay = today; _deferRepeatCount = 0;
+                MeritDebug.LogPermanent(LogTag, string.Format("[信鸽] 顺延：目标={0}（{1}）⇒ {2}｜顺延到 {3}",
+                    rec != null ? (rec.TargetNameSnapshot ?? "(未知)") : "(空)", rec != null ? rec.TargetHeroId : "(空)", reason, rec != null ? rec.ArriveDay : today + 1));
+            }
+            catch { }
+        }
+
+        private static void LogGateDeferThrottled(string reason)
+        {
+            try
+            {
+                int today = -1; try { today = (int)CampaignTime.Now.ToDays; } catch { }
+                string key = "(gate)|" + (reason ?? "");
+                if (string.Equals(key, _lastDeferLogKey, StringComparison.Ordinal))
+                {
+                    _deferRepeatCount++;
+                    if (today != _lastDeferLogDay) { _lastDeferLogDay = today; MeritDebug.Log(LogTag, "[信鸽] 全局闸门持续顺延（同因不刷屏）：" + reason + "｜累计=" + _deferRepeatCount); }
+                    return;
+                }
+                _lastDeferLogKey = key; _lastDeferLogDay = today; _deferRepeatCount = 0;
+                MeritDebug.LogPermanent(LogTag, "[信鸽] 到点弹框全局闸门未满足，安静顺延（记录原样保留）：" + (reason ?? "未知原因"));
+            }
+            catch { }
+        }
 
         // ══════════════════════ 发信判定 ══════════════════════
 
@@ -260,13 +456,12 @@ namespace MeritMod.Core
                     rec.TargetNameSnapshot, hero.StringId, confirmedDistance, price, today, rec.ArriveDay, _pending.Count,
                     MeritModSettings.PigeonInstantOn ? "｜模式=立即送达" : "｜模式=延时"));
 
-                // ⭐ **立即送达模式**（MCM 开关）：付款即弹确认，不等天数。
-                //   ⚠️ 从 `_pending` 里移出去 —— 与 `DailyTick` 取件的语义一致（不能两边都处理同一封）。
-                //   ⚠️ 必须走 `MeritDeferredAction`：这里是 Inquiry 的回调栈，直接开弹窗/开对话会卡死。
+                // ⭐ 立即送达：不提前 Remove；记录只在真正开成对话 RemoveRecord 时结清。
+                //   ShowArrivalWhenClear 捕获 rec+gen；下一帧若原确认框/其他询问未退，有限帧等待，不绕过 IsAnyInquiryActive。
                 if (MeritModSettings.PigeonInstantOn)
                 {
-                    _pending.Remove(rec);
-                    MeritDeferredAction.Enqueue(() => ShowArrival(rec, hero));
+                    int sendGen = _sessionGeneration;
+                    MeritDeferredAction.Enqueue(() => ShowArrivalWhenClear(rec, sendGen, 0));
                 }
                 return true;
             }
@@ -298,92 +493,106 @@ namespace MeritMod.Core
         {
             try
             {
+                // C3 #1：最前统一安全闸门；任一不满足直接安静 return（不读/改任何记录，不退款，不设锁，不打断暂停/弹窗）
+                string gateReason;
+                if (!CheckArrivalGate(out gateReason)) { LogGateDeferThrottled(gateReason); return; }
                 if (_pending == null || _pending.Count == 0) return;
+                int gen = _sessionGeneration;
                 int today = (int)CampaignTime.Now.ToDays;
-
                 var snapshot = new List<PigeonDispatch>(_pending);
                 for (int n = 0; n < snapshot.Count; n++)
                 {
+                    if (gen != _sessionGeneration) return;
                     PigeonDispatch rec = snapshot[n];
                     if (rec == null || !_pending.Contains(rec)) continue;
                     if (today < rec.ArriveDay) continue;
-
-                    // ⚠️⚠️ **在 3D 场景里不弹**：那种状态下点"现在拆信"必被 `OpenMapConversation` 的校验拒掉，
-                    //   白白消耗一次交互。推到明天即可 —— 记录**不再预删**，推一天是安全的。
-                    if (Mission.Current != null)
-                    {
-                        rec.ArriveDay = today + 1;
-                        // ⚠️ 这行日志是**必须**的：不打就是「静默顺延」，而"日志里没有『推迟到明天』"
-                        //   会被当成"没被拦"的反证 —— 那是一个假证明（复核指出）。
-                        MeritDebug.Log(LogTag, string.Format("[信鸽] 场景未退，顺延到明天：目标={0}（{1}）",
-                            rec.TargetNameSnapshot ?? "(未知)", rec.TargetHeroId));
-                        continue;
-                    }
-
                     Hero hero = ResolveHero(rec.TargetHeroId);
+                    // C3 #2：目标在途战斗/围城优先于死亡/退款分支判定；只顺延、不删/不退
+                    string busy = GetTargetCombatBlocker(hero);
+                    if (busy != null) { Postpone(rec, busy, gen); continue; }
                     string why = null;
                     if (hero == null) why = "他不在这个世界上了";
                     else if (!hero.IsAlive) why = "他已经不在了";
                     else if (hero.IsPrisoner) why = "他成了囚犯";
                     else if (hero.IsFugitive) why = "他还在逃亡";
-                    else if (IsInPlayerParty(hero)) why = "他已经在你的队伍里了，直接说话就好";
-
                     if (why != null)
                     {
                         _pending.Remove(rec);
+                        ReleaseInFlight(rec, gen);
                         RefundAndVoid(rec, why);
-                        return;                       // 一天处理一件（连退也一件一件来）
+                        return;
                     }
-
-                    // ⚠️⚠️ **这里绝不删记录**：玩家还没拆信。删了就意味着"钱付了、信没了"
-                    //   （旧版在弹窗前 `RemoveAt` 就是这个问题）。删除只在 `OpenMapConversation` 真的开成之后。
-                    ShowArrival(rec, hero);
-                    return;                           // 一天只弹一封
+                    // 目标刚并入玩家主队：只安静顺延，绝不当作僵尸记录退款作废
+                    if (IsInPlayerParty(hero)) { Postpone(rec, "他已经在你队伍里了，先不弹信鸽，改日再看", gen); continue; }
+                    // 弹窗前锁/二次安全复核（ShowArrival 内部再过 CheckArrivalGate 并 TryReserveInFlight）
+                    ShowArrival(rec, gen);
+                    return; // 一天只弹一封
                 }
             }
-            catch (Exception ex)
-            {
-                MeritModSubModule.LogError("信鸽：每日到点异常", ex);
-            }
+            catch (Exception ex) { MeritModSubModule.LogError("信鸽：每日到点异常", ex); }
         }
 
-        /// <summary>到点弹确认（在每日 tick 里调，不在 UI 回调栈里 —— 安全）。</summary>
-        private static void ShowArrival(PigeonDispatch rec, Hero hero)
+        private static void ShowArrivalWhenClear(PigeonDispatch rec, int gen, int attempt)
         {
             try
             {
+                if (!IsSessionValid(gen, rec)) { LogStaleCallback("ShowArrivalWhenClear", rec, gen); return; }
+                bool inquiry = false; try { inquiry = InformationManager.IsAnyInquiryActive(); } catch { inquiry = true; }
+                if (inquiry || IsInConversation())
+                {
+                    if (attempt < 90) { int next = attempt + 1; MeritDeferredAction.Enqueue(() => ShowArrivalWhenClear(rec, gen, next)); return; }
+                    Postpone(rec, "确认框或其他询问长时间未退，顺延", gen);
+                    return;
+                }
+                ShowArrival(rec, gen);
+            }
+            catch (Exception ex) { ReleaseInFlight(rec, gen); MeritModSubModule.LogError("信鸽：立即送达等待异常", ex); }
+        }
+
+        private static void ShowArrival(PigeonDispatch rec, int gen)
+        {
+            try
+            {
+                if (!IsSessionValid(gen, rec)) { LogStaleCallback("ShowArrival", rec, gen); return; }
+                string gateReason;
+                if (!CheckArrivalGate(out gateReason))
+                {
+                    Postpone(rec, "到达弹窗安全闸门未满足：" + gateReason, gen);
+                    return;
+                }
+                Hero hero = ResolveHero(rec.TargetHeroId);
+                if (hero == null || !hero.IsAlive || hero.IsPrisoner || hero.IsFugitive || IsInPlayerParty(hero))
+                { Postpone(rec, "目标暂时不可达，改日再试", gen); return; }
+                string targetBusy = GetTargetCombatBlocker(hero);
+                if (targetBusy != null) { Postpone(rec, targetBusy, gen); return; }
+                if (!TryReserveInFlight(rec, gen)) { Postpone(rec, "已有信鸽弹窗在途", gen); return; }
+                if (!IsSessionValid(gen, rec)) { LogStaleCallback("ShowArrival", rec, gen); ReleaseInFlight(rec, gen); return; }
+
                 string name = DisplayName(hero);
                 int days = rec.ArriveDay - rec.DispatchDay;
-                // ⚠️ 立即送达模式下 `days == 0`，不能写「飞了 0 天」（玩家会以为出 bug）。
                 string text = days <= 0
                     ? string.Format("信鸽已经带到{0}了，回信就在这儿。要现在拆开看吗？", name)
                     : string.Format("信鸽飞了 {0} 天，把{1}的回信带回来了。要现在拆开看吗？", days, name);
-
-                // ⚠️⚠️ **暂停不能硬接管**（维护者审出）：`MBCommon.IsPaused` 是**布尔开关，不是计数**，
-                //   而 `GauntletQueryManager.CloseQuery` 在「这个弹窗自己暂停过」时会**无条件** `UnPauseGameEngine()`
-                //   ⇒ 若弹窗出现时游戏已被别的系统暂停（场景通知 `GauntletSceneNotification` / 地图事件 `GauntletMapIncidentView`），
-                //     我们关窗会把**别人的暂停**解掉 —— 世界在过场还挂着的时候继续跑。
-                //   ⇒ 已经暂停着就别再接管：传 false，弹窗照常显示，关闭时不动别人的暂停。
                 bool alreadyPaused = false;
                 try { alreadyPaused = MBCommon.IsPaused; } catch { }
 
                 InformationManager.ShowInquiry(new InquiryData(
-                    "信鸽回信",
-                    text,
-                    true, true,
-                    "现在拆信",
-                    "改日再说",
-                    () => { MeritDeferredAction.Enqueue(() => OpenConversation(hero, rec)); },
-                    () => { MeritDeferredAction.Enqueue(() => Postpone(rec)); }), !alreadyPaused);
-
+                    "信鸽回信", text, true, true, "现在拆信", "改日再说",
+                    () =>
+                    {
+                        if (!IsSessionValid(gen, rec)) { LogStaleCallback("InquiryConfirm", rec, gen); return; }
+                        MeritDeferredAction.Enqueue(() => OpenConversation(rec, gen, 0));
+                    },
+                    () =>
+                    {
+                        if (!IsSessionValid(gen, rec)) { LogStaleCallback("InquiryPostpone", rec, gen); return; }
+                        MeritDeferredAction.Enqueue(() => Postpone(rec, "玩家改日再说", gen));
+                    }), !alreadyPaused);
                 MeritDebug.LogPermanent(LogTag, string.Format(
-                    "★回信★ 目标={0}（{1}）｜实走={2}天｜路程={3}｜邮资={4}｜已经弹确认面板",
-                    name, hero.StringId, days, rec.Distance, rec.Price));
+                    "★回信★ 目标={0}（{1}）｜实走={2}天｜路程={3}｜邮资={4}｜已弹确认面板（在途锁={5}）",
+                    name, hero.StringId, days, rec.Distance, rec.Price, _inFlightTargetId ?? "(空)"));
             }
-            catch (Exception ex)
-            {
-                MeritModSubModule.LogError("信鸽：弹回信确认异常", ex);
-            }
+            catch (Exception ex) { ReleaseInFlight(rec, gen); MeritModSubModule.LogError("信鸽：弹回信确认异常", ex); }
         }
 
         // ══════════════════════ 远程传书对话 ══════════════════════
@@ -393,29 +602,54 @@ namespace MeritMod.Core
         /// 再等场景退干净，最后开**地图对话**（`CampaignMapConversation`，不加载场景、人不挪窝）。
         /// ⚠️ 为什么不在点击回调里直接开：那是 Gauntlet 的 `Command.Click` 栈，拆界面 + 切对话会卡死（见 `MeritDeferredAction`）。
         /// </summary>
-        private static void OpenConversation(Hero hero, PigeonDispatch rec)
+        private static void OpenConversation(PigeonDispatch rec, int gen, int waitAttempt = 0)
         {
             try
             {
-                // ① **先做全部前置检查**：不满足就一个字都别关（界面关了却开不成对话 = 玩家什么都看不到）
+                if (!IsSessionValid(gen, rec)) { LogStaleCallback("OpenConversation", rec, gen); return; }
+                bool inquiry = false; try { inquiry = InformationManager.IsAnyInquiryActive(); } catch { inquiry = true; }
+                if (inquiry)
+                {
+                    if (waitAttempt < 90) { int next = waitAttempt + 1; MeritDeferredAction.Enqueue(() => OpenConversation(rec, gen, next)); return; }
+                    Postpone(rec, "确认框/其他询问长时间未退出，顺延", gen);
+                    return;
+                }
+                Hero hero = ResolveHero(rec.TargetHeroId);
                 string blocker = DescribeBlocker(hero);
-                if (blocker != null) { Hint(blocker); Postpone(rec); return; }
-
-                // ② 通过之后才关界面（百科本身就是一层，不关会压在对话上面）
+                if (blocker != null)
+                {
+                    Postpone(rec, "开对话前检查未过：" + blocker, gen); // 先释放锁
+                    Hint(blocker);
+                    return;
+                }
                 try { CloseEncyclopedia(); } catch { }
                 try { MeritScreenHelper.CloseMapOverlays(); } catch { }
-
-                // ③ 等场景/大地图对话退干净再开（次数上限后照常执行，不静默丢弃）
                 MeritScreenHelper.RunWhenSceneClear("信鸽传书", () =>
                 {
-                    // ⚠️ **只有真的把对话开起来才删记录**；任何被拒 / 异常 ⇒ 推迟到明天，钱不能白花。
-                    if (OpenMapConversation(hero, rec)) RemoveRecord(rec);
-                    else Postpone(rec);
+                    try
+                    {
+                        if (!IsSessionValid(gen, rec)) { LogStaleCallback("RunWhenSceneClear", rec, gen); return; }
+                        Hero fresh; string why;
+                        if (!TryPrepareOpen(rec, gen, out fresh, out why))
+                        {
+                            MeritDebug.LogPermanent(LogTag, string.Format("[信鸽] 等待后复核未过，回退顺延：目标={0}（{1}）⇒ {2}", rec.TargetNameSnapshot ?? "(未知)", rec.TargetHeroId, why));
+                            Postpone(rec, "落地前复核未过：" + why, gen);
+                            return;
+                        }
+                        if (OpenMapConversation(fresh, rec, gen)) RemoveRecord(rec, gen);
+                        else Postpone(rec, "地图对话未能开启或超时取消，回退顺延", gen);
+                    }
+                    catch (Exception ex)
+                    {
+                        MeritModSubModule.LogError("信鸽：场景清除回调异常", ex);
+                        try { Postpone(rec, "开对话回调异常，回退顺延：" + ex.Message, gen); } catch { ReleaseInFlight(rec, gen); }
+                    }
                 });
             }
             catch (Exception ex)
             {
                 MeritModSubModule.LogError("信鸽：拆信开对话异常", ex);
+                try { Postpone(rec, "拆信开对话异常，回退顺延：" + ex.Message, gen); } catch { ReleaseInFlight(rec, gen); }
             }
         }
 
@@ -469,52 +703,47 @@ namespace MeritMod.Core
             try
             {
                 if (hero == null || !hero.IsAlive) return "……他已经不在了。";
-
-                // ⚠️ 下面两条不是「怕崩」，是**信的对象不成立**：
-                //   这两种状态下 `ResolvePartnerParty` 会兜底到 `MainParty`，对话变成「跟自己营地里的人说话」。
-                //   （`DailyTick` 到点时查过一次，但**弹窗会排队**——已有别的 inquiry 时 `GauntletQueryManager` 先排队，
-                //     排队期间状态会变，所以点「现在拆信」时必须再查一次。）
-                bool targetImprisoned = false;
-                try { targetImprisoned = hero.IsPrisoner; } catch { }
-                if (targetImprisoned) return "他成了囚犯，这时候传书不合适。";
+                string targetBusy = GetTargetCombatBlocker(hero);
+                if (targetBusy != null) return targetBusy;
+                if (hero.IsPrisoner) return "他成了囚犯，这时候传书不合适。";
+                if (hero.IsFugitive) return "他正在逃亡，找不到落脚处。";
                 if (IsInPlayerParty(hero)) return "他就在你的队伍里，直接说话就好。";
-
-                // ⚠️ 用 `IsConversationInProgress` 而不是只看 `OneToOneConversationHero`：
-                //   多方对话（`ConversationAgents.Count > 1`）时那个 getter **返回 null** ⇒ 只看它会漏判，
-                //   结果是**把进行中的对话顶掉**。
+                if (hero.CharacterObject == null) return "找不到他的角色外观数据，明天再试。";
                 if (IsBusyTalking()) return "你现在正在和人说话，等说完再拆信吧。";
-
-                // ⚠️ **场景没退干净**：`Mission` 是引擎对象、`ActiveState` 是状态机，**两者不保证同帧一致**——
-                //   完全可能「`Mission.Current != null` 而 `ActiveState` 已回到 `MapState`」（mission 卸载中）。
-                //   这时开对话会撞在半退的状态上 ⇒ **只在前置检查这里查一次**，开对话处不重复查。
-                //   ⛔ 它不是本次误伤的来源（城里菜单 `Mission` 本来就是 null），删它没有收益。
                 if (Mission.Current != null) return "你还在场景里，回到大地图再拆信吧。";
-
-                // ⚠️ **玩家自己被俘**：俘虏状态收信不合理，且没验过。
-                bool iAmPrisoner = false;
-                try { iAmPrisoner = Hero.MainHero.IsPrisoner; } catch { }
-                if (iAmPrisoner) return "你现在是囚犯，传不了书。";
-
-                // ⚠️ **海上顺延：理由是「没有既有用例」，不是「原生分了两条路」**。
-                //   ⛔ 原先这里写过「`GameMenuOverlay` 自己分 IsCurrentlyAtSea ⇒ OpenConversationMission」——
-                //      **那句是错的**（反编译里 GameMenuOverlay 没有这个分叉）。
-                //   ✅ 有据的事实只有两条：
-                //      · `CampaignMission.OpenConversationMission` 的调用点**全在 NavalDLC 的剧情任务行为里**
-                //        （DefeatThePiratesQuest / CaptureTheImperialMerchantPrusas / SpeakToTheSailorsQuest …）；
-                //      · 原版没有任何「海上走地图对话」的用例。
-                //   ⇒ 没有证据支持就顺延，成本一行、误伤概率≈0。
-                bool atSea = false;
-                try { atSea = MobileParty.MainParty != null && MobileParty.MainParty.IsCurrentlyAtSea; } catch { }
-                if (atSea) return "你在海上，回到陆地再拆信。";
-
-                if (!(GameStateManager.Current?.ActiveState is MapState)) return "现在不是大地图状态，回大地图再拆。";
+                PigeonGateState gs = BuildArrivalGateState();
+                gs.NoInFlight = true; // 自己的在途锁允许；其余环境条件（含 InquiryActive/Encounter/PlayerSiege/MainEvent）全部实测
+                string gateReason;
+                if (!EvaluateArrivalGate(gs, out gateReason)) return "现在不方便传书：" + gateReason + "。";
                 return null;
             }
-            catch (Exception ex)
+            catch (Exception ex) { MeritModSubModule.LogError("信鸽：开对话前置检查异常", ex); return "现在不方便传书，明天再试。"; }
+        }
+
+        private static bool TryPrepareOpen(PigeonDispatch rec, int gen, out Hero hero, out string reason)
+        {
+            hero = null; reason = null;
+            try
             {
-                MeritModSubModule.LogError("信鸽：开对话前置检查异常", ex);
-                return "现在不方便传书，明天再试。";
+                if (gen != _sessionGeneration) { reason = "会话代数已变"; return false; }
+                if (_pending == null || rec == null || !_pending.Contains(rec)) { reason = "记录已结清或不在队列"; return false; }
+                hero = ResolveHero(rec.TargetHeroId);
+                if (hero == null) { reason = "目标重新解析失败"; return false; }
+                if (!hero.IsAlive) { reason = "目标已不在世"; return false; }
+                if (hero.IsPrisoner) { reason = "目标成了囚犯"; return false; }
+                if (hero.IsFugitive) { reason = "目标正在逃亡"; return false; }
+                if (IsInPlayerParty(hero)) { reason = "目标已在玩家队伍"; return false; }
+                if (hero.CharacterObject == null) { reason = "目标 CharacterObject 为空"; return false; }
+                string busy = GetTargetCombatBlocker(hero);
+                if (busy != null) { reason = busy; return false; }
+                PigeonGateState gs = BuildArrivalGateState();
+                gs.NoInFlight = (_inFlightTargetId == null) || (ReferenceEquals(_inFlightOwner, rec) && _inFlightGen == gen);
+                string gateReason;
+                if (!EvaluateArrivalGate(gs, out gateReason)) { reason = gateReason; return false; }
+                if (ResolvePartnerParty(hero) == null) { reason = "找不到对方落脚处"; return false; }
+                return true;
             }
+            catch (Exception ex) { reason = "复核异常：" + ex.Message; return false; }
         }
 
         /// <summary>程序化关百科（⚠️ 先判 `IsEncyclopediaOpen`，否层没建时 `CloseEncyclopedia` 会 NRE）。</summary>
@@ -536,36 +765,36 @@ namespace MeritMod.Core
         ///   而 `OneToOneConversationAgent` **只在 `ConversationAgents.Count == 1` 时返回值，>1 就返回 null** ⇒
         ///   一旦有人在 `SetupAndStartMapConversation` 前后多塞一个 agent，立刻 NRE。现在它自己 `Clear()` + 加一个，安全。
         /// </summary>
-        private static bool OpenMapConversation(Hero hero, PigeonDispatch rec)
+        private static bool OpenMapConversation(Hero hero, PigeonDispatch rec, int gen)
         {
             try
             {
-                if (IsBusyTalking()) { Hint("你现在正在和人说话，等说完再拆信吧。"); return false; }
-                // ⛔ 不查 `Mission.Current`：3D 场景/战斗时 `ActiveState` 是 `MissionState`，下面这条已经拦住。
-                if (!(GameStateManager.Current?.ActiveState is MapState)) { Hint("现在不是大地图状态，回大地图再拆。"); return false; }
-
-                ConversationCharacterData playerData = new ConversationCharacterData(
-                    CharacterObject.PlayerCharacter, PartyBase.MainParty);
-
-                // ⚠️ 对方的 party 必须是他自己的（部队 → 所在定居点 → 兜底主队），
-                //    不能照抄"队内对话"那套写死 `PartyBase.MainParty` —— 场景与敌我判定都会错。
+                if (!IsSessionValid(gen, rec)) { LogStaleCallback("OpenMapConversation", rec, gen); return false; }
+                Hero fresh; string why;
+                if (!TryPrepareOpen(rec, gen, out fresh, out why))
+                {
+                    MeritDebug.LogPermanent(LogTag, string.Format("[信鸽] 对话回退：目标={0}（{1}）⇒ 落地前复核未过：{2}", rec.TargetNameSnapshot ?? "(未知)", rec.TargetHeroId, why));
+                    return false;
+                }
+                hero = fresh;
+                if (Campaign.Current == null || Campaign.Current.ConversationManager == null || PartyBase.MainParty == null || CharacterObject.PlayerCharacter == null)
+                {
+                    MeritDebug.LogPermanent(LogTag, "[信鸽] 对话回退：Campaign/ConversationManager/PartyBase 空守卫命中");
+                    return false;
+                }
+                ConversationCharacterData playerData = new ConversationCharacterData(CharacterObject.PlayerCharacter, PartyBase.MainParty);
                 PartyBase partnerParty = ResolvePartnerParty(hero);
-                if (partnerParty == null) { Hint("找不到他的落脚处，明天再试一次。"); return false; }
-                ConversationCharacterData partnerData = new ConversationCharacterData(
-                    hero.CharacterObject, partnerParty);
-
+                if (partnerParty == null)
+                {
+                    MeritDebug.LogPermanent(LogTag, string.Format("[信鸽] 对话回退：目标={0}（{1}）⇒ 找不到对方 party", DisplayName(hero), hero.StringId));
+                    return false;
+                }
+                ConversationCharacterData partnerData = new ConversationCharacterData(hero.CharacterObject, partnerParty);
                 CampaignMapConversation.OpenConversation(playerData, partnerData);
-                MeritDebug.LogPermanent(LogTag, string.Format(
-                    "★传书★ 已开地图对话：{0}（{1}）｜对方 party={2}",
-                    DisplayName(hero), hero.StringId, partyName(partnerParty)));
+                MeritDebug.LogPermanent(LogTag, string.Format("★传书★ 已开地图对话：{0}（{1}）｜对方 party={2}", DisplayName(hero), hero.StringId, partyName(partnerParty)));
                 return true;
             }
-            catch (Exception ex)
-            {
-                MeritModSubModule.LogError("信鸽：开地图对话异常", ex);
-                Hint("传书没能开始，明天再试一次。");
-                return false;
-            }
+            catch (Exception ex) { MeritModSubModule.LogError("信鸽：开地图对话异常", ex); return false; }
         }
 
         /// <summary>
@@ -573,30 +802,30 @@ namespace MeritMod.Core
         /// ⚠️ 这是「玩家暂时不拆 / 这次没能拆成」的唯一出口：**任何不能真的开对话的路径都走这里**，
         ///   绝不删记录 —— 删了就等于"钱付了、信没了"。
         /// </summary>
-        private static void Postpone(PigeonDispatch rec)
+        private static void Postpone(PigeonDispatch rec, string reason, int gen)
         {
+            if (!IsSessionValid(gen, rec)) { LogStaleCallback("Postpone", rec, gen); return; }
             try
             {
-                if (rec == null) return;
-                if (_pending == null || !_pending.Contains(rec)) return;   // 已被别处结清
-                rec.ArriveDay = (int)CampaignTime.Now.ToDays + 1;
-                MeritDebug.Log(LogTag, string.Format("[信鸽] 推迟到明天再拆：目标={0}（{1}）",
-                    rec.TargetNameSnapshot ?? "(未知)", rec.TargetHeroId));
+                int today = (int)CampaignTime.Now.ToDays;
+                rec.ArriveDay = today + 1;
+                LogDeferThrottled(rec, reason ?? "未说明原因");
             }
             catch (Exception ex) { MeritModSubModule.LogError("信鸽：推迟异常", ex); }
+            finally { ReleaseInFlight(rec, gen); }
         }
 
-        /// <summary>**唯一的删除出口**：真的把对话开成了才删记录。</summary>
-        private static void RemoveRecord(PigeonDispatch rec)
+        private static void RemoveRecord(PigeonDispatch rec, int gen)
         {
             try
             {
-                if (rec == null || _pending == null) return;
+                if (!IsSessionValid(gen, rec)) { LogStaleCallback("RemoveRecord", rec, gen); return; }
                 _pending.Remove(rec);
-                MeritDebug.LogPermanent(LogTag, string.Format("[信鸽] 已拆信、记录结清：目标={0}（{1}）",
-                    rec.TargetNameSnapshot ?? "(未知)", rec.TargetHeroId));
+                ResetDeferLogState();
+                MeritDebug.LogPermanent(LogTag, string.Format("[信鸽] 已拆信、记录结清：目标={0}（{1}）", rec.TargetNameSnapshot ?? "(未知)", rec.TargetHeroId));
             }
             catch (Exception ex) { MeritModSubModule.LogError("信鸽：结清记录异常", ex); }
+            finally { ReleaseInFlight(rec, gen); }
         }
 
         /// <summary>这个人是不是已经在玩家队伍里（发信判定与到点复查共用同一判据）。</summary>
@@ -715,6 +944,7 @@ namespace MeritMod.Core
         /// </summary>
         public static void LoadFromStrings(List<string> strings)
         {
+            lock (_inFlightSync) { unchecked { _sessionGeneration++; } _inFlightTargetId = null; _inFlightOwner = null; _inFlightGen = 0; ResetDeferLogState(); }
             _pending = new List<PigeonDispatch>();
             int bad = 0;
             if (strings != null)
@@ -747,6 +977,7 @@ namespace MeritMod.Core
                     Hero hero = ResolveHero(rec.TargetHeroId);
                     if (hero != null) continue;
                     _pending.RemoveAt(i);
+                    ReleaseInFlight(rec, _sessionGeneration);
                     RefundAndVoid(rec, "读档后找不到这个人");
                     voided++;
                 }
@@ -761,6 +992,7 @@ namespace MeritMod.Core
         /// <summary>开新战役时清空（照其它 Manager 的做法，必须挂到 `OnNewGame`）。</summary>
         public static void Clear()
         {
+            lock (_inFlightSync) { unchecked { _sessionGeneration++; } _inFlightTargetId = null; _inFlightOwner = null; _inFlightGen = 0; ResetDeferLogState(); }
             _pending = new List<PigeonDispatch>();
             MeritDebug.Log(LogTag, "已清空（新战役）");
         }

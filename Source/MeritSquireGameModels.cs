@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.CampaignSystem.GameComponents;
+using TaleWorlds.CampaignSystem.Naval;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Party.PartyComponents;
 using TaleWorlds.CampaignSystem.Roster;
@@ -42,6 +43,44 @@ namespace MeritMod.Core
     /// </summary>
     public class MeritVolunteerModel : DefaultVolunteerModel
     {
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_MaximumIndexGarrisonCanRecruitFromHero;
+        public override int MaximumIndexGarrisonCanRecruitFromHero(Settlement settlement, Hero sellerHero)
+        {
+            if (_fw_MaximumIndexGarrisonCanRecruitFromHero) return base.MaximumIndexGarrisonCanRecruitFromHero(settlement, sellerHero);
+            VolunteerModel p = null;
+            try { p = BaseModel; if (p is MeritVolunteerModel) p = null; } catch { }
+            if (p == null) return base.MaximumIndexGarrisonCanRecruitFromHero(settlement, sellerHero);
+            bool prev = _fw_MaximumIndexGarrisonCanRecruitFromHero;
+            _fw_MaximumIndexGarrisonCanRecruitFromHero = true;
+            try { return p.MaximumIndexGarrisonCanRecruitFromHero(settlement, sellerHero); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 VolunteerModel.MaximumIndexGarrisonCanRecruitFromHero 异常（回落原生）", ex);
+                return base.MaximumIndexGarrisonCanRecruitFromHero(settlement, sellerHero);
+            }
+            finally { _fw_MaximumIndexGarrisonCanRecruitFromHero = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_CanHaveRecruits;
+        public override bool CanHaveRecruits(Hero hero)
+        {
+            if (_fw_CanHaveRecruits) return base.CanHaveRecruits(hero);
+            VolunteerModel p = null;
+            try { p = BaseModel; if (p is MeritVolunteerModel) p = null; } catch { }
+            if (p == null) return base.CanHaveRecruits(hero);
+            bool prev = _fw_CanHaveRecruits;
+            _fw_CanHaveRecruits = true;
+            try { return p.CanHaveRecruits(hero); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 VolunteerModel.CanHaveRecruits 异常（回落原生）", ex);
+                return base.CanHaveRecruits(hero);
+            }
+            finally { _fw_CanHaveRecruits = prev; }
+        }
+
         // ═══ ⭐ 接链：引擎 `GetGameModel<T>` 取**最后注册**的模型，
         //     `AddModel<T>` 已把上一个模型注入 `BaseModel` ⇒ ⛔ 直接 `base.` 会把别人的模型静默停用。
         //     所有 override 一律走 `Fwd*`：上家存在就问上家，不存在才 `base.`；带重入守卫与异常兜底。
@@ -260,6 +299,274 @@ namespace MeritMod.Core
 
     public class MeritClanTierModel : DefaultClanTierModel
     {
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_MinClanTier;
+        public override int MinClanTier
+        {
+            get
+            {
+                if (_fw_MinClanTier) return base.MinClanTier;
+                ClanTierModel p = null;
+                try { p = BaseModel; if (p is MeritClanTierModel) p = null; } catch { }
+                if (p == null) return base.MinClanTier;
+                bool prev = _fw_MinClanTier;
+                _fw_MinClanTier = true;
+                try { return p.MinClanTier; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 ClanTierModel.MinClanTier 异常（回落原生）", ex);
+                    return base.MinClanTier;
+                }
+                finally { _fw_MinClanTier = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_MaxClanTier;
+        public override int MaxClanTier
+        {
+            get
+            {
+                if (_fw_MaxClanTier) return base.MaxClanTier;
+                ClanTierModel p = null;
+                try { p = BaseModel; if (p is MeritClanTierModel) p = null; } catch { }
+                if (p == null) return base.MaxClanTier;
+                bool prev = _fw_MaxClanTier;
+                _fw_MaxClanTier = true;
+                try { return p.MaxClanTier; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 ClanTierModel.MaxClanTier 异常（回落原生）", ex);
+                    return base.MaxClanTier;
+                }
+                finally { _fw_MaxClanTier = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_MercenaryEligibleTier;
+        public override int MercenaryEligibleTier
+        {
+            get
+            {
+                if (_fw_MercenaryEligibleTier) return base.MercenaryEligibleTier;
+                ClanTierModel p = null;
+                try { p = BaseModel; if (p is MeritClanTierModel) p = null; } catch { }
+                if (p == null) return base.MercenaryEligibleTier;
+                bool prev = _fw_MercenaryEligibleTier;
+                _fw_MercenaryEligibleTier = true;
+                try { return p.MercenaryEligibleTier; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 ClanTierModel.MercenaryEligibleTier 异常（回落原生）", ex);
+                    return base.MercenaryEligibleTier;
+                }
+                finally { _fw_MercenaryEligibleTier = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_VassalEligibleTier;
+        public override int VassalEligibleTier
+        {
+            get
+            {
+                if (_fw_VassalEligibleTier) return base.VassalEligibleTier;
+                ClanTierModel p = null;
+                try { p = BaseModel; if (p is MeritClanTierModel) p = null; } catch { }
+                if (p == null) return base.VassalEligibleTier;
+                bool prev = _fw_VassalEligibleTier;
+                _fw_VassalEligibleTier = true;
+                try { return p.VassalEligibleTier; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 ClanTierModel.VassalEligibleTier 异常（回落原生）", ex);
+                    return base.VassalEligibleTier;
+                }
+                finally { _fw_VassalEligibleTier = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_BannerEligibleTier;
+        public override int BannerEligibleTier
+        {
+            get
+            {
+                if (_fw_BannerEligibleTier) return base.BannerEligibleTier;
+                ClanTierModel p = null;
+                try { p = BaseModel; if (p is MeritClanTierModel) p = null; } catch { }
+                if (p == null) return base.BannerEligibleTier;
+                bool prev = _fw_BannerEligibleTier;
+                _fw_BannerEligibleTier = true;
+                try { return p.BannerEligibleTier; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 ClanTierModel.BannerEligibleTier 异常（回落原生）", ex);
+                    return base.BannerEligibleTier;
+                }
+                finally { _fw_BannerEligibleTier = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_RebelClanStartingTier;
+        public override int RebelClanStartingTier
+        {
+            get
+            {
+                if (_fw_RebelClanStartingTier) return base.RebelClanStartingTier;
+                ClanTierModel p = null;
+                try { p = BaseModel; if (p is MeritClanTierModel) p = null; } catch { }
+                if (p == null) return base.RebelClanStartingTier;
+                bool prev = _fw_RebelClanStartingTier;
+                _fw_RebelClanStartingTier = true;
+                try { return p.RebelClanStartingTier; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 ClanTierModel.RebelClanStartingTier 异常（回落原生）", ex);
+                    return base.RebelClanStartingTier;
+                }
+                finally { _fw_RebelClanStartingTier = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_CompanionToLordClanStartingTier;
+        public override int CompanionToLordClanStartingTier
+        {
+            get
+            {
+                if (_fw_CompanionToLordClanStartingTier) return base.CompanionToLordClanStartingTier;
+                ClanTierModel p = null;
+                try { p = BaseModel; if (p is MeritClanTierModel) p = null; } catch { }
+                if (p == null) return base.CompanionToLordClanStartingTier;
+                bool prev = _fw_CompanionToLordClanStartingTier;
+                _fw_CompanionToLordClanStartingTier = true;
+                try { return p.CompanionToLordClanStartingTier; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 ClanTierModel.CompanionToLordClanStartingTier 异常（回落原生）", ex);
+                    return base.CompanionToLordClanStartingTier;
+                }
+                finally { _fw_CompanionToLordClanStartingTier = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_CalculateInitialRenown;
+        public override int CalculateInitialRenown(Clan clan)
+        {
+            if (_fw_CalculateInitialRenown) return base.CalculateInitialRenown(clan);
+            ClanTierModel p = null;
+            try { p = BaseModel; if (p is MeritClanTierModel) p = null; } catch { }
+            if (p == null) return base.CalculateInitialRenown(clan);
+            bool prev = _fw_CalculateInitialRenown;
+            _fw_CalculateInitialRenown = true;
+            try { return p.CalculateInitialRenown(clan); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 ClanTierModel.CalculateInitialRenown 异常（回落原生）", ex);
+                return base.CalculateInitialRenown(clan);
+            }
+            finally { _fw_CalculateInitialRenown = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_CalculateInitialInfluence;
+        public override int CalculateInitialInfluence(Clan clan)
+        {
+            if (_fw_CalculateInitialInfluence) return base.CalculateInitialInfluence(clan);
+            ClanTierModel p = null;
+            try { p = BaseModel; if (p is MeritClanTierModel) p = null; } catch { }
+            if (p == null) return base.CalculateInitialInfluence(clan);
+            bool prev = _fw_CalculateInitialInfluence;
+            _fw_CalculateInitialInfluence = true;
+            try { return p.CalculateInitialInfluence(clan); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 ClanTierModel.CalculateInitialInfluence 异常（回落原生）", ex);
+                return base.CalculateInitialInfluence(clan);
+            }
+            finally { _fw_CalculateInitialInfluence = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_CalculateTier;
+        public override int CalculateTier(Clan clan)
+        {
+            if (_fw_CalculateTier) return base.CalculateTier(clan);
+            ClanTierModel p = null;
+            try { p = BaseModel; if (p is MeritClanTierModel) p = null; } catch { }
+            if (p == null) return base.CalculateTier(clan);
+            bool prev = _fw_CalculateTier;
+            _fw_CalculateTier = true;
+            try { return p.CalculateTier(clan); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 ClanTierModel.CalculateTier 异常（回落原生）", ex);
+                return base.CalculateTier(clan);
+            }
+            finally { _fw_CalculateTier = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_HasUpcomingTier;
+        public override (ExplainedNumber, bool) HasUpcomingTier(Clan clan, out TaleWorlds.Localization.TextObject extraExplanation, bool includeDescriptions = false)
+        {
+            if (_fw_HasUpcomingTier) return base.HasUpcomingTier(clan, out extraExplanation, includeDescriptions);
+            ClanTierModel p = null;
+            try { p = BaseModel; if (p is MeritClanTierModel) p = null; } catch { }
+            if (p == null) return base.HasUpcomingTier(clan, out extraExplanation, includeDescriptions);
+            bool prev = _fw_HasUpcomingTier;
+            _fw_HasUpcomingTier = true;
+            try { return p.HasUpcomingTier(clan, out extraExplanation, includeDescriptions); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 ClanTierModel.HasUpcomingTier 异常（回落原生）", ex);
+                return base.HasUpcomingTier(clan, out extraExplanation, includeDescriptions);
+            }
+            finally { _fw_HasUpcomingTier = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_GetRequiredRenownForTier;
+        public override int GetRequiredRenownForTier(int tier)
+        {
+            if (_fw_GetRequiredRenownForTier) return base.GetRequiredRenownForTier(tier);
+            ClanTierModel p = null;
+            try { p = BaseModel; if (p is MeritClanTierModel) p = null; } catch { }
+            if (p == null) return base.GetRequiredRenownForTier(tier);
+            bool prev = _fw_GetRequiredRenownForTier;
+            _fw_GetRequiredRenownForTier = true;
+            try { return p.GetRequiredRenownForTier(tier); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 ClanTierModel.GetRequiredRenownForTier 异常（回落原生）", ex);
+                return base.GetRequiredRenownForTier(tier);
+            }
+            finally { _fw_GetRequiredRenownForTier = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_GetCompanionLimit;
+        public override int GetCompanionLimit(Clan clan)
+        {
+            if (_fw_GetCompanionLimit) return base.GetCompanionLimit(clan);
+            ClanTierModel p = null;
+            try { p = BaseModel; if (p is MeritClanTierModel) p = null; } catch { }
+            if (p == null) return base.GetCompanionLimit(clan);
+            bool prev = _fw_GetCompanionLimit;
+            _fw_GetCompanionLimit = true;
+            try { return p.GetCompanionLimit(clan); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 ClanTierModel.GetCompanionLimit 异常（回落原生）", ex);
+                return base.GetCompanionLimit(clan);
+            }
+            finally { _fw_GetCompanionLimit = prev; }
+        }
+
         // ⚠️ 名称与语义不匹配（历史命名）：本模型管的是**带队名额**，不是家族等级。
         [ThreadStatic] private static int _chainDepth;
 
@@ -324,6 +631,161 @@ namespace MeritMod.Core
     /// </summary>
     public class MeritPartySizeLimitModel : DefaultPartySizeLimitModel
     {
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_MinimumNumberOfVillagersAtVillagerParty;
+        public override int MinimumNumberOfVillagersAtVillagerParty
+        {
+            get
+            {
+                if (_fw_MinimumNumberOfVillagersAtVillagerParty) return base.MinimumNumberOfVillagersAtVillagerParty;
+                PartySizeLimitModel p = null;
+                try { p = BaseModel; if (p is MeritPartySizeLimitModel) p = null; } catch { }
+                if (p == null) return base.MinimumNumberOfVillagersAtVillagerParty;
+                bool prev = _fw_MinimumNumberOfVillagersAtVillagerParty;
+                _fw_MinimumNumberOfVillagersAtVillagerParty = true;
+                try { return p.MinimumNumberOfVillagersAtVillagerParty; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 PartySizeLimitModel.MinimumNumberOfVillagersAtVillagerParty 异常（回落原生）", ex);
+                    return base.MinimumNumberOfVillagersAtVillagerParty;
+                }
+                finally { _fw_MinimumNumberOfVillagersAtVillagerParty = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_GetPartyPrisonerSizeLimit;
+        public override ExplainedNumber GetPartyPrisonerSizeLimit(PartyBase party, bool includeDescriptions = false)
+        {
+            if (_fw_GetPartyPrisonerSizeLimit) return base.GetPartyPrisonerSizeLimit(party, includeDescriptions);
+            PartySizeLimitModel p = null;
+            try { p = BaseModel; if (p is MeritPartySizeLimitModel) p = null; } catch { }
+            if (p == null) return base.GetPartyPrisonerSizeLimit(party, includeDescriptions);
+            bool prev = _fw_GetPartyPrisonerSizeLimit;
+            _fw_GetPartyPrisonerSizeLimit = true;
+            try { return p.GetPartyPrisonerSizeLimit(party, includeDescriptions); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 PartySizeLimitModel.GetPartyPrisonerSizeLimit 异常（回落原生）", ex);
+                return base.GetPartyPrisonerSizeLimit(party, includeDescriptions);
+            }
+            finally { _fw_GetPartyPrisonerSizeLimit = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_CalculateGarrisonPartySizeLimit;
+        public override ExplainedNumber CalculateGarrisonPartySizeLimit(Settlement settlement, bool includeDescriptions = false)
+        {
+            if (_fw_CalculateGarrisonPartySizeLimit) return base.CalculateGarrisonPartySizeLimit(settlement, includeDescriptions);
+            PartySizeLimitModel p = null;
+            try { p = BaseModel; if (p is MeritPartySizeLimitModel) p = null; } catch { }
+            if (p == null) return base.CalculateGarrisonPartySizeLimit(settlement, includeDescriptions);
+            bool prev = _fw_CalculateGarrisonPartySizeLimit;
+            _fw_CalculateGarrisonPartySizeLimit = true;
+            try { return p.CalculateGarrisonPartySizeLimit(settlement, includeDescriptions); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 PartySizeLimitModel.CalculateGarrisonPartySizeLimit 异常（回落原生）", ex);
+                return base.CalculateGarrisonPartySizeLimit(settlement, includeDescriptions);
+            }
+            finally { _fw_CalculateGarrisonPartySizeLimit = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_GetNextClanTierPartySizeEffectChangeForHero;
+        public override int GetNextClanTierPartySizeEffectChangeForHero(Hero hero)
+        {
+            if (_fw_GetNextClanTierPartySizeEffectChangeForHero) return base.GetNextClanTierPartySizeEffectChangeForHero(hero);
+            PartySizeLimitModel p = null;
+            try { p = BaseModel; if (p is MeritPartySizeLimitModel) p = null; } catch { }
+            if (p == null) return base.GetNextClanTierPartySizeEffectChangeForHero(hero);
+            bool prev = _fw_GetNextClanTierPartySizeEffectChangeForHero;
+            _fw_GetNextClanTierPartySizeEffectChangeForHero = true;
+            try { return p.GetNextClanTierPartySizeEffectChangeForHero(hero); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 PartySizeLimitModel.GetNextClanTierPartySizeEffectChangeForHero 异常（回落原生）", ex);
+                return base.GetNextClanTierPartySizeEffectChangeForHero(hero);
+            }
+            finally { _fw_GetNextClanTierPartySizeEffectChangeForHero = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_GetClanTierPartySizeEffectForHero;
+        public override int GetClanTierPartySizeEffectForHero(Hero hero)
+        {
+            if (_fw_GetClanTierPartySizeEffectForHero) return base.GetClanTierPartySizeEffectForHero(hero);
+            PartySizeLimitModel p = null;
+            try { p = BaseModel; if (p is MeritPartySizeLimitModel) p = null; } catch { }
+            if (p == null) return base.GetClanTierPartySizeEffectForHero(hero);
+            bool prev = _fw_GetClanTierPartySizeEffectForHero;
+            _fw_GetClanTierPartySizeEffectForHero = true;
+            try { return p.GetClanTierPartySizeEffectForHero(hero); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 PartySizeLimitModel.GetClanTierPartySizeEffectForHero 异常（回落原生）", ex);
+                return base.GetClanTierPartySizeEffectForHero(hero);
+            }
+            finally { _fw_GetClanTierPartySizeEffectForHero = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_GetIdealVillagerPartySize;
+        public override int GetIdealVillagerPartySize(Village village)
+        {
+            if (_fw_GetIdealVillagerPartySize) return base.GetIdealVillagerPartySize(village);
+            PartySizeLimitModel p = null;
+            try { p = BaseModel; if (p is MeritPartySizeLimitModel) p = null; } catch { }
+            if (p == null) return base.GetIdealVillagerPartySize(village);
+            bool prev = _fw_GetIdealVillagerPartySize;
+            _fw_GetIdealVillagerPartySize = true;
+            try { return p.GetIdealVillagerPartySize(village); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 PartySizeLimitModel.GetIdealVillagerPartySize 异常（回落原生）", ex);
+                return base.GetIdealVillagerPartySize(village);
+            }
+            finally { _fw_GetIdealVillagerPartySize = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_FindAppropriateInitialRosterForMobileParty;
+        public override TroopRoster FindAppropriateInitialRosterForMobileParty(MobileParty party, PartyTemplateObject partyTemplate)
+        {
+            if (_fw_FindAppropriateInitialRosterForMobileParty) return base.FindAppropriateInitialRosterForMobileParty(party, partyTemplate);
+            PartySizeLimitModel p = null;
+            try { p = BaseModel; if (p is MeritPartySizeLimitModel) p = null; } catch { }
+            if (p == null) return base.FindAppropriateInitialRosterForMobileParty(party, partyTemplate);
+            bool prev = _fw_FindAppropriateInitialRosterForMobileParty;
+            _fw_FindAppropriateInitialRosterForMobileParty = true;
+            try { return p.FindAppropriateInitialRosterForMobileParty(party, partyTemplate); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 PartySizeLimitModel.FindAppropriateInitialRosterForMobileParty 异常（回落原生）", ex);
+                return base.FindAppropriateInitialRosterForMobileParty(party, partyTemplate);
+            }
+            finally { _fw_FindAppropriateInitialRosterForMobileParty = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_FindAppropriateInitialShipsForMobileParty;
+        public override List<Ship> FindAppropriateInitialShipsForMobileParty(MobileParty party, PartyTemplateObject partyTemplate)
+        {
+            if (_fw_FindAppropriateInitialShipsForMobileParty) return base.FindAppropriateInitialShipsForMobileParty(party, partyTemplate);
+            PartySizeLimitModel p = null;
+            try { p = BaseModel; if (p is MeritPartySizeLimitModel) p = null; } catch { }
+            if (p == null) return base.FindAppropriateInitialShipsForMobileParty(party, partyTemplate);
+            bool prev = _fw_FindAppropriateInitialShipsForMobileParty;
+            _fw_FindAppropriateInitialShipsForMobileParty = true;
+            try { return p.FindAppropriateInitialShipsForMobileParty(party, partyTemplate); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 PartySizeLimitModel.FindAppropriateInitialShipsForMobileParty 异常（回落原生）", ex);
+                return base.FindAppropriateInitialShipsForMobileParty(party, partyTemplate);
+            }
+            finally { _fw_FindAppropriateInitialShipsForMobileParty = prev; }
+        }
+
         // ⛔ 防「上家模型反过来再读当前模型」造成的无限递归：真踩上就退化成原生值，绝不栈溢出。
         [ThreadStatic] private static bool _chainBusy;
 
@@ -509,6 +971,66 @@ namespace MeritMod.Core
     /// </summary>
     public class MeritPartyWageModel : DefaultPartyWageModel
     {
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_MaxWagePaymentLimit;
+        public override int MaxWagePaymentLimit
+        {
+            get
+            {
+                if (_fw_MaxWagePaymentLimit) return base.MaxWagePaymentLimit;
+                PartyWageModel p = null;
+                try { p = BaseModel; if (p is MeritPartyWageModel) p = null; } catch { }
+                if (p == null) return base.MaxWagePaymentLimit;
+                bool prev = _fw_MaxWagePaymentLimit;
+                _fw_MaxWagePaymentLimit = true;
+                try { return p.MaxWagePaymentLimit; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 PartyWageModel.MaxWagePaymentLimit 异常（回落原生）", ex);
+                    return base.MaxWagePaymentLimit;
+                }
+                finally { _fw_MaxWagePaymentLimit = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_GetCharacterWage;
+        public override int GetCharacterWage(CharacterObject character)
+        {
+            if (_fw_GetCharacterWage) return base.GetCharacterWage(character);
+            PartyWageModel p = null;
+            try { p = BaseModel; if (p is MeritPartyWageModel) p = null; } catch { }
+            if (p == null) return base.GetCharacterWage(character);
+            bool prev = _fw_GetCharacterWage;
+            _fw_GetCharacterWage = true;
+            try { return p.GetCharacterWage(character); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 PartyWageModel.GetCharacterWage 异常（回落原生）", ex);
+                return base.GetCharacterWage(character);
+            }
+            finally { _fw_GetCharacterWage = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_GetTroopRecruitmentCost;
+        public override ExplainedNumber GetTroopRecruitmentCost(CharacterObject troop, Hero buyerHero, bool withoutItemCost = false)
+        {
+            if (_fw_GetTroopRecruitmentCost) return base.GetTroopRecruitmentCost(troop, buyerHero, withoutItemCost);
+            PartyWageModel p = null;
+            try { p = BaseModel; if (p is MeritPartyWageModel) p = null; } catch { }
+            if (p == null) return base.GetTroopRecruitmentCost(troop, buyerHero, withoutItemCost);
+            bool prev = _fw_GetTroopRecruitmentCost;
+            _fw_GetTroopRecruitmentCost = true;
+            try { return p.GetTroopRecruitmentCost(troop, buyerHero, withoutItemCost); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 PartyWageModel.GetTroopRecruitmentCost 异常（回落原生）", ex);
+                return base.GetTroopRecruitmentCost(troop, buyerHero, withoutItemCost);
+            }
+            finally { _fw_GetTroopRecruitmentCost = prev; }
+        }
+
         // ⭐ 接链：先问上家（可能是别的军饷 mod），再在上面加我们自己那份。
         [ThreadStatic] private static int _chainDepth;
 
@@ -618,6 +1140,8 @@ namespace MeritMod.Core
                 Add(models, typeof(ClanFinanceModel), "家族财务", sb);
                 Add(models, typeof(SettlementLoyaltyModel), "忠诚度", sb);
                 Add(models, typeof(TaleWorlds.CampaignSystem.ComponentInterfaces.SettlementProsperityModel), "村庄繁荣度", sb);
+                Add(models, typeof(TaleWorlds.CampaignSystem.ComponentInterfaces.MilitaryPowerModel), "战力", sb);
+                Add(models, typeof(TaleWorlds.CampaignSystem.ComponentInterfaces.CombatSimulationModel), "坐镇模拟", sb);
 
                 MeritDebug.LogPermanent("模型链", string.Format(
                     "生效={0}｜(共N个)=本机还有别人插了同一个模型｜触发={1}", sb.ToString(), when));

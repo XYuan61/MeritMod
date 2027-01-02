@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Reflection;
 using Bannerlord.UIExtenderEx;
@@ -444,6 +444,13 @@ namespace MeritMod
                     // 制式亲兵团：亲兵通用模板（merit_retainer）返回 7 级（原版 UI 图标已认到 7 级）；其余仍走链式转发。
                     campaignStarter.AddModel<TaleWorlds.CampaignSystem.ComponentInterfaces.CharacterStatsModel>(
                         new MeritMod.Retainer.MeritCharacterStatsModel());
+                    // 制式亲兵团：坐镇强度（方案 20261228 §4.1 / §6 步 2）
+                    // MilitaryPowerModel：merit_retainer 的 GetTroopPower 乘亲兵战力系数（非模拟上下文用池平均）。
+                    // CombatSimulationModel：玩家坐镇每次命中按本次绑定档案乘 (C_att/C_def)^0.7。
+                    campaignStarter.AddModel<TaleWorlds.CampaignSystem.ComponentInterfaces.MilitaryPowerModel>(
+                        new MeritMod.Retainer.MeritMilitaryPowerModel());
+                    campaignStarter.AddModel<TaleWorlds.CampaignSystem.ComponentInterfaces.CombatSimulationModel>(
+                        new MeritMod.Retainer.MeritCombatSimulationModel());
                     // 荣军院贵族头人的军事增益（本村志愿兵产出概率）
                     campaignStarter.AddModel<TaleWorlds.CampaignSystem.ComponentInterfaces.VolunteerModel>(
                         new MeritVolunteerModel());

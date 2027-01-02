@@ -33,6 +33,271 @@ namespace MeritMod.Core
     /// </summary>
     public class MeritMobilePartyAIModel : DefaultMobilePartyAIModel
     {
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_AiCheckInterval;
+        public override float AiCheckInterval
+        {
+            get
+            {
+                if (_fw_AiCheckInterval) return base.AiCheckInterval;
+                MobilePartyAIModel p = null;
+                try { p = BaseModel; if (p is MeritMobilePartyAIModel) p = null; } catch { }
+                if (p == null) return base.AiCheckInterval;
+                bool prev = _fw_AiCheckInterval;
+                _fw_AiCheckInterval = true;
+                try { return p.AiCheckInterval; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 MobilePartyAIModel.AiCheckInterval 异常（回落原生）", ex);
+                    return base.AiCheckInterval;
+                }
+                finally { _fw_AiCheckInterval = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_FleeToNearbyPartyRadius;
+        public override float FleeToNearbyPartyRadius
+        {
+            get
+            {
+                if (_fw_FleeToNearbyPartyRadius) return base.FleeToNearbyPartyRadius;
+                MobilePartyAIModel p = null;
+                try { p = BaseModel; if (p is MeritMobilePartyAIModel) p = null; } catch { }
+                if (p == null) return base.FleeToNearbyPartyRadius;
+                bool prev = _fw_FleeToNearbyPartyRadius;
+                _fw_FleeToNearbyPartyRadius = true;
+                try { return p.FleeToNearbyPartyRadius; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 MobilePartyAIModel.FleeToNearbyPartyRadius 异常（回落原生）", ex);
+                    return base.FleeToNearbyPartyRadius;
+                }
+                finally { _fw_FleeToNearbyPartyRadius = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_FleeToNearbySettlementRadius;
+        public override float FleeToNearbySettlementRadius
+        {
+            get
+            {
+                if (_fw_FleeToNearbySettlementRadius) return base.FleeToNearbySettlementRadius;
+                MobilePartyAIModel p = null;
+                try { p = BaseModel; if (p is MeritMobilePartyAIModel) p = null; } catch { }
+                if (p == null) return base.FleeToNearbySettlementRadius;
+                bool prev = _fw_FleeToNearbySettlementRadius;
+                _fw_FleeToNearbySettlementRadius = true;
+                try { return p.FleeToNearbySettlementRadius; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 MobilePartyAIModel.FleeToNearbySettlementRadius 异常（回落原生）", ex);
+                    return base.FleeToNearbySettlementRadius;
+                }
+                finally { _fw_FleeToNearbySettlementRadius = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_HideoutPatrolDistanceAsDays;
+        public override float HideoutPatrolDistanceAsDays
+        {
+            get
+            {
+                if (_fw_HideoutPatrolDistanceAsDays) return base.HideoutPatrolDistanceAsDays;
+                MobilePartyAIModel p = null;
+                try { p = BaseModel; if (p is MeritMobilePartyAIModel) p = null; } catch { }
+                if (p == null) return base.HideoutPatrolDistanceAsDays;
+                bool prev = _fw_HideoutPatrolDistanceAsDays;
+                _fw_HideoutPatrolDistanceAsDays = true;
+                try { return p.HideoutPatrolDistanceAsDays; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 MobilePartyAIModel.HideoutPatrolDistanceAsDays 异常（回落原生）", ex);
+                    return base.HideoutPatrolDistanceAsDays;
+                }
+                finally { _fw_HideoutPatrolDistanceAsDays = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_FortificationPatrolDistanceAsDays;
+        public override float FortificationPatrolDistanceAsDays
+        {
+            get
+            {
+                if (_fw_FortificationPatrolDistanceAsDays) return base.FortificationPatrolDistanceAsDays;
+                MobilePartyAIModel p = null;
+                try { p = BaseModel; if (p is MeritMobilePartyAIModel) p = null; } catch { }
+                if (p == null) return base.FortificationPatrolDistanceAsDays;
+                bool prev = _fw_FortificationPatrolDistanceAsDays;
+                _fw_FortificationPatrolDistanceAsDays = true;
+                try { return p.FortificationPatrolDistanceAsDays; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 MobilePartyAIModel.FortificationPatrolDistanceAsDays 异常（回落原生）", ex);
+                    return base.FortificationPatrolDistanceAsDays;
+                }
+                finally { _fw_FortificationPatrolDistanceAsDays = prev; }
+            }
+        }
+#if VERSION_1_4
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_FortificationPortPatrolDistanceAsDays;
+        public override float FortificationPortPatrolDistanceAsDays
+        {
+            get
+            {
+                if (_fw_FortificationPortPatrolDistanceAsDays) return base.FortificationPortPatrolDistanceAsDays;
+                MobilePartyAIModel p = null;
+                try { p = BaseModel; if (p is MeritMobilePartyAIModel) p = null; } catch { }
+                if (p == null) return base.FortificationPortPatrolDistanceAsDays;
+                bool prev = _fw_FortificationPortPatrolDistanceAsDays;
+                _fw_FortificationPortPatrolDistanceAsDays = true;
+                try { return p.FortificationPortPatrolDistanceAsDays; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 MobilePartyAIModel.FortificationPortPatrolDistanceAsDays 异常（回落原生）", ex);
+                    return base.FortificationPortPatrolDistanceAsDays;
+                }
+                finally { _fw_FortificationPortPatrolDistanceAsDays = prev; }
+            }
+        }
+#endif
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_VillagePatrolDistanceAsDays;
+        public override float VillagePatrolDistanceAsDays
+        {
+            get
+            {
+                if (_fw_VillagePatrolDistanceAsDays) return base.VillagePatrolDistanceAsDays;
+                MobilePartyAIModel p = null;
+                try { p = BaseModel; if (p is MeritMobilePartyAIModel) p = null; } catch { }
+                if (p == null) return base.VillagePatrolDistanceAsDays;
+                bool prev = _fw_VillagePatrolDistanceAsDays;
+                _fw_VillagePatrolDistanceAsDays = true;
+                try { return p.VillagePatrolDistanceAsDays; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 MobilePartyAIModel.VillagePatrolDistanceAsDays 异常（回落原生）", ex);
+                    return base.VillagePatrolDistanceAsDays;
+                }
+                finally { _fw_VillagePatrolDistanceAsDays = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_SettlementDefendingNearbyPartyCheckRadius;
+        public override float SettlementDefendingNearbyPartyCheckRadius
+        {
+            get
+            {
+                if (_fw_SettlementDefendingNearbyPartyCheckRadius) return base.SettlementDefendingNearbyPartyCheckRadius;
+                MobilePartyAIModel p = null;
+                try { p = BaseModel; if (p is MeritMobilePartyAIModel) p = null; } catch { }
+                if (p == null) return base.SettlementDefendingNearbyPartyCheckRadius;
+                bool prev = _fw_SettlementDefendingNearbyPartyCheckRadius;
+                _fw_SettlementDefendingNearbyPartyCheckRadius = true;
+                try { return p.SettlementDefendingNearbyPartyCheckRadius; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 MobilePartyAIModel.SettlementDefendingNearbyPartyCheckRadius 异常（回落原生）", ex);
+                    return base.SettlementDefendingNearbyPartyCheckRadius;
+                }
+                finally { _fw_SettlementDefendingNearbyPartyCheckRadius = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_SettlementDefendingWaitingPositionRadius;
+        public override float SettlementDefendingWaitingPositionRadius
+        {
+            get
+            {
+                if (_fw_SettlementDefendingWaitingPositionRadius) return base.SettlementDefendingWaitingPositionRadius;
+                MobilePartyAIModel p = null;
+                try { p = BaseModel; if (p is MeritMobilePartyAIModel) p = null; } catch { }
+                if (p == null) return base.SettlementDefendingWaitingPositionRadius;
+                bool prev = _fw_SettlementDefendingWaitingPositionRadius;
+                _fw_SettlementDefendingWaitingPositionRadius = true;
+                try { return p.SettlementDefendingWaitingPositionRadius; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 MobilePartyAIModel.SettlementDefendingWaitingPositionRadius 异常（回落原生）", ex);
+                    return base.SettlementDefendingWaitingPositionRadius;
+                }
+                finally { _fw_SettlementDefendingWaitingPositionRadius = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_NeededFoodsInDaysThresholdForSiege;
+        public override float NeededFoodsInDaysThresholdForSiege
+        {
+            get
+            {
+                if (_fw_NeededFoodsInDaysThresholdForSiege) return base.NeededFoodsInDaysThresholdForSiege;
+                MobilePartyAIModel p = null;
+                try { p = BaseModel; if (p is MeritMobilePartyAIModel) p = null; } catch { }
+                if (p == null) return base.NeededFoodsInDaysThresholdForSiege;
+                bool prev = _fw_NeededFoodsInDaysThresholdForSiege;
+                _fw_NeededFoodsInDaysThresholdForSiege = true;
+                try { return p.NeededFoodsInDaysThresholdForSiege; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 MobilePartyAIModel.NeededFoodsInDaysThresholdForSiege 异常（回落原生）", ex);
+                    return base.NeededFoodsInDaysThresholdForSiege;
+                }
+                finally { _fw_NeededFoodsInDaysThresholdForSiege = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_NeededFoodsInDaysThresholdForRaid;
+        public override float NeededFoodsInDaysThresholdForRaid
+        {
+            get
+            {
+                if (_fw_NeededFoodsInDaysThresholdForRaid) return base.NeededFoodsInDaysThresholdForRaid;
+                MobilePartyAIModel p = null;
+                try { p = BaseModel; if (p is MeritMobilePartyAIModel) p = null; } catch { }
+                if (p == null) return base.NeededFoodsInDaysThresholdForRaid;
+                bool prev = _fw_NeededFoodsInDaysThresholdForRaid;
+                _fw_NeededFoodsInDaysThresholdForRaid = true;
+                try { return p.NeededFoodsInDaysThresholdForRaid; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 MobilePartyAIModel.NeededFoodsInDaysThresholdForRaid 异常（回落原生）", ex);
+                    return base.NeededFoodsInDaysThresholdForRaid;
+                }
+                finally { _fw_NeededFoodsInDaysThresholdForRaid = prev; }
+            }
+        }
+#if VERSION_1_4
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_GetSettlementNearbyThreatAndAllyCheckRadius;
+        public override float GetSettlementNearbyThreatAndAllyCheckRadius(Settlement settlement, bool isPort)
+        {
+            if (_fw_GetSettlementNearbyThreatAndAllyCheckRadius) return base.GetSettlementNearbyThreatAndAllyCheckRadius(settlement, isPort);
+            MobilePartyAIModel p = null;
+            try { p = BaseModel; if (p is MeritMobilePartyAIModel) p = null; } catch { }
+            if (p == null) return base.GetSettlementNearbyThreatAndAllyCheckRadius(settlement, isPort);
+            bool prev = _fw_GetSettlementNearbyThreatAndAllyCheckRadius;
+            _fw_GetSettlementNearbyThreatAndAllyCheckRadius = true;
+            try { return p.GetSettlementNearbyThreatAndAllyCheckRadius(settlement, isPort); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 MobilePartyAIModel.GetSettlementNearbyThreatAndAllyCheckRadius 异常（回落原生）", ex);
+                return base.GetSettlementNearbyThreatAndAllyCheckRadius(settlement, isPort);
+            }
+            finally { _fw_GetSettlementNearbyThreatAndAllyCheckRadius = prev; }
+        }
+#endif
+
         // ══════════════════ ⭐ 接链 ══════════════════
         // `CampaignGameStarter.AddModel<T>` 会把**上一个注册的模型**注入 `BaseModel`，
         // 而引擎 `GameModelsManager.GetGameModel<T>` 取的是**最后注册**的那个 ⇒

@@ -1,6 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
+using MeritMod.Retainer;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.MapEvents;
 using TaleWorlds.CampaignSystem.Party;
@@ -23,6 +24,8 @@ namespace MeritMod.Core
             = new Dictionary<BattleSimulation, IBattleObserver>();
         private static readonly Dictionary<BattleSimulation, MeritBattleObserver> _meritObservers
             = new Dictionary<BattleSimulation, MeritBattleObserver>();
+        // 当前活跃的玩家坐镇（同一时间只有一场；用来冻结预览与清理模拟绑定）
+        private static MapEvent _activeSimMapEvent;
 
         static void Prefix(BattleSimulation __instance)
         {
@@ -40,6 +43,25 @@ namespace MeritMod.Core
                         MeritDataManager.CapturePreBattleWounded("坐镇模拟");
                 }
                 catch (Exception cex) { MeritModSubModule.LogError("坐镇战前快照异常", cex); }
+
+                // 亲兵坐镇强度/成长：进入一场新的玩家坐镇时做一次性准备（预览冻结、缓存失效、清上一场绑定）。
+                // SimulateBattle 每轮都进 Prefix/Postfix，以上全部幂等。
+                try
+                {
+                    MapEvent simMapEvent = __instance.MapEvent;
+                    if (simMapEvent != null)
+                    {
+                        if (!ReferenceEquals(simMapEvent, _activeSimMapEvent))
+                        {
+                            _activeSimMapEvent = simMapEvent;
+                            RetainerSimulationBinding.Clear();
+                            RetainerCombatPower.InvalidatePoolCache();
+                            RetainerGrowthPatches.InvalidateActiveCache();
+                        }
+                        RetainerDisplayEquipmentService.Suspend();
+                    }
+                }
+                catch (Exception rsex) { MeritModSubModule.LogError("坐镇模拟亲兵准备异常", rsex); }
 
                 // ⭐⭐  幂等（方案 A）：当前挂着的**已经是自己**时直接复用，不再新包一层。
                 //   为什么必须幂等：`BattleSimulation.Tick` 的 `SimulationState.Skip` 分支是
@@ -153,6 +175,21 @@ namespace MeritMod.Core
                         MeritDebug.Log("坐镇模拟", "Postfix: CurrentBattle为null，无法写入侍从击杀");
                     }
                 }
+
+                // 亲兵坐镇收尾：整场结束（已有胜者/已终结）时恢复预览、清模拟绑定与缓存；每轮 Postfix 幂等。
+                try
+                {
+                    MapEvent simEndEvent = __instance.MapEvent;
+                    if (simEndEvent == null || simEndEvent.HasWinner || simEndEvent.IsFinalized || __instance.IsSimulationFinished)
+                    {
+                        RetainerDisplayEquipmentService.Resume();
+                        RetainerSimulationBinding.Clear();
+                        RetainerGrowthPatches.InvalidateActiveCache();
+                        RetainerCombatPower.InvalidatePoolCache();
+                        _activeSimMapEvent = null;
+                    }
+                }
+                catch (Exception rex) { MeritModSubModule.LogError("坐镇模拟亲兵收尾异常", rex); }
             }
             catch (System.Exception ex)
             {

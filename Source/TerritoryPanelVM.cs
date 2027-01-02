@@ -100,7 +100,7 @@ namespace MeritMod.UI
                 if (IsGarrisonTroopsMenu) return "驻军兵员";
                 if (IsEscortTroopsMenu) return "护民队兵员";
                 if (IsEscortMenu) return "护民队管理";
-                return _selectedHall != null ? "荣军院操作" : (_selectedEstate != null ? "骑士领操作" : "操作");
+                return _selectedHall != null ? "荣军院操作" : (_selectedEstate != null ? "骑士领操作" : "尚未选择领地");
             }
         }
 
@@ -232,16 +232,32 @@ namespace MeritMod.UI
                 }
                 catch (Exception ex) { MeritModSubModule.LogError("[领地管理] 读取骑士领列表异常", ex); }
 
-                CountText = string.Format("荣军院 {0} 座 | 骑士领 {1} 座 （点左侧一行查看详情与操作）", hallCount, estateCount);
+                CountText = Estates.Count > 0
+                    ? string.Format("荣军院 {0} 座 | 骑士领 {1} 座", hallCount, estateCount)
+                    : string.Format("荣军院 {0} 座 | 骑士领 {1} 座 （当前没有可管理的领地）", hallCount, estateCount);
 
-                // 恢复选中（刷新后不跳走）
+                // 恢复选中（刷新后不跳走）；首次打开或旧选中已不在列表时默认选中首项，避免右侧空屏
+                bool restored = false;
                 if (!string.IsNullOrEmpty(keepKey))
                 {
                     for (int i = 0; i < Estates.Count; i++)
-                        if (Estates[i].Key == keepKey) { Estates[i].IsSelected = true; break; }
+                        if (Estates[i].Key == keepKey) { Estates[i].IsSelected = true; restored = true; break; }
                 }
 
-                RebuildDetail();
+                if (Estates.Count == 0)
+                {
+                    _selectedHall = null;
+                    _selectedEstate = null;
+                    RebuildDetail();
+                }
+                else if (!restored)
+                {
+                    Estates[0].ExecuteSelect();
+                }
+                else
+                {
+                    RebuildDetail();
+                }
             }
             catch (Exception ex)
             {
@@ -256,7 +272,13 @@ namespace MeritMod.UI
             {
                 if (_selectedHall != null) { DetailText = BuildHallDetail(_selectedHall); HasSelection = true; }
                 else if (_selectedEstate != null) { DetailText = BuildEstateDetail(_selectedEstate); HasSelection = true; }
-                else { DetailText = "从左侧选一座荣军院或骑士领。"; HasSelection = false; }
+                else
+                {
+                    DetailText = (Estates != null && Estates.Count > 0)
+                        ? "请从左侧选择一座荣军院或骑士领，查看详情与操作。"
+                        : "当前没有可管理的荣军院或骑士领。\n\n请先在领地建立荣军院或骑士领，再回到这里查看详情与操作。";
+                    HasSelection = false;
+                }
 
                 OnPropertyChanged(nameof(IsHallSelected));
                 OnPropertyChanged(nameof(IsEstateSelected));
@@ -379,9 +401,9 @@ namespace MeritMod.UI
             catch { }
             sb.AppendLine("附庸家族等级：" + SafeStr(() => VassalFamilyRankService.GetRankName(rank)));
 
-            sb.AppendLine("等级：" + est.Level + " 驻军上限：" + est.GarrisonLimit);
-            sb.AppendLine("驻军：" + SafeInt(() => VassalEstateGarrisonService.CountGarrison(v))
-                + "/" + (est.GarrisonLimit > 0 ? est.GarrisonLimit : SafeInt(() => KnightEstateRecord.GetGarrisonLimitForLevel(est.Level))));
+            int effectiveLimit = est.GarrisonLimit > 0 ? est.GarrisonLimit : SafeInt(() => KnightEstateRecord.GetGarrisonLimitForLevel(est.Level));
+            sb.AppendLine("等级：" + est.Level + " 驻军上限：" + effectiveLimit);
+            sb.AppendLine("驻军：" + SafeInt(() => VassalEstateGarrisonService.CountGarrison(v)) + "/" + effectiveLimit);
 
             sb.AppendLine("（骑士领没有库房；粮草各支驻军都不消耗，口径统一）");
             sb.AppendLine("建造日：第 " + est.BuiltDay + " 天");
@@ -998,6 +1020,7 @@ namespace MeritMod.UI
         [DataSourceProperty] public string SubText { get => _subText; set { _subText = value; OnPropertyChanged(); } }
         [DataSourceProperty] public string StatText { get => _statText; set { _statText = value; OnPropertyChanged(); } }
         [DataSourceProperty] public bool IsSelected { get => _selected; set { _selected = value; OnPropertyChanged(); } }
+        [DataSourceProperty] public bool IsEstate => !IsHall;
 
         public TerritoryItemVM(Action<string> select, bool isHall, string key)
         {

@@ -212,7 +212,7 @@ namespace MeritMod.Core
 
                 string troopId = agent.Character.StringId;
                 if (string.IsNullOrEmpty(troopId)) return false;
-                if (troopId == MeritMod.Retainer.RetainerConstants.TroopId) return false; // 亲兵只走 SpawnAgent 预留路径（装备与档案在生成前已配对）
+                if (MeritMod.Retainer.RetainerConstants.IsRetainerTroopId(troopId)) return false; // C2：四+旧亲兵模板只走 SpawnAgent 预留路径
 
                 VeteranRecord rec = PopFreeFor(troopId);
                 if (rec == null) return false;
@@ -235,11 +235,12 @@ namespace MeritMod.Core
             record = null;
             try
             {
-                if (buildData == null || buildData.AgentCharacter == null || buildData.AgentCharacter.StringId != MeritMod.Retainer.RetainerConstants.TroopId) return false;
+                string troopId = buildData == null || buildData.AgentCharacter == null ? null : buildData.AgentCharacter.StringId;
+                if (string.IsNullOrEmpty(troopId) || !MeritMod.Retainer.RetainerConstants.IsRetainerTroopId(troopId)) return false;
                 if (_spawnReservations.TryGetValue(buildData, out record)) return record != null;
                 if (Mission.Current == null) return false;
                 EnsureBuilt();
-                record = PopFreeFor(MeritMod.Retainer.RetainerConstants.TroopId);
+                record = PopFreeFor(troopId);
                 if (record == null) return false;
                 if (_used.Contains(record)) return false;
                 _used.Add(record);   // 先占位：同一批生成中不会被别的 Agent 再弹到
@@ -362,7 +363,7 @@ namespace MeritMod.Core
 
                     string troopId = a.Character.StringId;
                     if (string.IsNullOrEmpty(troopId)) continue;
-                    if (troopId == MeritMod.Retainer.RetainerConstants.TroopId) continue; // 亲兵在 SpawnAgent 预留/绑定，不在扫描池里抢配
+                    if (MeritMod.Retainer.RetainerConstants.IsRetainerTroopId(troopId)) continue; // C2：四+旧亲兵模板不在扫描池里抢配
                     fieldSoldiers++;
 
                     if (before + newly >= SanityMaxBound)
@@ -474,7 +475,7 @@ namespace MeritMod.Core
                 if (r == null) continue;
                 if (_used.Contains(r)) continue;
                 if (!r.IsAlive || r.IsPromoted) continue;         // 战中可能刚好被标死/晋升 ⇒ 跳过
-                if (troopId == MeritMod.Retainer.RetainerConstants.TroopId ? !r.IsRetainer : r.IsRetainer) continue;
+                if (MeritMod.Retainer.RetainerConstants.IsRetainerTroopId(troopId) ? (!r.IsRetainer || !string.Equals(MeritMod.Retainer.RetainerService.GetRecordRetainerTroopId(r), troopId, StringComparison.Ordinal)) : r.IsRetainer) continue;
                 return r;
             }
             return null;
@@ -495,9 +496,10 @@ namespace MeritMod.Core
                 VeteranRecord v = all[i];
                 if (v == null) continue;
                 if (!v.IsAlive || v.IsPromoted) continue;
-                if (troopId == MeritMod.Retainer.RetainerConstants.TroopId)
+                if (MeritMod.Retainer.RetainerConstants.IsRetainerTroopId(troopId))
                 {
                     if (!v.IsRetainer) continue;
+                    if (!string.Equals(MeritMod.Retainer.RetainerService.GetRecordRetainerTroopId(v), troopId, StringComparison.Ordinal)) continue;
                 }
                 else
                 {

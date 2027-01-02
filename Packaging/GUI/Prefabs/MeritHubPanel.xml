@@ -1,0 +1,180 @@
+<Prefab>
+  <Constants>
+    <Constant Name="Panel.Width" Value="1920" />
+    <Constant Name="Panel.Height" Value="1080" />
+    <Constant Name="Card.Width" Value="560" />
+    <Constant Name="Card.Height" Value="246" />
+    <Constant Name="CloseButton.Size" Value="48" />
+  </Constants>
+  <Window>
+    <Widget Id="MhRoot" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent">
+      <Children>
+
+        <!-- 全屏底（2026-12-27：去掉原来的 780×700 居中弹窗与压暗遮罩，军务台直接铺满整个屏幕） -->
+        <Widget Id="MeritHubFullscreen" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent">
+          <Children>
+            <!-- ① 原生画布：自绘底图没读到时的兜底。两层是叠加关系，图不显示也不影响可读性 -->
+            <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="StdAssets\Popup\canvas" />
+            <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="StdAssets\Popup\canvas_gradient" />
+            <TextureWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" TextureProviderName="MeritPanelArtFullscreenProvider" />
+
+            <!-- ② 自绘面板底图（2026-11-02 重铸）。TextureProviderName = 引擎登记表里的类名，
+                 由 MeritHubArtProvider 读 GUI\Sprites\MeritHub\hub_panel.png；没读到就什么都不画 -->
+
+            <!-- ③ 内描金线：上亮下暗、左右两条竖线，做出"一块嵌在框里的板"的层次 -->
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="2" VerticalAlignment="Top" MarginTop="8" MarginLeft="8" MarginRight="8" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.55" />
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="2" VerticalAlignment="Bottom" MarginBottom="8" MarginLeft="8" MarginRight="8" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="2" HorizontalAlignment="Left" MarginLeft="8" MarginTop="10" MarginBottom="10" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="2" HorizontalAlignment="Right" MarginRight="8" MarginTop="10" MarginBottom="10" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.30" />
+
+            <!-- ④ 标题区 -->
+            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="56" MarginTop="12" HorizontalAlignment="Center" Brush.FontSize="40" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="军 务 台" />
+            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="26" MarginTop="72" HorizontalAlignment="Center" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="@HeaderText" Brush.FontColor="#FFD27FFF" />
+            <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="26" MarginTop="104" MarginLeft="-10" MarginRight="-10" Sprite="StdAssets\Popup\divider" />
+
+            <!-- ⑤ 关闭：贴图自带金色 X，所以不再放 X 文字控件；Brush 留原生作兜底 -->
+            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!CloseButton.Size" SuggestedHeight="!CloseButton.Size" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="12" MarginRight="12" Command.Click="ExecuteClose" Brush="Popup.CloseButton" UpdateChildrenStates="true">
+              <Children>
+                <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="MeritHub.CardHover" />
+              </Children>
+            </ButtonWidget>
+
+            <!-- 军务台重排（批次 批次A）：4 大游玩场景泳道，只放现有 7 张卡；每张卡恰好一次；v1.3/v1.4 共用同一套纯 Widget + 水平 ListPanel 布局 -->
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" VerticalAlignment="Top" MarginTop="136" MarginBottom="24" MarginLeft="96" MarginRight="96">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="26" VerticalAlignment="Top" Brush.FontSize="17" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="按游玩场景分组 · 选一张卡片进入对应面板" Brush.FontColor="#AAAAAAFF" />
+
+                <!-- 泳道 1：场景一 · 战前整备 = 军械库 + 士兵功勋 -->
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="196" VerticalAlignment="Top" PositionYOffset="32">
+                  <Children>
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1B1410FF" AlphaFactor="0.72" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Left" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.55" />
+                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="240" SuggestedHeight="34" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="22" MarginTop="34" Brush.FontSize="24" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="场景一 · 战前整备" Brush.FontColor="#FFD27FFF" />
+                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="240" SuggestedHeight="24" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="22" MarginTop="72" Brush.FontSize="15" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="战前编队配装 · 高频" Brush.FontColor="#E8D9B0FF" />
+                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="236" SuggestedHeight="62" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="22" MarginTop="102" Brush.FontSize="14" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="搬运/配装装备；编入亲兵、晋升、赐名与批量操作" Brush.FontColor="#AAAAAAFF" />
+                    <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="178" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="272" MarginTop="9" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                      <Children>
+                        <ButtonWidget Id="MhArmoryButton" DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="178" Command.Click="ExecuteOpenArmory" MarginRight="14" Brush="MeritHub.Card" UpdateChildrenStates="true">
+                          <Children>
+                            <TextureWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" TextureProviderName="MeritHubArtCardArmoryProvider" />
+                            <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="MeritHub.CardHover" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="36" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="18" Brush.FontSize="27" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="军械库" Brush.FontColor="#FFD27FFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="24" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="56" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="搬运装备 · 12 槽配装" Brush.FontColor="#CCCCCCFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="38" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="86" Brush.FontSize="14" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="子组装备池 · 搜索筛选 · 方案" Brush.FontColor="#999999FF" />
+                          </Children>
+                        </ButtonWidget>
+                        <ButtonWidget Id="MhMeritPanelButton" DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="178" Command.Click="ExecuteOpenMeritPanel" Brush="MeritHub.Card" UpdateChildrenStates="true">
+                          <Children>
+                            <TextureWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" TextureProviderName="MeritHubArtCardMeritProvider" />
+                            <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="MeritHub.CardHover" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="36" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="18" Brush.FontSize="27" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="士兵功勋" Brush.FontColor="#FFD27FFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="24" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="56" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="全员军功档案" Brush.FontColor="#CCCCCCFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="38" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="86" Brush.FontSize="14" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="编入 · 放回 · 移组 · 晋升 · 赐名" Brush.FontColor="#999999FF" />
+                          </Children>
+                        </ButtonWidget>
+                      </Children>
+                    </ListPanel>
+                  </Children>
+                </Widget>
+
+                <!-- 泳道 2：场景二 · 侍从调度 = 侍从调度（不新增第8张百科预览） -->
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="196" VerticalAlignment="Top" PositionYOffset="238">
+                  <Children>
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1B1410FF" AlphaFactor="0.72" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Left" Sprite="BlankWhiteSquare_9" Color="#90EE90FF" AlphaFactor="0.55" />
+                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="240" SuggestedHeight="34" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="22" MarginTop="34" Brush.FontSize="24" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="场景二 · 侍从调度" Brush.FontColor="#FFD27FFF" />
+                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="240" SuggestedHeight="24" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="22" MarginTop="72" Brush.FontSize="15" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="侍从调度 · 高频" Brush.FontColor="#E8D9B0FF" />
+                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="236" SuggestedHeight="62" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="22" MarginTop="102" Brush.FontSize="14" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="组建独立部队、下行动指令、管侍从与战团编制" Brush.FontColor="#AAAAAAFF" />
+                    <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="178" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="272" MarginTop="9" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                      <Children>
+                        <ButtonWidget Id="MhSquireCommandButton" DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="178" Command.Click="ExecuteOpenSquireCommand" Brush="MeritHub.Card" UpdateChildrenStates="true">
+                          <Children>
+                            <TextureWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" TextureProviderName="MeritHubArtCardCommandProvider" />
+                            <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="MeritHub.CardHover" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="36" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="18" Brush.FontSize="27" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="侍从调度" Brush.FontColor="#FFD27FFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="24" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="56" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="指挥独立部队 · 战团" Brush.FontColor="#CCCCCCFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="38" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="86" Brush.FontSize="14" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="组建 · 召回 · 行动指令 · 整编" Brush.FontColor="#999999FF" />
+                          </Children>
+                        </ButtonWidget>
+                      </Children>
+                    </ListPanel>
+                  </Children>
+                </Widget>
+
+                <!-- 泳道 3：场景三 · 战后功勋 = 英雄功勋 + 侍从档案 + 战斗职位 -->
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="196" VerticalAlignment="Top" PositionYOffset="444">
+                  <Children>
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1B1410FF" AlphaFactor="0.72" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Left" Sprite="BlankWhiteSquare_9" Color="#D8B878FF" AlphaFactor="0.55" />
+                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="240" SuggestedHeight="34" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="22" MarginTop="34" Brush.FontSize="24" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="场景三 · 战后功勋" Brush.FontColor="#FFD27FFF" />
+                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="240" SuggestedHeight="24" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="22" MarginTop="72" Brush.FontSize="15" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="战后荣誉与档案" Brush.FontColor="#E8D9B0FF" />
+                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="236" SuggestedHeight="62" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="22" MarginTop="102" Brush.FontSize="14" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="英雄功勋、侍从档案与战斗职位：查看荣誉与光环战绩" Brush.FontColor="#AAAAAAFF" />
+                    <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="178" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="272" MarginTop="9" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                      <Children>
+                        <ButtonWidget Id="MhHeroMeritButton" DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="178" Command.Click="ExecuteOpenHeroMerit" MarginRight="14" Brush="MeritHub.Card" UpdateChildrenStates="true">
+                          <Children>
+                            <TextureWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" TextureProviderName="MeritHubArtCardHeroProvider" />
+                            <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="MeritHub.CardHover" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="36" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="18" Brush.FontSize="27" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="英雄功勋" Brush.FontColor="#FFD27FFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="24" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="56" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="玩家 / 家族成员 / 同伴" Brush.FontColor="#CCCCCCFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="38" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="86" Brush.FontSize="14" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="战功履历与荣誉记录" Brush.FontColor="#999999FF" />
+                          </Children>
+                        </ButtonWidget>
+                        <ButtonWidget Id="MhSquireArchiveButton" DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="178" Command.Click="ExecuteOpenSquireArchive" MarginRight="14" Brush="MeritHub.Card" UpdateChildrenStates="true">
+                          <Children>
+                            <TextureWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" TextureProviderName="MeritHubArtCardArchiveProvider" />
+                            <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="MeritHub.CardHover" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="36" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="18" Brush.FontSize="27" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="侍从档案" Brush.FontColor="#FFD27FFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="24" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="56" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="履历 / 阵亡名册" Brush.FontColor="#CCCCCCFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="38" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="86" Brush.FontSize="14" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="战斗与日常档案，一人一份" Brush.FontColor="#999999FF" />
+                          </Children>
+                        </ButtonWidget>
+                        <ButtonWidget Id="MhCombatRoleButton" DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="178" Command.Click="ExecuteOpenCombatRole" Brush="MeritHub.Card" UpdateChildrenStates="true">
+                          <Children>
+                            <TextureWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" TextureProviderName="MeritHubArtCardCombatProvider" />
+                            <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="MeritHub.CardHover" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="36" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="18" Brush.FontSize="27" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="战斗职位" Brush.FontColor="#FFD27FFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="24" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="56" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="职位增益 / 战绩" Brush.FontColor="#CCCCCCFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="38" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="86" Brush.FontSize="14" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="总增益与职位持有者战绩" Brush.FontColor="#999999FF" />
+                          </Children>
+                        </ButtonWidget>
+                      </Children>
+                    </ListPanel>
+                  </Children>
+                </Widget>
+
+                <!-- 泳道 4：场景四 · 领地封臣 = 领地管理 -->
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="196" VerticalAlignment="Top" PositionYOffset="650">
+                  <Children>
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1B1410FF" AlphaFactor="0.72" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Left" Sprite="BlankWhiteSquare_9" Color="#90EE90FF" AlphaFactor="0.55" />
+                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="240" SuggestedHeight="34" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="22" MarginTop="34" Brush.FontSize="24" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="场景四 · 领地封臣" Brush.FontColor="#FFD27FFF" />
+                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="240" SuggestedHeight="24" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="22" MarginTop="72" Brush.FontSize="15" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="内政 · 领地封臣" Brush.FontColor="#E8D9B0FF" />
+                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="236" SuggestedHeight="62" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="22" MarginTop="102" Brush.FontSize="14" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="荣军院与骑士领的驻军、护民队、头人与扩建" Brush.FontColor="#AAAAAAFF" />
+                    <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="178" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="272" MarginTop="9" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                      <Children>
+                        <ButtonWidget Id="MhTerritoryButton" DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="178" Command.Click="ExecuteOpenTerritory" Brush="MeritHub.Card" UpdateChildrenStates="true">
+                          <Children>
+                            <TextureWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" TextureProviderName="MeritHubArtCardTerritoryProvider" />
+                            <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="MeritHub.CardHover" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="36" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="18" Brush.FontSize="27" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="领地管理" Brush.FontColor="#FFD27FFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="24" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="56" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="荣军院与骑士领" Brush.FontColor="#CCCCCCFF" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="38" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="122" MarginTop="86" Brush.FontSize="14" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="驻军 · 护民队 · 头人 · 扩建" Brush.FontColor="#999999FF" />
+                          </Children>
+                        </ButtonWidget>
+                      </Children>
+                    </ListPanel>
+                  </Children>
+                </Widget>
+
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="26" VerticalAlignment="Bottom" HorizontalAlignment="Center" Brush.FontSize="17" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="@LastActionText" Brush.FontColor="#AAAAAAFF" />
+              </Children>
+            </Widget>
+
+          </Children>
+        </Widget>
+
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

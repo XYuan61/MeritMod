@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using HarmonyLib;
 using MeritMod.Core;
 using TaleWorlds.CampaignSystem;
@@ -9,25 +10,47 @@ using TaleWorlds.Core;
 
 namespace MeritMod.Retainer
 {
-    /// <summary>坐镇与行路的亲兵成长挂点。坐镇按存活亲兵均分，行路每四小时结算一次。</summary>
+    /// <summary>坐镇与行路的亲兵成长挂点。坐镇仅玩家模拟命中结算；行路每四小时结算一次。</summary>
     [HarmonyPatch(typeof(MapEventParty), "OnTroopScoreHit")]
     public static class RetainerGrowthPatches
     {
+        private const int ActiveCacheTtlMs = 2000;
+        private static readonly List<VeteranRecord> _activeRetainers = new List<VeteranRecord>();
+        private static bool _activeCacheValid;
+        private static int _activeCacheTick;
+
+        /// <summary>战斗/状态切换时让活跃亲兵缓存失效（列表复用，不重新 new）。</summary>
+        public static void InvalidateActiveCache()
+        {
+            _activeCacheValid = false;
+        }
+
         [HarmonyPostfix]
         private static void MapEventPartyOnTroopScoreHitPostfix(MapEventParty __instance,
             UniqueTroopDescriptor attackerTroopDesc, CharacterObject attackedTroop, int damage,
             bool isFatal, bool isTeamKill, WeaponComponentData attackerWeapon, bool isSimulatedHit)
         {
-            if (__instance == null || isTeamKill || __instance.Party != PartyBase.MainParty) return;
+            if (__instance == null || isTeamKill) return;
+            if (__instance.Party != PartyBase.MainParty) return;
+            // 方案 §2/§6 步 1：仅玩家坐镇的模拟命中才发成长；实时战斗 isSimulatedHit=false 直接跳过。
+            if (!isSimulatedHit) return;
+            MapEvent mapEvent = __instance.Party != null ? __instance.Party.MapEvent : null;
+            if (mapEvent == null || !mapEvent.IsPlayerSimulation) return;
+            bool probe = RetainerPerfProbe.Enabled;
+            long t0 = probe ? Stopwatch.GetTimestamp() : 0L;
             try
             {
                 List<VeteranRecord> retainers = GetActiveRetainers();
                 if (retainers.Count == 0) return;
                 int level = attackedTroop != null ? attackedTroop.Level : 1;
-                float xp = Math.Max(1f, ((level + 6) * (level + 6)) / 3f);
-                xp = isSimulatedHit ? xp * 0.9f : xp;
-                string skill = attackerWeapon != null && attackerWeapon.RelevantSkill != null
-                    ? attackerWeapon.RelevantSkill.StringId : "Athletics";
+                float xp = Math.Max(1f, ((level + 6) * (level + 6)) / 3f) * 0.9f;
+                string skill = null;
+                VeteranRecord attackerRecord;
+                if (RetainerSimulationBinding.TryGetBound(attackerTroopDesc, out attackerRecord) && attackerRecord != null)
+                    skill = RetainerCombatPower.GetPrimaryWeaponSkillId(attackerRecord);
+                if (string.IsNullOrEmpty(skill) && attackerWeapon != null && attackerWeapon.RelevantSkill != null)
+                    skill = attackerWeapon.RelevantSkill.StringId;
+                if (string.IsNullOrEmpty(skill)) skill = "Athletics";
                 float each = xp / retainers.Count;
                 for (int i = 0; i < retainers.Count; i++)
                 {
@@ -35,23 +58,34 @@ namespace MeritMod.Retainer
                     RetainerProgression.AddSkillXp(record, skill, each);
                     RetainerProgression.AddSkillXp(record, HasHorse(record) ? "Riding" : "Athletics", each * 0.3f);
                 }
-                MeritDebug.Log("亲兵", string.Format("坐镇成长：XP={0:F1}｜亲兵={1}｜每人={2:F1}｜技能={3}", xp, retainers.Count, each, skill));
+                // 热路径日志门控：关闭时先判开关，不拼字符串、不写日志。
+                if (MeritDebug.MasterEnabled)
+                {
+                    MeritDebug.Log("亲兵", string.Format("坐镇成长：XP={0:F1}｜亲兵={1}｜每人={2:F1}｜技能={3}", xp, retainers.Count, each, skill));
+                }
             }
             catch (Exception ex) { MeritModSubModule.LogError("亲兵坐镇成长异常", ex); }
+            finally { if (probe) RetainerPerfProbe.RecordSimGrowth(t0); }
         }
 
         private static List<VeteranRecord> GetActiveRetainers()
         {
-            var result = new List<VeteranRecord>();
+            int now = Environment.TickCount;
+            if (_activeCacheValid && unchecked(now - _activeCacheTick) >= 0 && unchecked(now - _activeCacheTick) < ActiveCacheTtlMs)
+                return _activeRetainers;
+            _activeRetainers.Clear();
             List<VeteranRecord> all = MeritDataManager.Veterans;
-            if (all == null) return result;
-            for (int i = 0; i < all.Count; i++)
+            if (all != null)
             {
-                VeteranRecord r = all[i];
-                if (r != null && r.IsRetainer && r.IsAlive && !r.IsPromoted && r.LocationId == MeritDataManager.PlayerPartyLocation)
-                    result.Add(r);
+                for (int i = 0; i < all.Count; i++)
+                {
+                    VeteranRecord r = all[i];
+                    if (RetainerCombatPower.IsActiveMainPartyRetainer(r)) _activeRetainers.Add(r);
+                }
             }
-            return result;
+            _activeCacheTick = now;
+            _activeCacheValid = true;
+            return _activeRetainers;
         }
 
         private static bool HasHorse(VeteranRecord record)

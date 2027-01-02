@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using MeritMod.Core;
@@ -188,43 +188,266 @@ namespace MeritMod.Retainer
         }
 
         /// <summary>
-        /// 把 record.RetainerEquipment 里的全部物品按 record.RetainerRole 的组池退回并清空（lead 的 RetainerService.TryRelease 调用）。
-        /// 兵种组无效时不回池也不清空（避免物品凭空消失）；物品/修饰解析失败的条目记日志后仍随清空丢弃（无法安全生成）。
+        /// 兼容旧入口：走专用安全退回路径，失败只记错误日志（不再吞掉失败后清空槽位）。
+        /// 新调用请用 TryReturnAllToPool 以获得失败原因。
         /// </summary>
         public static void ReturnAllToPool(VeteranRecord record)
         {
+            string reason;
+            if (!TryReturnAllToPool(record, out reason))
+                MeritModSubModule.LogError("亲兵装备退回失败：" + (reason ?? "未知原因"), null);
+        }
+
+        /// <summary>退回快照凭证：池内条目精确快照 + 原槽列表引用（仅供同一次提交失败时撤回）。</summary>
+        internal sealed class RetainerReturnReceipt
+        {
+            internal string PoolKey;
+            internal List<RetainerPoolEntry> PoolSnapshot;
+            internal List<RetainerEquipSlot> SlotsBefore;
+        }
+
+        private sealed class ReturnItem
+        {
+            public ItemObject Item;
+            public ItemModifier Modifier;
+        }
+
+        private static RetainerPoolEntry FindPoolEntry(List<RetainerPoolEntry> entries, string itemId, string modifierId)
+        {
+            if (entries == null || string.IsNullOrEmpty(itemId)) return null;
+            string mod = RetainerPoolService.NormalizeModifierId(modifierId);
+            for (int i = 0; i < entries.Count; i++)
+            {
+                RetainerPoolEntry e = entries[i];
+                if (e == null || string.IsNullOrEmpty(e.ItemId)) continue;
+                if (string.Equals(e.ItemId, itemId, StringComparison.Ordinal)
+                    && string.Equals(RetainerPoolService.NormalizeModifierId(e.ModifierId), mod, StringComparison.Ordinal))
+                    return e;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// 只读预检：兵种组有效、池键有效、每个有物品的槽位都能解析 Item 与（非空时的）Modifier、池可容纳本次全部退回。
+        /// 不改池、不改档案；null/空列表视为可退回。
+        /// </summary>
+        private static bool TryResolveReturnItems(VeteranRecord record, out string poolKey, out List<ReturnItem> items, out string reason)
+        {
+            poolKey = null;
+            items = new List<ReturnItem>();
+            reason = null;
+            if (record == null) { reason = "士兵档案无效"; return false; }
+            List<RetainerEquipSlot> slots = record.RetainerEquipment;
+            if (slots == null || slots.Count == 0) return true;
+            string role = RetainerGroupService.GetEffectiveSquadId(record);   // 池按子组（默认子组兜底）
+            if (role == null) { reason = "兵种组无效"; return false; }
+            poolKey = RetainerPoolService.NormalizePoolKey(role);
+            if (poolKey == null) { reason = "兵种组池无效"; return false; }
+            for (int i = 0; i < slots.Count; i++)
+            {
+                RetainerEquipSlot s = slots[i];
+                if (s == null || string.IsNullOrEmpty(s.ItemId)) continue;
+                ItemObject item = RetainerPoolService.GetItemObject(s.ItemId);
+                if (item == null) { reason = string.Format("槽位{0}物品不存在（{1}）", s.Slot, s.ItemId); return false; }
+                string modId = RetainerPoolService.NormalizeModifierId(s.ModifierId);
+                ItemModifier modifier = null;
+                if (modId != null)
+                {
+                    modifier = RetainerPoolService.GetItemModifier(modId);
+                    if (modifier == null) { reason = string.Format("槽位{0}物品修饰不存在（{1}/{2}）", s.Slot, s.ItemId, modId); return false; }
+                }
+                items.Add(new ReturnItem { Item = item, Modifier = modifier });
+            }
+            // 容量预检：同一 ItemId + 归一 ModifierId 的退回数量累加后不得溢出（AddItemToPool 的失败条件）
+            for (int i = 0; i < items.Count; i++)
+            {
+                ReturnItem r = items[i];
+                string rMod = r.Modifier == null ? null : RetainerPoolService.NormalizeModifierId(r.Modifier.StringId);
+                string rId = r.Item.StringId;
+                bool seen = false;
+                for (int k = 0; k < i; k++)
+                {
+                    string kMod = items[k].Modifier == null ? null : RetainerPoolService.NormalizeModifierId(items[k].Modifier.StringId);
+                    if (string.Equals(items[k].Item.StringId, rId, StringComparison.Ordinal) && string.Equals(kMod, rMod, StringComparison.Ordinal)) { seen = true; break; }
+                }
+                if (seen) continue;
+                int needed = 0;
+                for (int j = 0; j < items.Count; j++)
+                {
+                    string jMod = items[j].Modifier == null ? null : RetainerPoolService.NormalizeModifierId(items[j].Modifier.StringId);
+                    if (string.Equals(items[j].Item.StringId, rId, StringComparison.Ordinal) && string.Equals(jMod, rMod, StringComparison.Ordinal)) needed++;
+                }
+                int current = RetainerPoolService.GetItemCount(poolKey, rId, rMod);
+                if (current > int.MaxValue - needed)
+                { reason = string.Format("军械池数量已达上限（{0}）", rId); return false; }
+            }
+            return true;
+        }
+
+        /// <summary>只读预检入口（不改任何状态）：TryRelease 在动名册前先调用。</summary>
+        public static bool TryValidateReturnAllToPool(VeteranRecord record, out string reason)
+        {
             try
             {
-                if (record == null) return;
-                List<RetainerEquipSlot> slots = record.RetainerEquipment;
-                if (slots == null || slots.Count == 0) return;
-                string role = RetainerGroupService.GetEffectiveSquadId(record);   // 池按子组（默认子组兜底）
-                if (role == null)
-                {
-                    MeritModSubModule.LogError("亲兵装备退回失败：兵种组无效，保留装备不清空", null);
-                    return;
-                }
-                int returned = 0;
-                int skipped = 0;
-                for (int i = 0; i < slots.Count; i++)
-                {
-                    RetainerEquipSlot s = slots[i];
-                    if (s == null || string.IsNullOrEmpty(s.ItemId)) continue;
-                    ItemObject item = RetainerPoolService.GetItemObject(s.ItemId);
-                    if (item == null) { skipped++; continue; }
-                    string modId = RetainerPoolService.NormalizeModifierId(s.ModifierId);
-                    ItemModifier modifier = modId == null ? null : RetainerPoolService.GetItemModifier(modId);
-                    if (modId != null && modifier == null) { skipped++; continue; }
-                    if (RetainerPoolService.AddItemToPool(role, item, modifier, 1)) returned++;
-                    else skipped++;
-                }
-                slots.Clear();
-                MeritDebug.Log(LogTag, string.Format("装备全退组池: 组={0} 退回={1} 失败={2}", role, returned, skipped));
+                string poolKey;
+                List<ReturnItem> items;
+                return TryResolveReturnItems(record, out poolKey, out items, out reason);
             }
             catch (Exception ex)
             {
-                MeritModSubModule.LogError("亲兵装备退回异常", ex);
+                reason = "装备校验异常：" + ex.Message;
+                return false;
             }
+        }
+
+        /// <summary>
+        /// 专用安全退回：先验证兵种组与全部装备，再按 ItemId + 归一 ModifierId 精确快照目标池；
+        /// 全部条目入池成功后才把 record.RetainerEquipment 换成空列表；任一失败按快照回滚池并原样保留档案槽位。
+        /// </summary>
+        public static bool TryReturnAllToPool(VeteranRecord record, out string reason)
+        {
+            RetainerReturnReceipt ignored;
+            return TryReturnAllToPool(record, out ignored, out reason);
+        }
+
+        internal static bool TryReturnAllToPool(VeteranRecord record, out RetainerReturnReceipt receipt, out string reason)
+        {
+            receipt = null;
+            reason = null;
+            string poolKey = null;
+            List<RetainerPoolEntry> poolSnapshot = null;
+            bool attemptAdd = false;
+            List<RetainerEquipSlot> slotsBefore = record == null ? null : record.RetainerEquipment;
+            try
+            {
+                List<ReturnItem> items;
+                if (!TryResolveReturnItems(record, out poolKey, out items, out reason)) return false;
+                if (items.Count == 0)
+                {
+                    if (slotsBefore != null && slotsBefore.Count > 0)
+                    {
+                        var empty = new List<RetainerEquipSlot>();
+                        var emptyReceipt = new RetainerReturnReceipt { PoolKey = poolKey, PoolSnapshot = null, SlotsBefore = slotsBefore };
+                        record.RetainerEquipment = empty;
+                        receipt = emptyReceipt;
+                    }
+                    return true;
+                }
+                poolSnapshot = RetainerPoolService.GetEntries(poolKey);
+                if (poolSnapshot == null) poolSnapshot = new List<RetainerPoolEntry>();
+                for (int i = 0; i < items.Count; i++)
+                {
+                    ReturnItem r = items[i];
+                    attemptAdd = true;
+                    if (!RetainerPoolService.AddItemToPool(poolKey, r.Item, r.Modifier, 1))
+                    {
+                        string rollbackError;
+                        bool restored = RestorePoolSnapshot(poolKey, poolSnapshot, out rollbackError);
+                        reason = string.Format("装备退回军械池失败（{0}）", r.Item.StringId);
+                        if (!restored) reason += "；池回滚未确认：" + (rollbackError ?? "未知原因");
+                        MeritModSubModule.LogError("亲兵安全退装备失败：" + reason + (restored ? "（池已恢复，档案原样保留）" : "（池回滚未确认）"), null);
+                        return false;
+                    }
+                }
+                // 全部入池成功后才清槽：这里用新列表替换，原列表引用留给失败撤回
+                var cleared = new List<RetainerEquipSlot>();
+                var newReceipt = new RetainerReturnReceipt { PoolKey = poolKey, PoolSnapshot = poolSnapshot, SlotsBefore = slotsBefore };
+                try { MeritDebug.Log(LogTag, string.Format("装备全退组池: 组={0} 退回={1} 失败=0", poolKey, items.Count)); } catch { }
+                record.RetainerEquipment = cleared;
+                receipt = newReceipt;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                string rollbackError = null;
+                bool restored = true;
+                if (attemptAdd && poolKey != null && poolSnapshot != null)
+                    restored = RestorePoolSnapshot(poolKey, poolSnapshot, out rollbackError);
+                reason = "装备退回异常：" + ex.Message + (restored ? "（装备原样保留）" : "（池回滚未确认：" + (rollbackError ?? "未知原因") + "）");
+                MeritModSubModule.LogError("亲兵安全退装备异常" + (restored ? "（已回滚池）" : "（池回滚未确认）"), ex);
+                return false;
+            }
+        }
+
+        /// <summary>撤回一次已成功的 TryReturnAllToPool（仅用其回执）：先按快照把池恢复并校验，再恢复原槽列表引用。</summary>
+        internal static bool TryRollbackReturn(VeteranRecord record, RetainerReturnReceipt receipt, out string error)
+        {
+            error = null;
+            if (receipt == null) { error = "缺少退回快照"; return false; }
+            if (receipt.PoolSnapshot != null)
+            {
+                if (!RestorePoolSnapshot(receipt.PoolKey, receipt.PoolSnapshot, out error)) return false;
+            }
+            if (record != null) record.RetainerEquipment = receipt.SlotsBefore;
+            return true;
+        }
+
+        private static bool PoolMatchesSnapshot(string poolKey, List<RetainerPoolEntry> snapshot, out string detail)
+        {
+            detail = null;
+            List<RetainerPoolEntry> current = RetainerPoolService.GetEntries(poolKey);
+            if (current == null) current = new List<RetainerPoolEntry>();
+            for (int i = 0; i < current.Count; i++)
+            {
+                RetainerPoolEntry c = current[i];
+                if (c == null || string.IsNullOrEmpty(c.ItemId) || c.Count <= 0) continue;
+                RetainerPoolEntry s = FindPoolEntry(snapshot, c.ItemId, c.ModifierId);
+                int expected = s == null ? 0 : s.Count;
+                if (expected != c.Count)
+                { detail = string.Format("{0}/{1} 期望{2} 实际{3}", c.ItemId, c.ModifierId ?? "-", expected, c.Count); return false; }
+            }
+            for (int i = 0; i < snapshot.Count; i++)
+            {
+                RetainerPoolEntry s = snapshot[i];
+                if (s == null || string.IsNullOrEmpty(s.ItemId) || s.Count <= 0) continue;
+                RetainerPoolEntry c = FindPoolEntry(current, s.ItemId, s.ModifierId);
+                int now = c == null ? 0 : c.Count;
+                if (now != s.Count)
+                { detail = string.Format("{0}/{1} 期望{2} 实际{3}", s.ItemId, s.ModifierId ?? "-", s.Count, now); return false; }
+            }
+            return true;
+        }
+
+        /// <summary>按 ItemId + 归一 ModifierId 的精确快照恢复目标池并回读校验（多退少补，条目顺序无关）。</summary>
+        private static bool RestorePoolSnapshot(string poolKey, List<RetainerPoolEntry> snapshot, out string error)
+        {
+            error = null;
+            try
+            {
+                if (string.IsNullOrEmpty(poolKey)) { error = "池键为空"; return false; }
+                if (snapshot == null) snapshot = new List<RetainerPoolEntry>();
+                List<RetainerPoolEntry> current = RetainerPoolService.GetEntries(poolKey);
+                if (current == null) current = new List<RetainerPoolEntry>();
+                for (int i = 0; i < current.Count; i++)
+                {
+                    RetainerPoolEntry c = current[i];
+                    if (c == null || string.IsNullOrEmpty(c.ItemId) || c.Count <= 0) continue;
+                    RetainerPoolEntry s = FindPoolEntry(snapshot, c.ItemId, c.ModifierId);
+                    int desired = s == null ? 0 : s.Count;
+                    if (c.Count > desired)
+                    {
+                        if (!RetainerPoolService.RemoveItemFromPool(poolKey, c.ItemId, c.ModifierId, c.Count - desired))
+                        { error = "扣回多余条目失败：" + c.ItemId; return false; }
+                    }
+                }
+                for (int i = 0; i < snapshot.Count; i++)
+                {
+                    RetainerPoolEntry s = snapshot[i];
+                    if (s == null || string.IsNullOrEmpty(s.ItemId) || s.Count <= 0) continue;
+                    int now = RetainerPoolService.GetItemCount(poolKey, s.ItemId, s.ModifierId);
+                    if (now >= s.Count) continue;
+                    ItemObject item = RetainerPoolService.GetItemObject(s.ItemId);
+                    string modId = RetainerPoolService.NormalizeModifierId(s.ModifierId);
+                    ItemModifier modifier = modId == null ? null : RetainerPoolService.GetItemModifier(modId);
+                    if (item == null || (modId != null && modifier == null)) { error = "快照条目无法解析：" + s.ItemId; return false; }
+                    if (!RetainerPoolService.AddItemToPool(poolKey, item, modifier, s.Count - now))
+                    { error = "补回快照条目失败：" + s.ItemId; return false; }
+                }
+                if (!PoolMatchesSnapshot(poolKey, snapshot, out error))
+                { error = "恢复后校验不符：" + (error ?? "未知原因"); return false; }
+                return true;
+            }
+            catch (Exception ex) { error = ex.Message; return false; }
         }
 
         /// <summary>单槽锁定/解锁（只影响自动随机；空槽不能锁定）。</summary>
@@ -410,7 +633,7 @@ namespace MeritMod.Retainer
             return n;
         }
 
-        /// <summary>一键卸下：指定兵种组内所有在役亲兵的装备回各自组池（返回处理的条目数）。</summary>
+        /// <summary>一键卸下：指定兵种组内所有在役亲兵的装备回各自组池（返回实际退回的条目数；失败者保持原样且不计入）。</summary>
         public static int ReturnAllToPoolForRole(string roleId)
         {
             try
@@ -425,8 +648,10 @@ namespace MeritMod.Retainer
                     VeteranRecord r = list[i];
                     if (r == null || !RetainerService.IsActiveRetainer(r)) continue;
                     if (!string.Equals(RetainerPoolService.NormalizeRole(r.RetainerRole), role, StringComparison.Ordinal)) continue;
-                    total += CountOccupiedSlots(r);
-                    ReturnAllToPool(r);
+                    int occupied = CountOccupiedSlots(r);
+                    string failReason;
+                    if (TryReturnAllToPool(r, out failReason)) total += occupied;
+                    else MeritModSubModule.LogError("亲兵一键卸下：一名亲兵的装备未退回（" + (r.InstanceId ?? "?") + "）：" + (failReason ?? "未知原因"), null);
                 }
                 return total;
             }
@@ -449,8 +674,10 @@ namespace MeritMod.Retainer
                 {
                     VeteranRecord r = list[i];
                     if (r == null || !RetainerService.IsActiveRetainer(r)) continue;
-                    total += CountOccupiedSlots(r);
-                    ReturnAllToPool(r);
+                    int occupied = CountOccupiedSlots(r);
+                    string failReason;
+                    if (TryReturnAllToPool(r, out failReason)) total += occupied;
+                    else MeritModSubModule.LogError("亲兵一键卸下：一名亲兵的装备未退回（" + (r.InstanceId ?? "?") + "）：" + (failReason ?? "未知原因"), null);
                 }
                 return total;
             }
@@ -473,8 +700,10 @@ namespace MeritMod.Retainer
                 {
                     VeteranRecord r = list[i];
                     if (r == null || !RetainerService.IsActiveRetainer(r)) continue;
-                    total += CountOccupiedSlots(r);
-                    ReturnAllToPool(r);
+                    int occupied = CountOccupiedSlots(r);
+                    string failReason;
+                    if (TryReturnAllToPool(r, out failReason)) total += occupied;
+                    else MeritModSubModule.LogError("亲兵一键卸下：一名亲兵的装备未退回（" + (r.InstanceId ?? "?") + "）：" + (failReason ?? "未知原因"), null);
                 }
                 return total;
             }

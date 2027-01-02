@@ -27,6 +27,25 @@ namespace MeritMod.Core
     /// </summary>
     public class MeritVillageHearthModel : DefaultSettlementProsperityModel
     {
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_CalculateProsperityChange;
+        public override ExplainedNumber CalculateProsperityChange(Town fortification, bool includeDescriptions = false)
+        {
+            if (_fw_CalculateProsperityChange) return base.CalculateProsperityChange(fortification, includeDescriptions);
+            SettlementProsperityModel p = null;
+            try { p = BaseModel; if (p is MeritVillageHearthModel) p = null; } catch { }
+            if (p == null) return base.CalculateProsperityChange(fortification, includeDescriptions);
+            bool prev = _fw_CalculateProsperityChange;
+            _fw_CalculateProsperityChange = true;
+            try { return p.CalculateProsperityChange(fortification, includeDescriptions); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 SettlementProsperityModel.CalculateProsperityChange 异常（回落原生）", ex);
+                return base.CalculateProsperityChange(fortification, includeDescriptions);
+            }
+            finally { _fw_CalculateProsperityChange = prev; }
+        }
+
         [ThreadStatic] private static int _chainDepth;
 
         /// <summary>每村最后一次打「乐师加成」日志的游戏日（防每帧刷屏）</summary>

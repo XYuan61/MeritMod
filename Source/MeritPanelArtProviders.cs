@@ -26,6 +26,13 @@ namespace MeritMod.UI
         protected override string LogPrefix { get { return "[面板贴图]"; } }
     }
 
+    /// <summary>共享自绘石纹全屏底板；图中不烘焙关闭按钮，交互保持独立。</summary>
+    public class MeritPanelArtFullscreenProvider : MeritPanelArtProviderBase
+    {
+        protected override string FileName { get { return "panel_fullscreen_1920x1080.png"; } }
+        protected override string Tag { get { return "自绘全屏底板"; } }
+    }
+
     /// <summary>面板底图 1100x720 —— `GUI\Sprites\Panels\panel_1100x720.png`。</summary>
     public class MeritPanelArt1100x720Provider : MeritPanelArtProviderBase
     {

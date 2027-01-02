@@ -1,9 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using MeritMod.Core;
 using Newtonsoft.Json;
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.Roster;
 
 namespace MeritMod.Retainer
 {
@@ -374,8 +376,68 @@ namespace MeritMod.Retainer
                     ResolveTargetLocked(roleId, squadId, out role, out sid, out reason);
                 }
                 if (reason != null) return false;
+                string oldRole = RetainerPoolService.NormalizeRole(record.RetainerRole) ?? RetainerConstants.RoleInfantry;
+                if (string.Equals(oldRole, role, StringComparison.Ordinal))
+                {
+                    // 同兵种大类只改组/小组，不动主队人头
+                    record.RetainerRole = role;
+                    record.RetainerGroupId = sid;
+                    return true;
+                }
+                string oldTid = RetainerService.GetRecordRetainerTroopId(record);
+                string newTid = RetainerConstants.GetTroopIdForRole(role);
+                MobileParty main = MobileParty.MainParty;
+                bool inMain = main != null && main.Party != null && main.MemberRoster != null && record.IsAlive && !record.IsPromoted
+                    && record.LocationId == MeritDataManager.PlayerPartyLocation;
+                if (inMain && !string.Equals(oldTid, newTid, StringComparison.Ordinal))
+                {
+                    CharacterObject oldChar = RetainerService.GetCharacterObject(oldTid);
+                    CharacterObject newChar = RetainerService.GetCharacterObject(newTid);
+                    if (oldChar == null || newChar == null) { reason = "亲兵模板未加载，无法跨兵种移动"; return false; }
+                    TroopRoster roster = main.MemberRoster;
+                    int idx = -1; TroopRosterElement oldEl = default(TroopRosterElement);
+                    for (int i = 0; i < roster.Count; i++) { TroopRosterElement e = roster.GetElementCopyAtIndex(i); if (e.Character == oldChar) { idx = i; oldEl = e; break; } }
+                    if (idx < 0 || oldEl.Number <= 0) { reason = "主队里没有该亲兵模板人头，无法跨兵种移动"; return false; }
+                    int newBefore = roster.GetTroopCount(newChar);
+                    int w = (oldEl.Number - oldEl.WoundedNumber <= 0) ? 1 : 0; // 无健康人头时带走1名伤员，保证总伤员守恒
+                    bool oldTouched = false, newTouched = false;
+                    try
+                    {
+                        RosterChangeTracker.EnterHighLevel();
+                        try
+                        {
+                            roster.AddToCountsAtIndex(idx, -1, -w, 0, true);
+                            oldTouched = true;
+                            if (roster.GetTroopCount(oldChar) != oldEl.Number - 1) throw new InvalidOperationException("旧亲兵模板扣减后数量不符");
+                            roster.AddToCounts(newChar, 1, false, w, 0);
+                            newTouched = true;
+                            if (roster.GetTroopCount(newChar) != newBefore + 1) throw new InvalidOperationException("新亲兵模板增加后数量不符");
+                        }
+                        finally { RosterChangeTracker.ExitHighLevel(); }
+                    }
+                    catch (Exception ex)
+                    {
+                        try
+                        {
+                            RosterChangeTracker.EnterHighLevel();
+                            try
+                            {
+                                if (newTouched) { int nowNew = roster.GetTroopCount(newChar); if (nowNew > newBefore) roster.AddToCounts(newChar, -(nowNew - newBefore), false, -w, 0); }
+                                if (oldTouched) { int nowOld = roster.GetTroopCount(oldChar); if (nowOld < oldEl.Number) roster.AddToCounts(oldChar, oldEl.Number - nowOld, false, w, 0); }
+                            }
+                            finally { RosterChangeTracker.ExitHighLevel(); }
+                        }
+                        catch (Exception rex) { MeritModSubModule.LogError("亲兵跨兵种移组·名册回滚异常", rex); }
+                        MeritModSubModule.LogError("亲兵跨兵种移组异常（已回滚）", ex);
+                        reason = "跨兵种移组失败：" + ex.Message;
+                        return false;
+                    }
+                }
                 record.RetainerRole = role;
                 record.RetainerGroupId = sid;
+                record.TroopId = newTid;
+                if (inMain) MeritDebug.Log(LogTag, string.Format("跨兵种移组: {0} {1}→{2}｜模板 {3}→{4}｜主队人头已原子 -1/+1（伤员转移={5}）",
+                    record.InstanceId, oldRole, role, oldTid, newTid, string.Equals(oldTid, newTid, StringComparison.Ordinal) ? 0 : 1));
                 return true;
             }
             catch (Exception ex)
@@ -410,11 +472,11 @@ namespace MeritMod.Retainer
                 foreach (VeteranRecord r in records)
                 {
                     if (r == null || !r.IsRetainer || !r.IsAlive || r.IsPromoted) continue;
-                    r.RetainerRole = role;
-                    r.RetainerGroupId = sid;
+                    string why;
+                    if (!TryMoveMember(r, roleId, squadId, out why)) { reason = why; break; }
                     moved++;
                 }
-                if (moved == 0) reason = "没有在役亲兵可移动";
+                if (moved == 0 && reason == null) reason = "没有在役亲兵可移动";
                 return moved;
             }
             catch (Exception ex)
@@ -441,16 +503,21 @@ namespace MeritMod.Retainer
                 if (reason != null) return 0;
                 List<VeteranRecord> list = MeritDataManager.Veterans;
                 if (list == null) { reason = "没有可移动的成员"; return 0; }
+                var targets = new List<VeteranRecord>();
                 for (int i = 0; i < list.Count; i++)
                 {
                     VeteranRecord r = list[i];
                     if (r == null || !r.IsRetainer || !r.IsAlive || r.IsPromoted) continue;
                     if (!string.Equals(r.RetainerGroupId, src, StringComparison.Ordinal)) continue;
-                    r.RetainerRole = role;
-                    r.RetainerGroupId = sid;
+                    targets.Add(r);
+                }
+                for (int i = 0; i < targets.Count; i++)
+                {
+                    string why;
+                    if (!TryMoveMember(targets[i], toRoleId, toSquadId, out why)) { reason = why; break; }
                     moved++;
                 }
-                if (moved == 0) reason = "该小组没有在役成员";
+                if (moved == 0 && reason == null) reason = "该小组没有在役成员";
                 return moved;
             }
             catch (Exception ex)

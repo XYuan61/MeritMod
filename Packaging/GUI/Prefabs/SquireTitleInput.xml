@@ -1,4 +1,4 @@
-﻿<Prefab>
+<Prefab>
   <Window>
     <!-- 侍从称呼自由输入面板（对话中点"更改你对我的称呼"弹出，根DataSource=SquireTitleInputVM） -->
     <Widget Id="SquireTitleInputRoot" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent">

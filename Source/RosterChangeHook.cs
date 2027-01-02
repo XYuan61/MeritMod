@@ -94,7 +94,7 @@ namespace MeritMod.Core
 
                 // 亲兵模板 merit_retainer 的纯增员（亲兵补回/战斗后归还）不是普通士兵；
                 // 绝不能走「途中收编」新建 IsRetainer=false 的幽灵档案。
-                if (countChange > 0 && string.Equals(c.StringId, MeritMod.Retainer.RetainerConstants.TroopId, StringComparison.Ordinal))
+                if (countChange > 0 && MeritMod.Retainer.RetainerConstants.IsRetainerTroopId(c.StringId))
                 {
                     MeritDebug.Log("底层兵变", string.Format("忽略亲兵模板纯增员 {0} x{1}（不新建普通档案）", c.StringId, countChange));
                     return;

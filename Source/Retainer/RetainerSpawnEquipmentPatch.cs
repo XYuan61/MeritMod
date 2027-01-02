@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using HarmonyLib;
 using MeritMod.Core;
 using TaleWorlds.Core;
@@ -13,12 +13,12 @@ namespace MeritMod.Retainer
     {
         private static void ApplyEquipmentAndReserve(AgentBuildData data)
         {
-            if (data == null || data.AgentCharacter == null || data.AgentCharacter.StringId != RetainerConstants.TroopId) return;
+            if (data == null || data.AgentCharacter == null || !RetainerConstants.IsRetainerTroopId(data.AgentCharacter.StringId)) return;
             VeteranRecord record;
             if (!MeritVeteranBinder.TryReserveRetainer(data, out record) || record == null) return;
             // 模板装备会被“亲兵预览代表”临时改写用于界面显示；
             // 进场注入必须从缓存的原模板装备克隆，否则未填槽的亲兵会穿上代表亲兵的装备。
-            Equipment baseEq = RetainerDisplayEquipmentService.GetBaseBattleClone();
+            Equipment baseEq = RetainerDisplayEquipmentService.GetBaseBattleClone(data.AgentCharacter);
             Equipment equipment = baseEq ?? (data.AgentCharacter.FirstBattleEquipment != null
                 ? data.AgentCharacter.FirstBattleEquipment.Clone() : new Equipment());
             if (record.RetainerEquipment != null)

@@ -47,6 +47,8 @@ namespace MeritMod.UI
                     Register(table, typeof(MeritHubArtCardCommandProvider));
                     Register(table, typeof(MeritHubArtCardCombatProvider));
                     Register(table, typeof(MeritHubArtCardTerritoryProvider));
+                    Register(table, typeof(MeritHubArtCardArmoryProvider));
+                    Register(table, typeof(MeritPanelArtFullscreenProvider));
                     Register(table, typeof(MeritHubArtCloseProvider));
                     // 其它自建面板的底图（按尺寸：一张图被多个面板共用）
                     Register(table, typeof(MeritPanelArt1100x720Provider));
@@ -75,6 +77,8 @@ namespace MeritMod.UI
                 Register(t2, typeof(MeritHubArtCardCommandProvider));
                 Register(t2, typeof(MeritHubArtCardCombatProvider));
                 Register(t2, typeof(MeritHubArtCardTerritoryProvider));
+                Register(t2, typeof(MeritHubArtCardArmoryProvider));
+                Register(t2, typeof(MeritPanelArtFullscreenProvider));
                 Register(t2, typeof(MeritHubArtCloseProvider));
                 Register(t2, typeof(MeritPanelArt1100x720Provider));
                 Register(t2, typeof(MeritPanelArt1180x740Provider));

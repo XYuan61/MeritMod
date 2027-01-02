@@ -6,8 +6,10 @@ using TaleWorlds.ScreenSystem;
 
 namespace MeritMod.UI
 {
+    public enum BatchPromoteMode { Enlist = 0, Promote = 1, Release = 2 }
+
     /// <summary>
-    /// 【批量晋升面板】Layer 管理器（照 `MeritPanelManager` 的写法：在当前 Screen 上叠 GauntletLayer）。
+    /// 【批量三合一自绘面板】Layer 管理器；Open() 无参保留=批量晋升兼容旧调用；Open(mode) 每次关闭旧面板并重置状态。
     /// </summary>
     public static class BatchPromotePanelManager
     {
@@ -16,10 +18,13 @@ namespace MeritMod.UI
         private static ScreenBase _hostScreen;
 
         public static bool IsOpen { get { return _layer != null; } }
+        public static BatchPromoteMode CurrentMode { get; private set; }
 
-        public static void Open()
+        public static void Open() { Open(BatchPromoteMode.Promote); }
+
+        public static void Open(BatchPromoteMode mode)
         {
-            if (IsOpen) return;
+            if (IsOpen) Close(); // 每次新开都重置（换模式不沿用旧勾选/检索/筛选/身份）
             try
             {
                 _hostScreen = ScreenManager.TopScreen;
@@ -28,8 +33,8 @@ namespace MeritMod.UI
                     MeritModSubModule.LogError("BatchPromotePanelManager.Open: TopScreen 为 null", null);
                     return;
                 }
-
-                _vm = new BatchPromotePanelVM();
+                CurrentMode = mode;
+                _vm = new BatchPromotePanelVM(mode);
                 _layer = new GauntletLayer("BatchPromotePanelLayer", 101, false);
                 _layer.LoadMovie("BatchPromotePanel", _vm);
                 _layer.IsFocusLayer = true;
@@ -37,7 +42,7 @@ namespace MeritMod.UI
 
                 _hostScreen.AddLayer(_layer);
                 ScreenManager.TrySetFocus(_layer);
-                MeritModSubModule.LogInfo("批量晋升面板已打开");
+                MeritModSubModule.LogInfo("批量面板已打开：" + mode);
             }
             catch (Exception ex)
             {
@@ -59,7 +64,7 @@ namespace MeritMod.UI
                 }
                 if (_vm != null) { _vm.OnFinalize(); _vm = null; }
                 _hostScreen = null;
-                MeritModSubModule.LogInfo("批量晋升面板已关闭");
+                MeritModSubModule.LogInfo("批量面板已关闭");
             }
             catch (Exception ex)
             {

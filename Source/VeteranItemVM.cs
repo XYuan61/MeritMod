@@ -92,8 +92,12 @@ namespace MeritMod.UI
         public bool IsSelected
         {
             get => _isSelected;
-            set { _isSelected = value; OnPropertyChanged(); }
+            set { _isSelected = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsNotSelected)); }
         }
+
+        /// <summary>未选中态（用于选中行战功数字切成高对比暖白，未选保持红橙）。</summary>
+        [DataSourceProperty]
+        public bool IsNotSelected => !_isSelected;
 
         /// <summary>分组标题行（亲兵按四兵种组/小组、士兵按兵种分组）；标题行不参与选中。</summary>
         [DataSourceProperty]

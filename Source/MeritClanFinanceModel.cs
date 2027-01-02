@@ -2,6 +2,8 @@ using System;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.CampaignSystem.GameComponents;
+using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.Settlements.Workshops;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Localization;
 
@@ -34,6 +36,180 @@ namespace MeritMod.Core
     /// </summary>
     public class MeritClanFinanceModel : DefaultClanFinanceModel
     {
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_PartyGoldLowerThreshold;
+        public override int PartyGoldLowerThreshold
+        {
+            get
+            {
+                if (_fw_PartyGoldLowerThreshold) return base.PartyGoldLowerThreshold;
+                ClanFinanceModel p = null;
+                try { p = BaseModel; if (p is MeritClanFinanceModel) p = null; } catch { }
+                if (p == null) return base.PartyGoldLowerThreshold;
+                bool prev = _fw_PartyGoldLowerThreshold;
+                _fw_PartyGoldLowerThreshold = true;
+                try { return p.PartyGoldLowerThreshold; }
+                catch (Exception ex)
+                {
+                    MeritModSubModule.LogError("上家 ClanFinanceModel.PartyGoldLowerThreshold 异常（回落原生）", ex);
+                    return base.PartyGoldLowerThreshold;
+                }
+                finally { _fw_PartyGoldLowerThreshold = prev; }
+            }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_CalculateClanExpenses;
+        public override ExplainedNumber CalculateClanExpenses(Clan clan, bool includeDescriptions = false, bool applyWithdrawals = false, bool includeDetails = false)
+        {
+            if (_fw_CalculateClanExpenses) return base.CalculateClanExpenses(clan, includeDescriptions, applyWithdrawals, includeDetails);
+            ClanFinanceModel p = null;
+            try { p = BaseModel; if (p is MeritClanFinanceModel) p = null; } catch { }
+            if (p == null) return base.CalculateClanExpenses(clan, includeDescriptions, applyWithdrawals, includeDetails);
+            bool prev = _fw_CalculateClanExpenses;
+            _fw_CalculateClanExpenses = true;
+            try { return p.CalculateClanExpenses(clan, includeDescriptions, applyWithdrawals, includeDetails); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 ClanFinanceModel.CalculateClanExpenses 异常（回落原生）", ex);
+                return base.CalculateClanExpenses(clan, includeDescriptions, applyWithdrawals, includeDetails);
+            }
+            finally { _fw_CalculateClanExpenses = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_CalculateTownIncomeFromTariffs;
+        public override ExplainedNumber CalculateTownIncomeFromTariffs(Clan clan, Town town, bool applyWithdrawals = false)
+        {
+            if (_fw_CalculateTownIncomeFromTariffs) return base.CalculateTownIncomeFromTariffs(clan, town, applyWithdrawals);
+            ClanFinanceModel p = null;
+            try { p = BaseModel; if (p is MeritClanFinanceModel) p = null; } catch { }
+            if (p == null) return base.CalculateTownIncomeFromTariffs(clan, town, applyWithdrawals);
+            bool prev = _fw_CalculateTownIncomeFromTariffs;
+            _fw_CalculateTownIncomeFromTariffs = true;
+            try { return p.CalculateTownIncomeFromTariffs(clan, town, applyWithdrawals); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 ClanFinanceModel.CalculateTownIncomeFromTariffs 异常（回落原生）", ex);
+                return base.CalculateTownIncomeFromTariffs(clan, town, applyWithdrawals);
+            }
+            finally { _fw_CalculateTownIncomeFromTariffs = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_CalculateTownIncomeFromProjects;
+        public override int CalculateTownIncomeFromProjects(Town town)
+        {
+            if (_fw_CalculateTownIncomeFromProjects) return base.CalculateTownIncomeFromProjects(town);
+            ClanFinanceModel p = null;
+            try { p = BaseModel; if (p is MeritClanFinanceModel) p = null; } catch { }
+            if (p == null) return base.CalculateTownIncomeFromProjects(town);
+            bool prev = _fw_CalculateTownIncomeFromProjects;
+            _fw_CalculateTownIncomeFromProjects = true;
+            try { return p.CalculateTownIncomeFromProjects(town); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 ClanFinanceModel.CalculateTownIncomeFromProjects 异常（回落原生）", ex);
+                return base.CalculateTownIncomeFromProjects(town);
+            }
+            finally { _fw_CalculateTownIncomeFromProjects = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_CalculateVillageIncome;
+        public override int CalculateVillageIncome(Clan clan, Village village, bool applyWithdrawals = false)
+        {
+            if (_fw_CalculateVillageIncome) return base.CalculateVillageIncome(clan, village, applyWithdrawals);
+            ClanFinanceModel p = null;
+            try { p = BaseModel; if (p is MeritClanFinanceModel) p = null; } catch { }
+            if (p == null) return base.CalculateVillageIncome(clan, village, applyWithdrawals);
+            bool prev = _fw_CalculateVillageIncome;
+            _fw_CalculateVillageIncome = true;
+            try { return p.CalculateVillageIncome(clan, village, applyWithdrawals); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 ClanFinanceModel.CalculateVillageIncome 异常（回落原生）", ex);
+                return base.CalculateVillageIncome(clan, village, applyWithdrawals);
+            }
+            finally { _fw_CalculateVillageIncome = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_CalculateOwnerIncomeFromCaravan;
+        public override int CalculateOwnerIncomeFromCaravan(MobileParty caravan)
+        {
+            if (_fw_CalculateOwnerIncomeFromCaravan) return base.CalculateOwnerIncomeFromCaravan(caravan);
+            ClanFinanceModel p = null;
+            try { p = BaseModel; if (p is MeritClanFinanceModel) p = null; } catch { }
+            if (p == null) return base.CalculateOwnerIncomeFromCaravan(caravan);
+            bool prev = _fw_CalculateOwnerIncomeFromCaravan;
+            _fw_CalculateOwnerIncomeFromCaravan = true;
+            try { return p.CalculateOwnerIncomeFromCaravan(caravan); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 ClanFinanceModel.CalculateOwnerIncomeFromCaravan 异常（回落原生）", ex);
+                return base.CalculateOwnerIncomeFromCaravan(caravan);
+            }
+            finally { _fw_CalculateOwnerIncomeFromCaravan = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_CalculateOwnerIncomeFromWorkshop;
+        public override int CalculateOwnerIncomeFromWorkshop(Workshop workshop)
+        {
+            if (_fw_CalculateOwnerIncomeFromWorkshop) return base.CalculateOwnerIncomeFromWorkshop(workshop);
+            ClanFinanceModel p = null;
+            try { p = BaseModel; if (p is MeritClanFinanceModel) p = null; } catch { }
+            if (p == null) return base.CalculateOwnerIncomeFromWorkshop(workshop);
+            bool prev = _fw_CalculateOwnerIncomeFromWorkshop;
+            _fw_CalculateOwnerIncomeFromWorkshop = true;
+            try { return p.CalculateOwnerIncomeFromWorkshop(workshop); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 ClanFinanceModel.CalculateOwnerIncomeFromWorkshop 异常（回落原生）", ex);
+                return base.CalculateOwnerIncomeFromWorkshop(workshop);
+            }
+            finally { _fw_CalculateOwnerIncomeFromWorkshop = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_RevenueSmoothenFraction;
+        public override float RevenueSmoothenFraction()
+        {
+            if (_fw_RevenueSmoothenFraction) return base.RevenueSmoothenFraction();
+            ClanFinanceModel p = null;
+            try { p = BaseModel; if (p is MeritClanFinanceModel) p = null; } catch { }
+            if (p == null) return base.RevenueSmoothenFraction();
+            bool prev = _fw_RevenueSmoothenFraction;
+            _fw_RevenueSmoothenFraction = true;
+            try { return p.RevenueSmoothenFraction(); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 ClanFinanceModel.RevenueSmoothenFraction 异常（回落原生）", ex);
+                return base.RevenueSmoothenFraction();
+            }
+            finally { _fw_RevenueSmoothenFraction = prev; }
+        }
+
+        // P0 批次：未重写会截断上家 → 纯转发 BaseModel（独立重入守卫，上家异常回落原生 base）
+        [ThreadStatic] private static bool _fw_CalculateNotableDailyGoldChange;
+        public override int CalculateNotableDailyGoldChange(Hero hero, bool applyWithdrawals)
+        {
+            if (_fw_CalculateNotableDailyGoldChange) return base.CalculateNotableDailyGoldChange(hero, applyWithdrawals);
+            ClanFinanceModel p = null;
+            try { p = BaseModel; if (p is MeritClanFinanceModel) p = null; } catch { }
+            if (p == null) return base.CalculateNotableDailyGoldChange(hero, applyWithdrawals);
+            bool prev = _fw_CalculateNotableDailyGoldChange;
+            _fw_CalculateNotableDailyGoldChange = true;
+            try { return p.CalculateNotableDailyGoldChange(hero, applyWithdrawals); }
+            catch (Exception ex)
+            {
+                MeritModSubModule.LogError("上家 ClanFinanceModel.CalculateNotableDailyGoldChange 异常（回落原生）", ex);
+                return base.CalculateNotableDailyGoldChange(hero, applyWithdrawals);
+            }
+            finally { _fw_CalculateNotableDailyGoldChange = prev; }
+        }
+
         /// <summary>
         /// **酒馆收入日志去重表**。
         /// ⚠️ 为什么必须去重：本模型被 UI **每帧**调用（家族面板 / Alt 地图明细都会刷新），

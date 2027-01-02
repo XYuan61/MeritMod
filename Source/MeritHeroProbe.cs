@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Text;
 using HarmonyLib;
 using TaleWorlds.CampaignSystem;

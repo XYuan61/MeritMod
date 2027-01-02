@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Bannerlord.UIExtenderEx.Attributes;
 using MeritMod.Core;
 using MeritMod.Retainer;
+using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
@@ -191,7 +192,9 @@ namespace MeritMod.UI
         [DataSourceProperty] public string NameText { get => _nameText; set { if (_nameText == value) return; _nameText = value; OnPropertyChanged(); } }
         [DataSourceProperty] public bool IsGroupHeader { get => _isGroupHeader; set { if (_isGroupHeader == value) return; _isGroupHeader = value; OnPropertyChanged(); } }
         [DataSourceProperty] public bool IsSquadRow { get { return !_isGroupHeader; } }
-        [DataSourceProperty] public bool IsSelected { get => _isSelected; set { if (_isSelected == value) return; _isSelected = value; OnPropertyChanged(); } }
+        [DataSourceProperty] public bool IsSelected { get => _isSelected; set { if (_isSelected == value) return; _isSelected = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsTarget)); } }
+        /// <summary>仅当前实际选中的子组行做强高亮；始祖组标题只作弱标题，不与子组同时亮。</summary>
+        [DataSourceProperty] public bool IsTarget => _isSelected && !_isGroupHeader;
         public MeritArmoryGroupItemVM(MeritArmoryPanelVM owner, string roleId, string squadId, string name, bool header, bool selected)
         { _owner = owner; RoleId = roleId; SquadId = squadId; _nameText = name; _isGroupHeader = header; _isSelected = selected; }
         public void ExecuteSelect()
@@ -222,6 +225,15 @@ namespace MeritMod.UI
         private string _poolTitleText = "军械库";
         private string _disabledTypesText = "";
         private string _feedbackText = "";
+
+        // 背包搜索/类型筛选状态（只作用于玩家背包装备列表；组池不过滤；刷新与切换页签保留）
+        private string _bagSearchText = "";
+        private int _bagTypeFilter; // 0 全部 / 1 武器 / 2 盾 / 3 远程与弹药 / 4 防具 / 5 坐骑马具
+        private bool _isBagEmpty;
+        private string _bagEmptyText = "";
+        private bool _isPoolEmpty;
+        private string _poolEmptyText = "";
+        private bool _canReturnAllToPool;
 
         private VeteranRecord _selectedRecord;
         private int _selectedSlotIndex = 0;
@@ -259,6 +271,44 @@ namespace MeritMod.UI
         [DataSourceProperty] public MBBindingList<MeritArmorySchemeVM> Schemes { get => _schemes; set { _schemes = value; OnPropertyChanged(); } }
         [DataSourceProperty] public MBBindingList<MeritArmorySquadVM> Squads { get => _squads; set { _squads = value; OnPropertyChanged(); } }
         [DataSourceProperty] public MBBindingList<MeritArmoryGroupItemVM> GroupItems { get => _groupItems; set { _groupItems = value; OnPropertyChanged(); } }
+
+        [DataSourceProperty] public bool IsRoleInfantry => string.Equals(_roleId, RetainerConstants.RoleInfantry, StringComparison.Ordinal);
+        [DataSourceProperty] public bool IsRoleArcher => string.Equals(_roleId, RetainerConstants.RoleArcher, StringComparison.Ordinal);
+        [DataSourceProperty] public bool IsRoleCavalry => string.Equals(_roleId, RetainerConstants.RoleCavalry, StringComparison.Ordinal);
+        [DataSourceProperty] public bool IsRoleHorseArcher => string.Equals(_roleId, RetainerConstants.RoleHorseArcher, StringComparison.Ordinal);
+
+        [DataSourceProperty] public string BagSearchText
+        {
+            get => _bagSearchText;
+            set
+            {
+                string v = value ?? "";
+                if (_bagSearchText == v) return;
+                _bagSearchText = v;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(BagSearchLabel));
+                OnPropertyChanged(nameof(HasBagSearch));
+                RefreshBagPool();
+            }
+        }
+        [DataSourceProperty] public string BagSearchLabel => string.IsNullOrEmpty(_bagSearchText) ? "搜索装备名（点此输入）" : ("搜索：" + _bagSearchText);
+        [DataSourceProperty] public bool HasBagSearch => !string.IsNullOrEmpty(_bagSearchText);
+        [DataSourceProperty] public bool IsBagTypeAll => _bagTypeFilter == 0;
+        [DataSourceProperty] public bool IsBagTypeWeapon => _bagTypeFilter == 1;
+        [DataSourceProperty] public bool IsBagTypeShield => _bagTypeFilter == 2;
+        [DataSourceProperty] public bool IsBagTypeRanged => _bagTypeFilter == 3;
+        [DataSourceProperty] public bool IsBagTypeArmor => _bagTypeFilter == 4;
+        [DataSourceProperty] public bool IsBagTypeMount => _bagTypeFilter == 5;
+        [DataSourceProperty] public bool IsBagEmpty => _isBagEmpty;
+        [DataSourceProperty] public string BagEmptyText => _bagEmptyText;
+        [DataSourceProperty] public bool IsPoolEmpty => _isPoolEmpty;
+        [DataSourceProperty] public string PoolEmptyText => _poolEmptyText;
+        [DataSourceProperty] public bool CanReturnAllToPool => _canReturnAllToPool;
+        [DataSourceProperty] public bool IsReturnAllDisabled => !_canReturnAllToPool;
+        [DataSourceProperty] public string ReturnAllHintText => _canReturnAllToPool ? "" : "当前子组没有可卸的在役亲兵已穿装备";
+        [DataSourceProperty] public string ReturnAllText => _canReturnAllToPool ? "一键卸下本组（退回组池）" : "暂无可卸装备";
+        [DataSourceProperty] public bool IsEquipItemsEmpty => EquipItems == null || EquipItems.Count == 0;
+        [DataSourceProperty] public bool IsSchemesEmpty => Schemes == null || Schemes.Count == 0;
 
         public MeritArmoryPanelVM()
         {
@@ -337,11 +387,139 @@ namespace MeritMod.UI
                     {
                         RetainerSquad sq = squads[k];
                         if (sq == null) continue;
-                        GroupItems.Add(new MeritArmoryGroupItemVM(this, r, sq.Id, "　" + (sq.Name ?? "子组"), false, sq.Id == _squadId));
+                        GroupItems.Add(new MeritArmoryGroupItemVM(this, r, sq.Id, "  " + (sq.Name ?? "子组"), false, sq.Id == _squadId));
                     }
                 }
             }
             catch (Exception ex) { MeritModSubModule.LogError("军械库：刷新组列表异常", ex); }
+        }
+
+        private void NotifyRoleProps()
+        {
+            OnPropertyChanged(nameof(IsRoleInfantry));
+            OnPropertyChanged(nameof(IsRoleArcher));
+            OnPropertyChanged(nameof(IsRoleCavalry));
+            OnPropertyChanged(nameof(IsRoleHorseArcher));
+        }
+
+        private void NotifyBagTypeProps()
+        {
+            OnPropertyChanged(nameof(IsBagTypeAll));
+            OnPropertyChanged(nameof(IsBagTypeWeapon));
+            OnPropertyChanged(nameof(IsBagTypeShield));
+            OnPropertyChanged(nameof(IsBagTypeRanged));
+            OnPropertyChanged(nameof(IsBagTypeArmor));
+            OnPropertyChanged(nameof(IsBagTypeMount));
+        }
+
+        private void NotifyReturnAllProps()
+        {
+            OnPropertyChanged(nameof(CanReturnAllToPool));
+            OnPropertyChanged(nameof(IsReturnAllDisabled));
+            OnPropertyChanged(nameof(ReturnAllHintText));
+            OnPropertyChanged(nameof(ReturnAllText));
+        }
+
+        private void NotifyBagEmptyProps()
+        {
+            OnPropertyChanged(nameof(IsBagEmpty));
+            OnPropertyChanged(nameof(BagEmptyText));
+            OnPropertyChanged(nameof(IsPoolEmpty));
+            OnPropertyChanged(nameof(PoolEmptyText));
+        }
+
+        [DataSourceMethod]
+        public void ExecuteSearchBag()
+        {
+            try
+            {
+                var data = new TextInquiryData(
+                    titleText: "搜索背包装备",
+                    text: "输入装备名关键词（留空显示全部）；只过滤玩家背包装备列表，不改变组池。",
+                    isAffirmativeOptionShown: true,
+                    isNegativeOptionShown: true,
+                    affirmativeText: "搜索",
+                    negativeText: "取消",
+                    affirmativeAction: new Action<string>(s => { BagSearchText = (s ?? "").Trim(); }),
+                    negativeAction: null,
+                    shouldInputBeObfuscated: false,
+                    textCondition: new Func<string, Tuple<bool, string>>(s => new Tuple<bool, string>(true, "")),
+                    soundEventPath: "",
+                    defaultInputText: _bagSearchText ?? "");
+                InformationManager.ShowTextInquiry(data, false, false);
+            }
+            catch (Exception ex) { MeritModSubModule.LogError("军械库：搜索背包异常", ex); FeedbackText = "搜索异常：" + ex.Message; }
+        }
+
+        [DataSourceMethod]
+        public void ExecuteClearBagSearch() { BagSearchText = ""; }
+
+        private void SetBagType(int index)
+        {
+            if (_bagTypeFilter == index) return;
+            _bagTypeFilter = index;
+            NotifyBagTypeProps();
+            RefreshBagPool();
+        }
+        [DataSourceMethod] public void ExecuteBagTypeAll() { SetBagType(0); }
+        [DataSourceMethod] public void ExecuteBagTypeWeapon() { SetBagType(1); }
+        [DataSourceMethod] public void ExecuteBagTypeShield() { SetBagType(2); }
+        [DataSourceMethod] public void ExecuteBagTypeRanged() { SetBagType(3); }
+        [DataSourceMethod] public void ExecuteBagTypeArmor() { SetBagType(4); }
+        [DataSourceMethod] public void ExecuteBagTypeMount() { SetBagType(5); }
+
+        private bool BagMatchesFilter(ItemObject item)
+        {
+            if (item == null) return false;
+            if (!string.IsNullOrEmpty(_bagSearchText))
+            {
+                string nm = item.Name != null ? item.Name.ToString() : "";
+                if (nm.IndexOf(_bagSearchText, StringComparison.OrdinalIgnoreCase) < 0) return false;
+            }
+            ItemObject.ItemTypeEnum t = item.ItemType;
+            switch (_bagTypeFilter)
+            {
+                case 1:
+                    return t == ItemObject.ItemTypeEnum.OneHandedWeapon || t == ItemObject.ItemTypeEnum.TwoHandedWeapon
+                        || t == ItemObject.ItemTypeEnum.Polearm || t == ItemObject.ItemTypeEnum.Thrown;
+                case 2:
+                    return t == ItemObject.ItemTypeEnum.Shield;
+                case 3:
+                    return t == ItemObject.ItemTypeEnum.Bow || t == ItemObject.ItemTypeEnum.Crossbow
+                        || t == ItemObject.ItemTypeEnum.Sling || t == ItemObject.ItemTypeEnum.SlingStones
+                        || t == ItemObject.ItemTypeEnum.Arrows || t == ItemObject.ItemTypeEnum.Bolts
+                        || t == ItemObject.ItemTypeEnum.Bullets || t == ItemObject.ItemTypeEnum.Pistol
+                        || t == ItemObject.ItemTypeEnum.Musket;
+                case 4:
+                    return t == ItemObject.ItemTypeEnum.HeadArmor || t == ItemObject.ItemTypeEnum.BodyArmor
+                        || t == ItemObject.ItemTypeEnum.LegArmor || t == ItemObject.ItemTypeEnum.HandArmor
+                        || t == ItemObject.ItemTypeEnum.ChestArmor || t == ItemObject.ItemTypeEnum.Cape;
+                case 5:
+                    return t == ItemObject.ItemTypeEnum.Horse || t == ItemObject.ItemTypeEnum.HorseHarness;
+                default:
+                    return true;
+            }
+        }
+
+        private bool ComputeHasReturnableEquipment()
+        {
+            try
+            {
+                List<VeteranRecord> members = RetainerGroupService.GetSquadMembers(_squadId);
+                if (members == null) return false;
+                for (int m = 0; m < members.Count; m++)
+                {
+                    VeteranRecord rec = members[m];
+                    if (rec == null || !rec.IsRetainer || rec.IsPromoted || !rec.IsAlive) continue;
+                    foreach (TaleWorlds.Core.EquipmentIndex idx in RetainerEquipmentService.DisplaySlotOrder)
+                    {
+                        var slot = RetainerEquipmentService.GetEquippedSlot(rec, idx);
+                        if (slot != null && !string.IsNullOrEmpty(slot.ItemId)) return true;
+                    }
+                }
+            }
+            catch { }
+            return false;
         }
 
         [DataSourceMethod]
@@ -349,6 +527,11 @@ namespace MeritMod.UI
         {
             try
             {
+                if (!ComputeHasReturnableEquipment())
+                {
+                    FeedbackText = "当前子组没有可卸的在役亲兵已穿装备";
+                    return;
+                }
                 // 一键卸下按当前子组：{0} 件（默认子组含该兵种未分组的亲兵）
                 int n = RetainerEquipmentService.ReturnAllToPoolForSquad(_squadId);
                 FeedbackText = n > 0 ? string.Format("一键卸下：本子组亲兵装备已退回军械库（{0} 件）", n) : "本子组没有穿装备的亲兵";
@@ -776,9 +959,12 @@ namespace MeritMod.UI
         public void RefreshAll()
         {
             EnsureSquad();
+            NotifyRoleProps();
             RefreshGroupItems();
             RefreshBagPool();
             RefreshGear();
+            _canReturnAllToPool = ComputeHasReturnableEquipment();
+            NotifyReturnAllProps();
         }
 
         private void RefreshBagPool()
@@ -791,6 +977,8 @@ namespace MeritMod.UI
                 PoolItems = new MBBindingList<MeritArmoryPoolItemVM>();
 
                 int bagCount = 0;
+                int bagTotal = 0;
+                bool filterActive = !string.IsNullOrEmpty(_bagSearchText) || _bagTypeFilter != 0;
                 var roster = MobileParty.MainParty != null ? MobileParty.MainParty.ItemRoster : null;
                 if (roster != null)
                 {
@@ -803,11 +991,17 @@ namespace MeritMod.UI
                         if (!IsEquipmentType(el.Item.ItemType)) continue;
                         int amount = re.Amount;
                         if (amount <= 0) continue;
+                        bagTotal += amount;
+                        if (!BagMatchesFilter(el.Item)) continue;
                         BagItems.Add(new MeritArmoryBagItemVM(this, el, amount));
                         bagCount += amount;
                     }
                 }
-                BagTitleText = string.Format("玩家背包（装备类 {0} 件）", bagCount);
+                BagTitleText = filterActive
+                    ? string.Format("玩家背包（装备类 {0}/{1} 件）", bagCount, bagTotal)
+                    : string.Format("玩家背包（装备类 {0} 件）", bagCount);
+                _isBagEmpty = BagItems.Count == 0;
+                _bagEmptyText = !_isBagEmpty ? "" : (filterActive ? "没有符合搜索/类型条件的装备" : "背包暂无可搬运装备");
 
                 var entries = RetainerPoolService.GetEntries(_squadId);
                 int poolCount = 0;
@@ -823,6 +1017,9 @@ namespace MeritMod.UI
                 }
                 RetainerSquad curSq = RetainerGroupService.GetSquad(_squadId);
                 PoolTitleText = string.Format("军械库 · {0}（{1} 件）", curSq != null ? (curSq.Name ?? "子组") : RoleNameText, poolCount);
+                _isPoolEmpty = PoolItems.Count == 0;
+                _poolEmptyText = _isPoolEmpty ? "当前子组装备池为空：可从玩家背包装入，或从亲兵卸下退回。" : "";
+                NotifyBagEmptyProps();
 
                 var disabled = RetainerPoolService.GetDisabledItemTypes(_squadId);
                 if (disabled != null && disabled.Count > 0)
@@ -937,6 +1134,8 @@ namespace MeritMod.UI
                         Squads.Add(new MeritArmorySquadVM(this, sq.Id, sq.Name ?? "（未命名）"));
                     }
                 }
+                OnPropertyChanged(nameof(IsEquipItemsEmpty));
+                OnPropertyChanged(nameof(IsSchemesEmpty));
             }
             catch (Exception ex)
             {

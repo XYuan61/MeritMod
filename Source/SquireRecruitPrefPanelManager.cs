@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using MeritMod.Core;
 using TaleWorlds.Engine.GauntletUI;
 using TaleWorlds.InputSystem;

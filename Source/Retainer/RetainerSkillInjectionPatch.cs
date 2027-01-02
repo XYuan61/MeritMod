@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using HarmonyLib;
 using MeritMod.Core;
 using SandBox.GameComponents;
@@ -17,15 +18,21 @@ namespace MeritMod.Retainer
         [HarmonyPostfix]
         private static void Postfix(Agent agent, SkillObject skill, ref int __result)
         {
+            if (agent == null || skill == null || agent.Character == null) return;
+            if (!RetainerConstants.IsRetainerTroopId(agent.Character.StringId)) return;
+            bool probe = RetainerPerfProbe.Enabled;
+            long t0 = probe ? Stopwatch.GetTimestamp() : 0L;
             try
             {
-                if (agent == null || skill == null || agent.Character == null) return;
-                if (agent.Character.StringId != RetainerConstants.TroopId) return;
                 VeteranRecord rec;
                 if (!MeritVeteranBinder.TryGet(agent, out rec) || rec == null || !rec.IsRetainer) return;
                 __result = RetainerProgression.GetLevel(rec, skill.StringId);
             }
             catch { }
+            finally
+            {
+                if (probe) RetainerPerfProbe.RecordSkill(t0);
+            }
         }
     }
 }

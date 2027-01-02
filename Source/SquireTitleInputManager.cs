@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using TaleWorlds.Engine.GauntletUI;
 using TaleWorlds.InputSystem;
 using TaleWorlds.Library;

@@ -1084,7 +1084,7 @@ namespace MeritMod.Core
                     // 亲兵不归人数兜底管：界面/逃兵保护、战斗结算、正常解编与晋升各有出口，被外部扣掉时由
                     // RetainerService.ReconcileMainPartyRetainerCount 补回；这里绝不能把亲兵档案按「任务消耗」遣散
                     // （放回原兵种的中间态曾出现 tracked=1/actual=0，兜底把正要回原兵种的档案标成了遣散）。
-                    if (effectiveTroopId == MeritMod.Retainer.RetainerConstants.TroopId) continue;
+                    if (MeritMod.Retainer.RetainerConstants.IsRetainerTroopId(effectiveTroopId)) continue;
                     if (v.IsAlive && !v.IsPromoted && v.LocationId == MeritDataManager.PlayerPartyLocation
                         && !IsHeroTroopId(effectiveTroopId))
                         trackedIds.Add(effectiveTroopId);
@@ -1213,6 +1213,9 @@ namespace MeritMod.Core
                 MeritTroopTreeService.Invalidate();
                 // 首次加载时扫描玩家部队
                 MeritDataManager.ScanPlayerPartyOnFirstLoad();
+                // C2：先把旧 merit_retainer 在役亲兵无损迁到四兵种新模板（幂等；对象图已就绪、名册可改），再做全量对账
+                try { MeritMod.Retainer.RetainerService.MigrateLegacyRetainersIfNeeded(); }
+                catch (Exception rmx) { MeritModSubModule.LogError("读档亲兵旧模板迁移异常", rmx); }
 
                 // 读档后全量对账，修正任何数据不一致
                 MeritDataManager.ReconcileOnLoad();

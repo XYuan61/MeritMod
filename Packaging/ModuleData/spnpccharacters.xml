@@ -34,4 +34,142 @@
 			</EquipmentRoster>
 		</Equipments>
 	</NPCCharacter>
+
+	<!-- 批次 C2：静态预注册亲兵模板（原生部队界面按 default_group/装备判定分四兵种；无 upgrade_targets）。 -->
+	<NPCCharacter
+		id="merit_retainer_infantry"
+		default_group="Infantry"
+		level="30"
+		name="{=!}步兵亲兵"
+		occupation="Soldier"
+		culture="Culture.empire">
+		<face>
+			<face_key_template
+				value="BodyProperty.fighter_empire" />
+		</face>
+		<skills>
+			<skill id="Athletics" value="20" />
+			<skill id="Riding" value="20" />
+			<skill id="OneHanded" value="20" />
+			<skill id="TwoHanded" value="20" />
+			<skill id="Polearm" value="20" />
+			<skill id="Bow" value="20" />
+			<skill id="Crossbow" value="20" />
+			<skill id="Throwing" value="20" />
+		</skills>
+		<upgrade_targets />
+		<Equipments>
+			<EquipmentRoster>
+				<equipment slot="Item0" id="Item.peasant_pitchfork_2_t1" />
+				<equipment slot="Head" id="Item.leather_cap" />
+				<equipment slot="Body" id="Item.tunic_with_shoulder_pads" />
+				<equipment slot="Leg" id="Item.empire_horseman_boots" />
+			</EquipmentRoster>
+		</Equipments>
+	</NPCCharacter>
+	<!-- 批次 C2：静态预注册亲兵模板（原生部队界面按 default_group/装备判定分四兵种；无 upgrade_targets）。 -->
+	<NPCCharacter
+		id="merit_retainer_archer"
+		default_group="Ranged"
+		level="30"
+		name="{=!}弓箭手亲兵"
+		occupation="Soldier"
+		culture="Culture.empire">
+		<face>
+			<face_key_template
+				value="BodyProperty.fighter_empire" />
+		</face>
+		<skills>
+			<skill id="Athletics" value="20" />
+			<skill id="Riding" value="20" />
+			<skill id="OneHanded" value="20" />
+			<skill id="TwoHanded" value="20" />
+			<skill id="Polearm" value="20" />
+			<skill id="Bow" value="20" />
+			<skill id="Crossbow" value="20" />
+			<skill id="Throwing" value="20" />
+		</skills>
+		<upgrade_targets />
+		<Equipments>
+			<EquipmentRoster>
+				<equipment slot="Item0" id="Item.hunting_bow" />
+				<equipment slot="Item1" id="Item.range_arrows" />
+				<equipment slot="Item2" id="Item.empire_mace_1_t2" />
+				<equipment slot="Head" id="Item.laced_cloth_coif" />
+				<equipment slot="Body" id="Item.leather_tunic" />
+				<equipment slot="Leg" id="Item.strapped_leather_boots" />
+			</EquipmentRoster>
+		</Equipments>
+	</NPCCharacter>
+	<!-- 批次 C2：静态预注册亲兵模板（原生部队界面按 default_group/装备判定分四兵种；无 upgrade_targets）。 -->
+	<NPCCharacter
+		id="merit_retainer_cavalry"
+		default_group="Cavalry"
+		level="30"
+		name="{=!}骑兵亲兵"
+		occupation="Soldier"
+		culture="Culture.empire">
+		<face>
+			<face_key_template
+				value="BodyProperty.fighter_empire" />
+		</face>
+		<skills>
+			<skill id="Athletics" value="20" />
+			<skill id="Riding" value="20" />
+			<skill id="OneHanded" value="20" />
+			<skill id="TwoHanded" value="20" />
+			<skill id="Polearm" value="20" />
+			<skill id="Bow" value="20" />
+			<skill id="Crossbow" value="20" />
+			<skill id="Throwing" value="20" />
+		</skills>
+		<upgrade_targets />
+		<Equipments>
+			<EquipmentRoster>
+				<equipment slot="Item0" id="Item.empire_lance_1_t3_blunt" />
+				<equipment slot="Item1" id="Item.empire_sword_1_t2_blunt" />
+				<equipment slot="Horse" id="Item.empire_horse_tournament" />
+				<equipment slot="HorseHarness" id="Item.light_harness" />
+				<equipment slot="Head" id="Item.laced_cloth_coif" />
+				<equipment slot="Body" id="Item.leather_tunic" />
+				<equipment slot="Leg" id="Item.strapped_leather_boots" />
+			</EquipmentRoster>
+		</Equipments>
+	</NPCCharacter>
+	<!-- 批次 C2：静态预注册亲兵模板（原生部队界面按 default_group/装备判定分四兵种；无 upgrade_targets）。 -->
+	<NPCCharacter
+		id="merit_retainer_horsearcher"
+		default_group="HorseArcher"
+		level="30"
+		name="{=!}骑射亲兵"
+		occupation="Soldier"
+		culture="Culture.empire">
+		<face>
+			<face_key_template
+				value="BodyProperty.fighter_empire" />
+		</face>
+		<skills>
+			<skill id="Athletics" value="20" />
+			<skill id="Riding" value="20" />
+			<skill id="OneHanded" value="20" />
+			<skill id="TwoHanded" value="20" />
+			<skill id="Polearm" value="20" />
+			<skill id="Bow" value="20" />
+			<skill id="Crossbow" value="20" />
+			<skill id="Throwing" value="20" />
+		</skills>
+		<upgrade_targets />
+		<Equipments>
+			<EquipmentRoster>
+				<equipment slot="Item0" id="Item.hunting_bow" />
+				<equipment slot="Item1" id="Item.range_arrows" />
+				<equipment slot="Item2" id="Item.empire_sword_1_t2_blunt" />
+				<equipment slot="Horse" id="Item.empire_horse_tournament" />
+				<equipment slot="HorseHarness" id="Item.light_harness" />
+				<equipment slot="Head" id="Item.laced_cloth_coif" />
+				<equipment slot="Body" id="Item.leather_tunic" />
+				<equipment slot="Leg" id="Item.strapped_leather_boots" />
+			</EquipmentRoster>
+		</Equipments>
+	</NPCCharacter>
 </NPCCharacters>
